@@ -713,7 +713,7 @@ function frame(dt){
     cam.updateProjectionMatrix();
   }
   music();hud();
-  if(sel.q==='high'||sel.q==='ultra')comp.render();else R.render(scene,cam);
+  R.render(scene,cam);
 }
 let last=performance.now();
 function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;frame(dt);requestAnimationFrame(loop)}
