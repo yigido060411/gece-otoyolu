@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Gece Otoyolu 3D</title>
-<meta name="claude:search" content="Tarayıcıda oynanan 3D bir araba oyunu. Oyuncu Toyota, Porsche, Volkswagen, Land Rover, Ford, Honda, Bugatti ya da BMW isimli sedan, spor, hatchback, SUV, pikap, roadster, hiper araba ya da süper motosikletten birini ve rengini seçer, otoyol, gece şehri, çöl ya da karlı harita üzerinde trafikte makas atar, polisten kaçar veya rakiplerle 3 km yarışır. Tek ya da çift yönlü yol, yakın geçiş bonusu, eller ve vitesle kokpit, 6 kamera açısı, arabadan inip yürüme, kaput açma ve modifiye (jant, spoiler, neon, alçaltma) vardır. Trafikten kaçar, altın ve benzin toplar, nitro kullanır; müzik, motor ve siren sesleri vardır. Arcade tarzı sonsuz otoyol yarış oyunu, 4K çözünürlük seçeneğiyle.">
+<meta name="claude:search" content="Tarayıcıda oynanan 3D bir araba oyunu. Haritalar arasında palmiyeli, okyanus kenarında pastel binalı bir sahil şehri de var. Oyuncu Toyota, Porsche, Volkswagen, Land Rover, Ford, Honda, Bugatti ya da BMW isimli sedan, spor, hatchback, SUV, pikap, roadster, hiper araba ya da süper motosikletten birini ve rengini seçer, otoyol, gece şehri, çöl ya da karlı harita üzerinde trafikte makas atar, polisten kaçar veya rakiplerle 3 km yarışır. Tek ya da çift yönlü yol, yakın geçiş bonusu, eller ve vitesle kokpit, 6 kamera açısı, arabadan inip yürüme, kaput açma ve modifiye (jant, spoiler, neon, alçaltma) vardır. Trafikten kaçar, altın ve benzin toplar, nitro kullanır; müzik, motor ve siren sesleri vardır. Arcade tarzı sonsuz otoyol yarış oyunu, 4K çözünürlük seçeneğiyle.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -124,6 +124,7 @@ const CARS={
   dogan:{name:'BMW S1000RR',brand:'BMW',kind:'bike',max:78,acc:22,steer:1.3,hp:1,d:'Süper motosiklet'}};
 const SW=['#ff7a1a','#e8283c','#2b6cff','#ffd23f','#22c38e','#f4f4f4','#1d1d22','#b14cff'];
 const MAPS={
+  coast:{name:'Sahil şehri',bg:0xf3c7a5,fog:[0xf5cfae,45,330],ground:'#dcc48f',hemi:[0xffeedd,0x8a6a50,1.25],sun:[0xffcf9a,2.4],night:0,grip:1,root:50,gap:14},
   highway:{name:'Otoyol',bg:0x8ec5f2,fog:[0xbcd8ef,40,330],ground:'#5f9a44',hemi:[0xffffff,0x4a6a30,1.25],sun:[0xfff4dd,2.5],night:0,grip:1,root:48,gap:16},
   city:{name:'Gece şehri',bg:0x0b0a1a,fog:[0x16122c,30,260],ground:'#1b1a24',hemi:[0x9a9aff,0x302848,1.3],sun:[0x9aa0ff,.7],night:1,grip:1,root:45,gap:14},
   desert:{name:'Çöl',bg:0xf0a874,fog:[0xf0b080,40,320],ground:'#d39a5f',hemi:[0xfff1d6,0x9a6a3c,1.3],sun:[0xffd9a0,2.6],night:0,grip:1,root:50,gap:18},
@@ -451,6 +452,13 @@ function splitSign(z){const g=new THREE.Group(),pm=mat('#9aa0a8',{metalness:.7,r
   for(const[s,city]of[[-1,c[0]],[1,c[1]]]){const tx=ctex(384,160,(q,w,h)=>{q.fillStyle=s<0?'#1d4fa8':'#1f7a45';q.fillRect(0,0,w,h);q.strokeStyle='#fff';q.lineWidth=6;q.strokeRect(8,8,w-16,h-16);q.fillStyle='#fff';q.font='700 64px Rubik, sans-serif';q.textAlign='center';q.fillText(s<0?'↖':'↗',w/2,70);q.font='600 40px Rubik, sans-serif';q.fillText(city,w/2,130)});
     g.add(mesh(boxG(4.6,1.9,.15),new THREE.MeshStandardMaterial({map:tx,roughness:.6}),s*3.2,5.75,0))}
   g.position.z=z;scene.add(g);return g}
+const PASTEL=['#f7a8c4','#9fe0d0','#a9c8f5','#f8e08e','#f6c39a','#d7b4f0','#f4f1ea'];
+const decoTex=PASTEL.map(c=>ctex(128,256,(q,w,h)=>{q.fillStyle=c;q.fillRect(0,0,w,h);for(let y=10;y<h;y+=28){q.fillStyle='rgba(255,255,255,.9)';q.fillRect(0,y+20,w,4);for(let x=10;x<w;x+=30){q.fillStyle='#2b3f55';q.fillRect(x,y,18,16)}}}));
+const decoM=decoTex.map(t=>new THREE.MeshStandardMaterial({map:t,roughness:.7}));
+function palm(){const g=new THREE.Group(),tm=mat('#8a6a48',{roughness:.95}),fm=mat('#2f8a3e',{roughness:.8,side:THREE.DoubleSide});let x=0,y=0;const lean=(Math.random()-.5)*.25;
+  for(let i=0;i<6;i++){const sg=mesh(geo('pt',()=>new THREE.CylinderGeometry(.17,.21,1.4,8)),tm,x,y+.7,0);sg.rotation.z=-lean*(i+1)*.5;g.add(sg);x+=Math.sin(lean*(i+1)*.5)*1.4;y+=1.35}
+  for(let i=0;i<8;i++){const a=i/8*Math.PI*2,f=new THREE.Group();f.position.set(x,y,0);f.rotation.y=a;const lf=mesh(geo('frond',()=>new THREE.PlaneGeometry(.7,2.8).translate(0,1.4,0).rotateX(-Math.PI/2)),fm,0,0,0);lf.rotation.x=.45+Math.random()*.25;f.add(lf);g.add(f)}
+  g.add(mesh(geo('coco',()=>new THREE.SphereGeometry(.16,8,6)),mat('#5a3e22'),x+.15,y-.15,.1));return g}
 function deco(side,z){
   const g=new THREE.Group(),m=sel.map;
   if(m==='highway'){
@@ -461,6 +469,22 @@ function deco(side,z){
     else if(r<.75){tg.add(mesh(trunkG(),mat('#5a3d2b'),0,.8,0));const c=mesh(geo('ball',()=>new THREE.IcosahedronGeometry(1.9,1)),mat('#4c8a3a',{roughness:.9,flatShading:true}),0,3.2,0);tg.add(c)}
     else if(r<.85){tg.add(box(5,3,6,mat('#efe9dd'),0,1.5,0));const rf=mesh(geo('roof',()=>new THREE.ConeGeometry(4.6,2.2,4).rotateY(Math.PI/4)),mat('#b8452f'),0,4.1,0);rf.scale.set(1,1,1.25);tg.add(rf);tg.position.x=side*(16+Math.random()*25);if(Math.random()<.4){const pp=makePerson();pp.position.set(-side*3.5,0,-3.5);pp.rotation.y=side*1.2;pp.userData.walk={v:0,ph:0};tg.add(pp);PEDS.push(pp)}}
     if(tg.children.length){if(!tg.position.x)tg.position.x=x;tg.position.z=(Math.random()-.5)*10;tg.rotation.y=Math.random()*3;g.add(tg)}
+  }else if(m==='coast'){
+    if(side>0){
+      g.add(mesh(boxG(3.2,.15,MAPS.coast.gap+.1),mat('#e9dfcf',{roughness:.95}),9.3,.075,0,false));
+      const p1=palm();p1.position.set(8.2,.15,(Math.random()-.5)*4);g.add(p1);
+      const h=7+Math.random()*10,w=10+Math.random()*4,d=11,bm=decoM[(Math.random()*decoM.length)|0];
+      const b=mesh(geo('ub',()=>new THREE.BoxGeometry(1,1,1)),bm,15+w/2+Math.random()*3,h/2,0);b.scale.set(w,h,d);g.add(b);
+      g.add(mesh(boxG(w+.6,.5,d+.6),mat('#ffffff',{roughness:.6}),b.position.x,h+.25,0));
+      if(Math.random()<.6){const nc=['#ff2aa8','#2ae0ff','#ffe34a','#7dff6a'][(Math.random()*4)|0];g.add(mesh(boxG(.25,h*.6,1.2),new THREE.MeshStandardMaterial({color:nc,emissive:nc,emissiveIntensity:1.6}),b.position.x-w/2-.15,h*.55,d/2-1,false))}
+      if(Math.random()<.5){const pp=makePerson();const v=(Math.random()<.5?-1:1)*(1+Math.random()*.5);pp.position.set(8.6+Math.random()*1.2,.15,(Math.random()-.5)*8);pp.rotation.y=v<0?0:Math.PI;pp.userData.walk={v,ph:Math.random()*6};g.add(pp);PEDS.push(pp)}
+    }else{
+      const p1=palm();p1.position.set(-9-Math.random()*2,0,(Math.random()-.5)*6);g.add(p1);
+      const r=Math.random();
+      if(r<.25){const u=new THREE.Group(),uc=['#ff5a5a','#ffd23f','#3fb6ff','#ffffff'][(Math.random()*4)|0];u.add(mesh(limbG(.03),mat('#eee'),0,1.1,0));u.children[0].scale.y=2.2;u.add(mesh(geo('umb',()=>new THREE.ConeGeometry(1.3,.5,10)),mat(uc,{side:THREE.DoubleSide}),0,2.3,0));u.add(mesh(boxG(.7,.1,1.8),mat('#f4f1ea'),.9,.2,0));u.position.set(-12.5,0,(Math.random()-.5)*6);g.add(u)}
+      else if(r<.33){const t=new THREE.Group(),wm=mat('#f4f1ea');for(const a of[-1,1])for(const b2 of[-1,1])t.add(mesh(limbG(.06),wm,a*.7,1.1,b2*.7));t.children.forEach(c=>c.scale.y=2.2);t.add(mesh(boxG(2.2,1.4,2.2),mat('#ff5a5a'),0,2.9,0),mesh(boxG(2.6,.2,2.6),wm,0,3.7,0));t.position.set(-13,0,0);g.add(t)}
+      else if(r<.5){const pp=makePerson();pp.position.set(-12-Math.random()*2,0,(Math.random()-.5)*6);pp.rotation.y=Math.PI/2;pp.userData.walk={v:0,ph:0};g.add(pp);PEDS.push(pp)}
+    }
   }else if(m==='city'){
     g.add(mesh(boxG(3.2,.15,MAPS.city.gap+.1),mat('#5c5a66',{roughness:.95}),side*9.3,.075,0,false));
     if(Math.random()<.55){const pp=makePerson();const v=(Math.random()<.5?-1:1)*(1+Math.random()*.5);pp.position.set(side*(8.6+Math.random()*1.2),.15,(Math.random()-.5)*8);pp.rotation.y=v<0?0:Math.PI;pp.userData.walk={v,ph:Math.random()*6};g.add(pp);PEDS.push(pp)}
@@ -489,6 +513,7 @@ function deco(side,z){
 
 // ---------- environment
 const road=mesh(new THREE.PlaneGeometry(14,640).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({roughness:.85}),0,0,0,false);road.receiveShadow=true;scene.add(road);
+const ocean=mesh(new THREE.PlaneGeometry(500,760).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:'#1b7fae',roughness:.12,metalness:.15}),-266,.03,0,false);ocean.receiveShadow=true;scene.add(ocean);
 const ground=mesh(new THREE.PlaneGeometry(700,700).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({roughness:1}),0,-.02,0,false);ground.receiveShadow=true;scene.add(ground);
 const orb=new THREE.Mesh(new THREE.SphereGeometry(16,24,16),new THREE.MeshBasicMaterial({color:'#fff',fog:false}));scene.add(orb);
 const starG=new THREE.BufferGeometry();{const a=[];for(let i=0;i<900;i++){const t=Math.random()*Math.PI*2,p=Math.random()*1.2+.15,r=500;a.push(Math.cos(t)*Math.cos(p)*r,Math.sin(p)*r,Math.sin(t)*Math.cos(p)*r)}starG.setAttribute('position',new THREE.Float32BufferAttribute(a,3))}
@@ -505,9 +530,9 @@ function setMap(){
   ground.material.map?.dispose();ground.material.map=groundTex(m.ground);ground.material.map.repeat.set(70,70);ground.material.needsUpdate=true;
   orb.visible=sel.map!=='snow';orb.material.color.set(sel.map==='city'?'#eef0ff':sel.map==='highway'?'#fff8e0':'#ffe6a8');
   stars.visible=sel.map==='city';snow.visible=sel.map==='snow';
-  head.intensity=m.night?260:0;
+  head.intensity=m.night?260:0;ocean.visible=sel.map==='coast';
   sky.visible=!m.night;
-  const sc={highway:['#2d6cc9'],desert:['#5a7fc0'],snow:['#8fa9c4']}[sel.map]||['#2d6cc9'];
+  const sc={coast:['#3a5fb5'],highway:['#2d6cc9'],desert:['#5a7fc0'],snow:['#8fa9c4']}[sel.map]||['#2d6cc9'];
   skyU.top.value.set(sc[0]);skyU.bot.value.set(m.fog[0]);
 }
 
@@ -777,7 +802,7 @@ function frame(dt){
     flames.forEach((f,i)=>{f.visible=!!P.N&&st==='play'&&(camMode<2||camMode>4);f.position.set(P.x+(i?.5:-.5),.45,P.z+P.l/2);f.scale.set(1,1,.6+Math.random()*.8)});
     const cz=P.z,cx=P.x;
     road.position.z=Math.round(cz/20)*20;road.position.x=0;
-    ground.position.set(0,-.02,Math.round(cz/10)*10);
+    ground.position.set(0,-.02,Math.round(cz/10)*10);ocean.position.z=cz;if(ocean.visible)ocean.material.color.setHSL(.55,.7,.38+Math.sin(clock*.8)*.015);
     sun.position.set(cx+30,70,cz+20);sun.target.position.set(cx,0,cz-15);
     head.position.set(cx,1.2,cz-2.2);head.target.position.set(cx+P.vx*.4,0,cz-30);
     stars.position.set(0,0,cam.position.z);sky.position.copy(cam.position);
