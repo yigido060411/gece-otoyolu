@@ -216,21 +216,21 @@ function makeCar(color,kind){
   const pil=geo('pil'+kind,()=>{const[a,b,c,d]=gh,s=new THREE.Shape(),y=belt-.03;s.moveTo(c-.02,roof);s.lineTo(c+.1,roof);s.quadraticCurveTo(c+(d-c)*.2+.08,roof-.03,d+.06,y);s.lineTo(d-.06,y);s.quadraticCurveTo(c+(d-c)*.2-.04,roof-.03,c-.02,roof);return ext(s,W-.3,.02)});
   g.add(mesh(pil,p));
   // bumpers, grille, sills
-  g.add(mesh(boxG(W-.1,.16,.14),trimM,0,.38,-L/2+.02),mesh(boxG(W-.1,.16,.14),trimM,0,.38,L/2-.02));
-  g.add(mesh(boxG(W*.42,.16,.06),trimM,0,belt-hood-.38,-L/2+.03,false));
+  g.add(mesh(boxG(W-.1,.16,.14),trimM,0,.38,-L/2-.02),mesh(boxG(W-.1,.16,.14),trimM,0,.38,L/2+.02));
+  g.add(mesh(boxG(W*.42,.16,.06),trimM,0,belt-hood-.38,-L/2-.03,false));
   g.add(mesh(boxG(.04,.1,L*.45),trimM,W/2+.07,.38,0,false),mesh(boxG(.04,.1,L*.45),trimM,-W/2-.07,.38,0,false));
   // lights
   const hy=belt-hood-.24;
   for(const s of[-1,1]){
-    g.add(mesh(geo('hl',()=>new THREE.BoxGeometry(.46,.11,.08)),headM,s*(W/2-.32),hy,-L/2+.05,false));
-    g.add(mesh(geo('tl',()=>new THREE.BoxGeometry(.5,.13,.08)),tailM,s*(W/2-.3),belt-.2,L/2-.04,false));
+    g.add(mesh(geo('hl',()=>new THREE.BoxGeometry(.46,.11,.08)),headM,s*(W/2-.32),hy,-L/2-.04,false));
+    g.add(mesh(geo('tl',()=>new THREE.BoxGeometry(.5,.13,.08)),tailM,s*(W/2-.3),belt-.2,L/2+.04,false));
     g.add(mesh(boxG(.08,.09,.2),p,s*(W/2+.03),belt+.05,-(gh[3]-.15)));
     g.add(mesh(boxG(.03,.03,.24),chromeM,s*(W/2+.07),belt-.22,-.2,false),mesh(boxG(.03,.03,.24),chromeM,s*(W/2+.07),belt-.22,.7,false));
   }
-  g.add(mesh(boxG(W-.6,.04,.06),tailM,0,belt-.2,L/2-.04,false));
+  g.add(mesh(boxG(W-.6,.04,.06),tailM,0,belt-.2,L/2+.04,false));
   const pm=plateM[(Math.random()*plateM.length)|0];
-  g.add(mesh(geo('plate',()=>new THREE.PlaneGeometry(.52,.115)),pm,0,.52,L/2+.06,false));
-  const fp=mesh(geo('plate'),pm,0,.5,-L/2-.06,false);fp.rotation.y=Math.PI;g.add(fp);
+  g.add(mesh(geo('plate',()=>new THREE.PlaneGeometry(.52,.115)),pm,0,.52,L/2+.1,false));
+  const fp=mesh(geo('plate'),pm,0,.5,-L/2-.1,false);fp.rotation.y=Math.PI;g.add(fp);
   if(k.bed){const bl=L/2-.65;g.add(mesh(boxG(W-.3,.05,bl),trimM,0,belt+.01,.45+bl/2,false))}
   if(kind==='sport'){g.add(mesh(geo('wing',()=>ext(rectShape(-.22,0,.2,.05),W-.1,.02)),trimM,0,belt+.18,L/2-.3));for(const s of[-.6,.6])g.add(mesh(boxG(.06,.18,.1),trimM,s,belt+.08,L/2-.3,false))}
   for(const sx of[-1,1])for(const z of wb){const w=wheel(r,sx);w.position.set(sx*(W/2-.12),r,-z);g.add(w)}
@@ -520,8 +520,10 @@ function hud(){
 }
 
 const camT=new THREE.Vector3(),look=new THREE.Vector3();
+let lw=0,lh=0;
 function frame(dt){
   clock+=dt;
+  if(innerWidth!==lw||innerHeight!==lh){lw=innerWidth;lh=innerHeight;if(lw&&lh)resize()}
   if(st==='play')update(dt);
   else if(st==='count'){cdT-=dt;const n=Math.ceil(cdT);if(n!==lastBeep&&n>=0){lastBeep=n;sfx.beep(n===0);$('cd').textContent=n>0?n:'GAZ!'}if(cdT<=-.5){st='play';show(null)}
     if(AC)engG.gain.setTargetAtTime(.06,AC.currentTime,.1);
