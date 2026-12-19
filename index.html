@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Gece Otoyolu 3D</title>
-<meta name="claude:search" content="Tarayıcıda oynanan 3D bir araba oyunu. Oyuncu hayali markalı sedan, spor, hatchback, SUV, pikap, roadster, hiper araba ya da süper motosikletten birini ve rengini seçer, otoyol, gece şehri, çöl ya da karlı harita üzerinde trafikte makas atar, polisten kaçar veya rakiplerle 3 km yarışır. Tek ya da çift yönlü yol, yakın geçiş bonusu, eller ve vitesle kokpit, 6 kamera açısı, arabadan inip yürüme, kaput açma ve modifiye (jant, spoiler, neon, alçaltma) vardır. Trafikten kaçar, altın ve benzin toplar, nitro kullanır; müzik, motor ve siren sesleri vardır. Arcade tarzı sonsuz otoyol yarış oyunu, 4K çözünürlük seçeneğiyle.">
+<meta name="claude:search" content="Tarayıcıda oynanan 3D bir araba oyunu. Oyuncu Toyota, Porsche, Volkswagen, Land Rover, Ford, Honda, Bugatti ya da BMW isimli sedan, spor, hatchback, SUV, pikap, roadster, hiper araba ya da süper motosikletten birini ve rengini seçer, otoyol, gece şehri, çöl ya da karlı harita üzerinde trafikte makas atar, polisten kaçar veya rakiplerle 3 km yarışır. Tek ya da çift yönlü yol, yakın geçiş bonusu, eller ve vitesle kokpit, 6 kamera açısı, arabadan inip yürüme, kaput açma ve modifiye (jant, spoiler, neon, alçaltma) vardır. Trafikten kaçar, altın ve benzin toplar, nitro kullanır; müzik, motor ve siren sesleri vardır. Arcade tarzı sonsuz otoyol yarış oyunu, 4K çözünürlük seçeneğiyle.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -107,15 +107,14 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 {
 const $=i=>document.getElementById(i);
 const CARS={
-  kartal:{name:'Kartal S6',kind:'sedan',max:58,acc:15,steer:1,hp:3,d:'Sedan, dengeli'},
-  simsek:{name:'Şimşek GT',kind:'sport',max:68,acc:18,steer:.85,hp:2,d:'Spor, çok hızlı'},
-  tilki:{name:'Tilki 1.6',kind:'hatch',max:60,acc:17,steer:1.12,hp:3,d:'Hatchback, çevik'},
-  boga:{name:'Boğa X4',kind:'suv',max:52,acc:12,steer:.95,hp:5,d:'SUV, sağlam'},
-  atmaca:{name:'Atmaca Pikap',kind:'pickup',max:54,acc:13,steer:.9,hp:4,d:'Pikap, güçlü'},
-  ruzgar:{name:'Rüzgar R2',kind:'roadster',max:64,acc:17,steer:1.15,hp:3,d:'Üstü açık roadster'},
-  yildirim:{name:'Yıldırım 16',kind:'hyper',max:84,acc:23,steer:.85,hp:2,d:'Hiper araba'},
-  dogan:{name:'Doğan RR',kind:'bike',max:78,acc:22,steer:1.3,hp:1,d:'Süper motosiklet'}};
-for(const c of Object.values(CARS))c.brand=c.name.split(' ')[0].toLocaleUpperCase('tr');
+  kartal:{name:'Toyota Corolla',brand:'TOYOTA',kind:'sedan',max:58,acc:15,steer:1,hp:3,d:'Sedan, dengeli'},
+  simsek:{name:'Porsche 911',brand:'PORSCHE',kind:'sport',max:68,acc:18,steer:.85,hp:2,d:'Spor, çok hızlı'},
+  tilki:{name:'Volkswagen Golf',brand:'VOLKSWAGEN',kind:'hatch',max:60,acc:17,steer:1.12,hp:3,d:'Hatchback, çevik'},
+  boga:{name:'Range Rover',brand:'LAND ROVER',kind:'suv',max:52,acc:12,steer:.95,hp:5,d:'SUV, sağlam'},
+  atmaca:{name:'Ford Ranger',brand:'FORD',kind:'pickup',max:54,acc:13,steer:.9,hp:4,d:'Pikap, güçlü'},
+  ruzgar:{name:'Honda S2000',brand:'HONDA',kind:'roadster',max:64,acc:17,steer:1.15,hp:3,d:'Üstü açık roadster'},
+  yildirim:{name:'Bugatti Chiron',brand:'BUGATTI',kind:'hyper',max:84,acc:23,steer:.85,hp:2,d:'Hiper araba'},
+  dogan:{name:'BMW S1000RR',brand:'BMW',kind:'bike',max:78,acc:22,steer:1.3,hp:1,d:'Süper motosiklet'}};
 const SW=['#ff7a1a','#e8283c','#2b6cff','#ffd23f','#22c38e','#f4f4f4','#1d1d22','#b14cff'];
 const MAPS={
   highway:{name:'Otoyol',bg:0x8ec5f2,fog:[0xbcd8ef,40,330],ground:'#5f9a44',hemi:[0xffffff,0x4a6a30,1.25],sun:[0xfff4dd,2.5],night:0,grip:1,root:48,gap:16},
@@ -223,9 +222,9 @@ const rimGeo=r=>geo('rim'+r,()=>{const parts=[new THREE.CylinderGeometry(r*.64,r
   return mergeGeometries(parts.map(p=>p.toNonIndexed()))});
 const rimInner=mat('#2a2c30',{metalness:.6,roughness:.5});
 function wheel(r,side,rm=rimM){const g=new THREE.Group();g.add(mesh(wheelG(r),tireM));const m=mesh(rimGeo(r),rm,0,0,0,false);m.scale.x=side;g.add(m);g.add(mesh(geo('disc'+r,()=>new THREE.CylinderGeometry(r*.58,r*.58,.18,20).rotateZ(Math.PI/2)),rimInner,-side*.02,0,0,false));return g}
-const BRANDS=['KARTAL','TİLKİ','BOĞA','ŞİMŞEK','ATMACA','RÜZGAR','YILDIRIM','DOĞAN','ŞAHİN'];
+const BRANDS=['RENAULT','FIAT','TOYOTA','FORD','HYUNDAI','VOLKSWAGEN','OPEL','PEUGEOT','HONDA','DACIA','BMW','MERCEDES','AUDI','SKODA','TOFAŞ'];
 const badgeTex={};
-const badgeM=b=>badgeTex[b]||(badgeTex[b]=new THREE.MeshStandardMaterial({map:ctex(256,48,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#e9edf2';g.font='700 34px Rubik, sans-serif';g.textAlign='center';g.fillText(b,w/2,36)}),transparent:true,metalness:.9,roughness:.2}));
+const badgeM=b=>badgeTex[b]||(badgeTex[b]=new THREE.MeshStandardMaterial({map:ctex(256,48,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#e9edf2';g.font='700 '+(b.length>8?26:34)+'px Rubik, sans-serif';g.textAlign='center';g.fillText(b,w/2,36)}),transparent:true,metalness:.9,roughness:.2}));
 const emblemM=b=>badgeTex['e'+b]||(badgeTex['e'+b]=new THREE.MeshStandardMaterial({map:ctex(64,64,(g,w,h)=>{g.fillStyle='#d9dde3';g.beginPath();g.arc(32,32,30,0,7);g.fill();g.fillStyle='#1d3f7a';g.beginPath();g.arc(32,32,24,0,7);g.fill();g.fillStyle='#fff';g.font='700 30px Rubik, sans-serif';g.textAlign='center';g.fillText(b[0],32,43)}),transparent:true,metalness:.7,roughness:.25}));
 KIND.roadster={L:4.15,W:1.78,r:.34,belt:.86,hood:.12,roof:1.22,gh:[-.65,-.55,.15,.95],wb:[1.3,-1.25],conv:1};
 KIND.hyper={L:4.6,W:2.06,r:.37,belt:.72,hood:.16,roof:1.12,gh:[-1.05,-.42,.3,1.42],wb:[1.42,-1.45],hyper:1};
