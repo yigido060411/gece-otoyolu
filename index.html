@@ -1201,7 +1201,7 @@ const TNAMES=['KARAKAYA','ÇAMLIK','SARIDAĞ','YEŞİLTEPE','KIZILCA','AKBELEN',
 const tubeT=ctex(512,256,(q,w,h)=>{q.fillStyle='#6d6a64';q.fillRect(0,0,w,h);noise(q,w,h,4000,.08);for(const[a,b]of[[0,.13],[.87,1]]){q.fillStyle='#ece9e1';q.fillRect(a*w,0,(b-a)*w,h);q.fillStyle='#c9c5bb';for(let y=0;y<h;y+=32)q.fillRect(a*w,y,(b-a)*w,2)}
   q.fillStyle='#2a2a2a';q.fillRect(.13*w,0,.01*w,h);q.fillRect(.86*w,0,.01*w,h);for(const u of[.3,.7]){q.fillStyle='#fff3cf';q.fillRect(u*w-8,20,16,90);q.fillStyle='rgba(255,220,150,.35)';q.fillRect(u*w-16,14,32,102)}});
 tubeT.colorSpace=THREE.SRGBColorSpace;
-const tubeM=new THREE.MeshBasicMaterial({map:tubeT,side:THREE.DoubleSide,color:'#d8cfc0'}),tRoadM=new THREE.MeshBasicMaterial({color:'#e6d6b8',polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+const tubeM=new THREE.MeshBasicMaterial({map:tubeT,side:THREE.DoubleSide,color:'#d8cfc0',fog:false}),tRoadM=new THREE.MeshBasicMaterial({fog:false,color:'#e6d6b8',polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
 function tubeProfile(){const p=[];p.push([-8.2,0],[-8.2,3.2]);for(let i=1;i<=16;i++){const a=Math.PI*i/16;p.push([-8.2*Math.cos(a),3.2+5.4*Math.sin(a)])}p.push([8.2,0]);return p}
 const TPROF=tubeProfile();
 function tubeGeo(len){const n=TPROF.length,pos=[],uv=[],idx=[];let acc=[0];for(let i=1;i<n;i++)acc.push(acc[i-1]+Math.hypot(TPROF[i][0]-TPROF[i-1][0],TPROF[i][1]-TPROF[i-1][1]));const tot=acc[n-1];
@@ -1209,7 +1209,7 @@ function tubeGeo(len){const n=TPROF.length,pos=[],uv=[],idx=[];let acc=[0];for(l
   for(let i=0;i<n-1;i++)idx.push(i,i+1,n+i,i+1,n+i+1,n+i);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.userData.tmp=1;return g}
 const portT=ctex(256,256,(q,w,h)=>{q.fillStyle='#bdb8ae';q.fillRect(0,0,w,h);noise(q,w,h,3000,.1);q.fillStyle='rgba(0,0,0,.08)';for(let x=0;x<w;x+=32)q.fillRect(x,0,2,h)});
 const portM=new THREE.MeshStandardMaterial({map:portT,roughness:.9});
-function portalGeo(){const s=new THREE.Shape();s.moveTo(-12.5,0);s.lineTo(12.5,0);s.lineTo(12.5,12.8);s.lineTo(-12.5,12.8);s.closePath();const hp=new THREE.Path();const p=TPROF.map(([x,y])=>[x*.97,y*.985]);hp.moveTo(p[0][0],-.01);p.forEach(([x,y])=>hp.lineTo(x,Math.max(-.01,y)));hp.closePath();s.holes.push(hp);return new THREE.ExtrudeGeometry(s,{depth:1.4,bevelEnabled:false})}
+function portalGeo(){const s=new THREE.Shape(),p=TPROF.map(([x,y])=>[x*.97,y*.985]);s.moveTo(-12.5,0);s.lineTo(p[0][0],0);for(let i=1;i<p.length-1;i++)s.lineTo(p[i][0],p[i][1]);s.lineTo(p[p.length-1][0],0);s.lineTo(12.5,0);s.lineTo(12.5,12.8);s.lineTo(-12.5,12.8);s.closePath();return new THREE.ExtrudeGeometry(s,{depth:1.4,bevelEnabled:false})}
 function tnameM(n,L){return tmpM(ctex(1024,160,(q,w,h)=>{q.fillStyle=MAVI;q.fillRect(0,0,w,h);q.strokeStyle='#fff';q.lineWidth=6;q.strokeRect(8,8,w-16,h-16);q.fillStyle='#fff';q.textAlign='center';q.font='800 70px Rubik, sans-serif';q.fillText(n+' TÜNELİ',w/2,92);q.font='600 38px Rubik, sans-serif';q.fillText('L = '+L.toLocaleString('tr-TR')+' m',w/2,140)}))}
 function tunnel(t){const g=new THREE.Group(),L=t.z0-t.z1;g.position.z=t.z0;
   g.add(mesh(tubeGeo(L),tubeM,0,0,0,false));
@@ -1246,7 +1246,7 @@ function tunF(z){const t=tunAt(z);return t?Math.min(sstep(t.z0,t.z0-28,z),sstep(
 const _sod=new THREE.Color('#ffb870'),_dk=new THREE.Color('#1d1710');
 function envTick(){const m=MAPS[sel.map],tf=P.foot?0:tunF(P.z);if(tf===P.tf)return;P.tf=tf;const rf=WX()?1:0;
   sun.intensity=m.sun[1]*(1-.9*tf)*(1-.62*rf);hemi.intensity=m.hemi[2]*(1-.25*tf)*(1-.18*rf);hemi.color.set(m.hemi[0]).lerp(_sod,.75*tf);scene.environmentIntensity=(m.night?.35:.9)*(1-.6*tf);
-  head.intensity=m.night?260:Math.max(220*tf,rf*150);scene.fog.color.set(m.fog[0]).lerp(_wet,.55*rf*(m.night?.4:1)).lerp(_dk,.85*tf)}
+  head.intensity=m.night?260:Math.max(220*tf,rf*150);scene.fog.color.set(m.fog[0]).lerp(_wet,.55*rf*(m.night?.4:1));const wr=WX();scene.fog.near=m.fog[1]*(wr?.6:1)*(1+4*tf);scene.fog.far=m.fog[2]*(wr?.72:1)*(1+3*tf)}
 const _wet=new THREE.Color('#8b939d');
 
 // ---------- v10: radyo, araç içi, yağmur, mola, görevler, günlük ödül, akıllı çözünürlük
@@ -1521,7 +1521,7 @@ function reset(){
   const c=CARS[sel.car];
   P={x:LANES[TWO()?2:1],z:0,v:0,vx:0,hp:sel.mode==='traffic'?1:c.hp,bonus:0,pts:0,combo:0,lastNm:-9,yaw:0,drift:false,dpts:0,smk:0,sig:0,sigT:0,gear:1,rpm:.2,shiftT:0,hoodA:0,hoodOpen:false,foot:null,fuel:100,nitro:30,coins:0,dist:0,inv:0,mesh:buildPlayer(),w:0,l:0,cash:0,c:stats()};
   P.w=P.mesh.userData.w;P.l=P.mesh.userData.l;
-  nextCar=-70;nextItem=-50;nextDeco=60;nextSign=-160;SPLITS=[];nextSplit=-450;BR=[];HB=[];nextBridge=-600;nextHarbor=-350;GATES=[];RESTS=[];nextGate=-1100-Math.random()*500;nextRest=-1900-Math.random()*900;nextOver=-480-Math.random()*300;nextAd=-220;nextLim=-140;TUNS=[];VIAS=[];OVERS=[];FOOTS=[];nextTer=280;nextTun=-900-Math.random()*900;nextVia=-500-Math.random()*700;FLAGS=[];MOVERS=[];PEDS=PEDS.filter(p=>p.parent?.parent);elapsed=0;raceEnd=0;
+  nextCar=-70;nextItem=-50;nextDeco=60;nextSign=-160;SPLITS=[];nextSplit=-450;BR=[];HB=[];nextBridge=-600;nextHarbor=-350;GATES=[];RESTS=[];nextGate=-1100-Math.random()*500;nextRest=-1900-Math.random()*900;nextOver=-480-Math.random()*300;nextAd=-220;nextLim=-140;TUNS=[];VIAS=[];OVERS=[];FOOTS=[];nextTer=290;nextTun=-900-Math.random()*900;nextVia=-500-Math.random()*700;FLAGS=[];MOVERS=[];PEDS=PEDS.filter(p=>p.parent?.parent);elapsed=0;raceEnd=0;
   spawnAhead();
   if(st==='menu'){}
   else if(sel.mode==='chase'){POL.push(makePolice(LANES[1],38))}
@@ -1557,7 +1557,6 @@ const coinG=geo('coin',()=>new THREE.CylinderGeometry(.55,.55,.12,22).rotateX(Ma
 function spawnItems(z){
   const lane=(Math.random()*4)|0;
   if(sel.mode==='chase'&&Math.random()<.22){const g=new THREE.Group();g.add(box(.9,1.1,.5,mat('#e23d3d',{metalness:.3})),box(.25,.25,.25,mat('#222'),.25,.65,0));g.position.set(LANES[lane],.8,z);scene.add(g);I.push({mesh:g,x:LANES[lane],z,k:'fuel'});return}
-  const n=3+((Math.random()*3)|0);for(let i=0;i<n;i++){const m=mesh(coinG,coinM,LANES[lane],1,z-i*4);scene.add(m);I.push({mesh:m,x:LANES[lane],z:z-i*4,k:'coin'})}
 }
 const ovl=(a0,a1,b0,b1)=>a0<b1&&b0<a1,ROADMAP=()=>['highway','desert','snow'].includes(sel.map);
 function spawnAhead(){
