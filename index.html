@@ -1592,7 +1592,9 @@ function realTick(dt){if(!P||!P.mesh)return;const u=P.mesh.userData;
     [-1,1].forEach((sx,i)=>{const lx=sx*hw,x=P.x+lx*c+lz*s,z=P.z-lx*s+lz*c,L=P.skL[i];if(!L){P.skL[i]=[x,z];return}const dx=x-L[0],dz=z-L[1],d=Math.hypot(dx,dz);if(d<.3)return;if(d<4)skidMark((x+L[0])/2,(z+L[1])/2,Math.atan2(dx,dz),d/.62);P.skL[i]=[x,z]})}else P.skL=null;
   if(st==='menu'&&skid.count){skid.count=0;skI=0}
 }
-function trafTick(t,dt){const u=t.mesh.userData;if(!u.wh)ownTail(t.mesh);const sp=Math.abs(t.cv??t.v);if(u.tailMat){const b=sp<Math.abs(t.v)-.8;u.tailMat.emissiveIntensity=b?5.5:1.3}
+let _glT;const glareM=()=>_glT||(_glT=new THREE.SpriteMaterial({map:(()=>{const c=document.createElement('canvas');c.width=c.height=64;const q=c.getContext('2d'),g=q.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,250,235,1)');g.addColorStop(.2,'rgba(255,240,200,.55)');g.addColorStop(1,'rgba(255,230,180,0)');q.fillStyle=g;q.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})(),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));
+function trafTick(t,dt){const u=t.mesh.userData;if(!u.wh)ownTail(t.mesh);
+  if(MAPS[sel.map].night&&t.on&&!u.glare&&u.k){u.glare=1;const k=u.k;for(const sx of[-1,1]){const s=new THREE.Sprite(glareM());s.scale.set(1.4,1.4,1);s.position.set(sx*(k.W/2-.32),(k.nose??.7)-.05,-k.L/2-.08);t.mesh.add(s)}}const sp=Math.abs(t.cv??t.v);if(u.tailMat){const b=sp<Math.abs(t.v)-.8;u.tailMat.emissiveIntensity=b?5.5:1.3}
   const r=u.k?.r||.38;for(const w of u.wh)w.rotation.x-=sp*dt/r}
 function deco(side,z){
   const g=new THREE.Group(),m=sel.map;
@@ -1807,7 +1809,7 @@ const laneOf=x=>LANES.reduce((b,l,i)=>Math.abs(l-x)<Math.abs(LANES[b]-x)?i:b,0);
 function horn(){if(!P||P.foot||st!=='play'||clock-(P.hornT||-9)<.35)return;P.hornT=clock;if(AC){tone(392,'square',.12,.32);tone(494,'square',.1,.32)}
   const ln=laneOf(P.x);for(const t of T)if(!t.on&&t.lane===ln&&t.tl===t.lane&&!t.sigT&&t.z<P.z&&P.z-t.z<50){const o=[t.lane+1,t.lane-1].filter(l=>l>=0&&l<4&&(!TWO()||l>=2)&&laneFree(l,t.z,14)&&!wallAt(t.z,l,[l])&&!crossSplit(t.lane,l,t.z)&&!inGate(t.z,40));if(o.length){t.sigT=.7;t.pend=o[0]}}}
 function toggleHood(){if(P?.mesh.userData.hood){P.hoodOpen=!P.hoodOpen}}
-function setSig(m,sd){const u=m.userData.sig;if(!u)return;const on=(clock*3|0)%2===0;u[0].emissiveIntensity=sd<0&&on?3.5:0;u[1].emissiveIntensity=sd>0&&on?3.5:0}
+function setSig(m,sd){const u=m.userData.sig;if(!u)return;const on=(clock*3|0)%2===0;u[0].emissiveIntensity=(sd<0||sd===9)&&on?3.5:0;u[1].emissiveIntensity=sd>0&&on?3.5:0}
 function shift(d){const g=P.gear+d;if(g<1||g>6||P.shiftT>0)return;P.gear=g;P.shiftT=sel.trans==='auto'?.22:.15;P.handT=.5;if(AC)tone(d>0?180:240,'sawtooth',.06,.12)}
 function score(){return sel.mode==='drift'?Math.floor(P.bonus):Math.floor(sel.mode==='traffic'?P.pts:P.dist)+P.coins*50+P.bonus}
 function popup(t){const c=$('combo');c.textContent=t;c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}
@@ -1878,7 +1880,7 @@ function update(dt){
     t.cv=v;t.z-=v*dt;trafTick(t,dt);
     if(!t.sigT&&t.tl===t.lane&&t.l<6&&Math.random()<dt*.08&&t.z>P.z-150&&t.z<P.z-25){const nl=t.lane+(Math.random()<.5?-1:1);if(nl>=0&&nl<4&&!t.on&&(!TWO()||nl>=2)&&laneFree(nl,t.z,14)&&!wallAt(t.z,nl,[nl])&&!crossSplit(t.lane,nl,t.z)&&!inGate(t.z,40)){t.sigT=1.4;t.pend=nl}}
     if(t.sigT>0){t.sigT-=dt;if(t.sigT<=0){t.sigT=0;if(laneFree(t.pend,t.z,12)&&!wallAt(t.z,t.pend,[t.pend])&&!crossSplit(t.lane,t.pend,t.z)&&!inGate(t.z,25))t.tl=t.pend}}
-    if(t.mesh.userData.sig)setSig(t.mesh,t.sigT>0?Math.sign(t.pend-t.lane):t.tl!==t.lane?Math.sign(t.tl-t.lane):0);
+    if(t.mesh.userData.sig)setSig(t.mesh,t.ry?9:t.sigT>0?Math.sign(t.pend-t.lane):t.tl!==t.lane?Math.sign(t.tl-t.lane):0);
     if(t.tl!==t.lane){t.x+=Math.sign(LANES[t.tl]-t.x)*4*dt;if(Math.abs(LANES[t.tl]-t.x)<.1){t.x=LANES[t.tl];t.lane=t.tl}}
     if(t.spinT>0){t.spinT-=dt;t.ry=(t.ry||0)+t.spin*dt*t.spinT;t.x=Math.max(-6.3,Math.min(6.3,t.x+Math.sign(t.spin)*dt*2.5*t.spinT))}t.mesh.position.set(t.x,0,t.z);t.mesh.rotation.y=(t.ry||0)+(t.on?Math.PI:0)+(t.tl!==t.lane?-Math.sign(LANES[t.tl]-t.x)*.08:0);
     if(P.inv<=0&&hit(P,t)){crash(t);if(st!=='play')return}
