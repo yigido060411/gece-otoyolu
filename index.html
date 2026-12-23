@@ -1567,13 +1567,15 @@ function reset(){
   }
 }
 function makePolice(x,gap){const m=makeCar('#f4f4f4','police');scene.add(m);return{mesh:m,x,gap,w:m.userData.w,l:m.userData.l,off:0}}
+const grpL=l=>TWO()?(l<2?[0,1]:[2,3]):[0,1,2,3];
+function wallAt(z,lane,extra){const G=grpL(lane),occ=new Set(extra||[]);for(const t of T){if(Math.abs(t.z-z)<t.l/2+8){occ.add(t.lane);occ.add(t.tl)}}return G.every(l=>occ.has(l))}
 function laneFree(lane,z,span){return!T.some(t=>t.lane===lane&&Math.abs(t.z-z)<span)}
 const TK=['sedan','sedan','hatch','hatch','suv','suv','sport','pickup','van','golf','golf7','m5','rr'];
 function trafficKind(){const r=Math.random(),c=sel.map==='city'||sel.map.startsWith('coast');
   if(c)return r<.17?'taxi':r<.28?'dolmus':r<.32?'bus':r<.37?'tir':'car';
   return r<.07?'taxi':r<.12?'dolmus':r<.2?'bus':r<.37?'tir':'car'}
 function spawnTraffic(z){
-  const lane=(Math.random()*4)|0;if(!laneFree(lane,z,18))return;
+  const lane=(Math.random()*4)|0;if(!laneFree(lane,z,18)||wallAt(z,lane,[lane]))return;
   const TC=['#e9e9e9','#c0c4c8','#8a8f96','#1d1d22','#2b3a55','#7a1f25','#f4f4f4','#3b5f8a','#e8283c','#2e2e33','#b8b09a'],kd=trafficKind(),big=kd==='tir'||kd==='bus';
   const m=kd==='taxi'?makeTaxi():kd==='dolmus'?makeDolmus():kd==='bus'?makeBus():kd==='tir'?makeTir():makeCar(pick(TC),pick(TK));
   const on=TWO()&&lane<2;if(on)m.rotation.y=Math.PI;
@@ -1630,7 +1632,7 @@ function toggleFoot(){if(st!=='play'||!P)return;const u=P.mesh.userData,dr=u.doo
   else{const f=P.foot;if(Math.hypot(f.x-P.x-dr.x,f.z-P.z-dr.z)>3.5){popup('Arabaya yaklaş');return}scene.remove(f.mesh);P.foot=null;if(u.rider)u.rider.visible=true;u.interior?.userData.rig.arms.forEach(a=>{a.a.visible=a.h.visible=true})}}
 const laneOf=x=>LANES.reduce((b,l,i)=>Math.abs(l-x)<Math.abs(LANES[b]-x)?i:b,0);
 function horn(){if(!P||P.foot||st!=='play'||clock-(P.hornT||-9)<.35)return;P.hornT=clock;if(AC){tone(392,'square',.12,.32);tone(494,'square',.1,.32)}
-  const ln=laneOf(P.x);for(const t of T)if(!t.on&&t.lane===ln&&t.tl===t.lane&&!t.sigT&&t.z<P.z&&P.z-t.z<50){const o=[t.lane+1,t.lane-1].filter(l=>l>=0&&l<4&&(!TWO()||l>=2)&&laneFree(l,t.z,14)&&!crossSplit(t.lane,l,t.z)&&!inGate(t.z,40));if(o.length){t.sigT=.7;t.pend=o[0]}}}
+  const ln=laneOf(P.x);for(const t of T)if(!t.on&&t.lane===ln&&t.tl===t.lane&&!t.sigT&&t.z<P.z&&P.z-t.z<50){const o=[t.lane+1,t.lane-1].filter(l=>l>=0&&l<4&&(!TWO()||l>=2)&&laneFree(l,t.z,14)&&!wallAt(t.z,l,[l])&&!crossSplit(t.lane,l,t.z)&&!inGate(t.z,40));if(o.length){t.sigT=.7;t.pend=o[0]}}}
 function toggleHood(){if(P?.mesh.userData.hood){P.hoodOpen=!P.hoodOpen}}
 function setSig(m,sd){const u=m.userData.sig;if(!u)return;const on=(clock*3|0)%2===0;u[0].emissiveIntensity=sd<0&&on?3.5:0;u[1].emissiveIntensity=sd>0&&on?3.5:0}
 function shift(d){const g=P.gear+d;if(g<1||g>6||P.shiftT>0)return;P.gear=g;P.shiftT=sel.trans==='auto'?.22:.15;P.handT=.5;if(AC)tone(d>0?180:240,'sawtooth',.06,.12)}
@@ -1697,9 +1699,11 @@ function update(dt){
   // traffic
   for(const t of T){
     let v=t.v;for(const o of T)if(o!==t&&o.lane===t.lane&&o.on===t.on&&(t.on?o.z>t.z&&o.z-t.z:o.z<t.z&&t.z-o.z)<(o.l+t.l)/2+6)v=t.on?Math.max(v,o.v):Math.min(v,o.v);
+    {const G=grpL(t.lane),A=T.filter(o=>o!==t&&o.on===t.on&&(G.includes(o.lane)||G.includes(o.tl))&&Math.abs(o.z-t.z)<(o.l+t.l)/2+8);
+      if(A.length&&wallAt(t.z,t.lane,[])){const rear=t.on?A.every(o=>o.z>=t.z):A.every(o=>o.z<=t.z);if(rear){const m=Math.min(...A.map(o=>Math.abs(o.cv??o.v)));v=Math.sign(v||1)*Math.max(3,m*.7)}}}
     t.cv=v;t.z-=v*dt;
-    if(!t.sigT&&t.tl===t.lane&&t.l<6&&Math.random()<dt*.08&&t.z>P.z-150&&t.z<P.z-25){const nl=t.lane+(Math.random()<.5?-1:1);if(nl>=0&&nl<4&&!t.on&&(!TWO()||nl>=2)&&laneFree(nl,t.z,14)&&!crossSplit(t.lane,nl,t.z)&&!inGate(t.z,40)){t.sigT=1.4;t.pend=nl}}
-    if(t.sigT>0){t.sigT-=dt;if(t.sigT<=0){t.sigT=0;if(laneFree(t.pend,t.z,12)&&!crossSplit(t.lane,t.pend,t.z)&&!inGate(t.z,25))t.tl=t.pend}}
+    if(!t.sigT&&t.tl===t.lane&&t.l<6&&Math.random()<dt*.08&&t.z>P.z-150&&t.z<P.z-25){const nl=t.lane+(Math.random()<.5?-1:1);if(nl>=0&&nl<4&&!t.on&&(!TWO()||nl>=2)&&laneFree(nl,t.z,14)&&!wallAt(t.z,nl,[nl])&&!crossSplit(t.lane,nl,t.z)&&!inGate(t.z,40)){t.sigT=1.4;t.pend=nl}}
+    if(t.sigT>0){t.sigT-=dt;if(t.sigT<=0){t.sigT=0;if(laneFree(t.pend,t.z,12)&&!wallAt(t.z,t.pend,[t.pend])&&!crossSplit(t.lane,t.pend,t.z)&&!inGate(t.z,25))t.tl=t.pend}}
     if(t.mesh.userData.sig)setSig(t.mesh,t.sigT>0?Math.sign(t.pend-t.lane):t.tl!==t.lane?Math.sign(t.tl-t.lane):0);
     if(t.tl!==t.lane){t.x+=Math.sign(LANES[t.tl]-t.x)*4*dt;if(Math.abs(LANES[t.tl]-t.x)<.1){t.x=LANES[t.tl];t.lane=t.tl}}
     t.mesh.position.set(t.x,0,t.z);t.mesh.rotation.y=(t.on?Math.PI:0)+(t.tl!==t.lane?-Math.sign(LANES[t.tl]-t.x)*.08:0);
