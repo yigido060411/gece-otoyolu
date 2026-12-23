@@ -1578,6 +1578,22 @@ function netClick(b){const a=b.dataset.net;
   else if(a==='leave')netLeave();else if(a==='say'){const i=$('netmsg'),t=i.value.trim();if(t){nsend({t:'chat',text:t});i.value=''}}
   else if(a==='go')nsend({t:'go',map:sel.map,mode:['traffic','trip','drift'].includes(sel.mode)?sel.mode:'traffic',dir:sel.dir})}
 
+// ---------- v14: gerçekçilik (fren lambası, teker dönüşü, gövde yalpası, lastik izi)
+function ownTail(g){const t=tailM.clone();t.emissiveIntensity=1.3;g.traverse(c=>{if(c.material===tailM)c.material=t;else if(Array.isArray(c.material))c.material=c.material.map(x=>x===tailM?t:x)});g.userData.tailMat=t;g.userData.wh=[];g.traverse(c=>{if(c.userData.wheel)g.userData.wh.push(c)});return g}
+const SKN=700,skid=new THREE.InstancedMesh(new THREE.PlaneGeometry(.24,.62).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#050505',transparent:true,opacity:.42,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4}),SKN);skid.count=0;skid.frustumCulled=false;skid.renderOrder=1;scene.add(skid);
+let skI=0;const _sm=new THREE.Matrix4(),_sq=new THREE.Quaternion(),_ss=new THREE.Vector3(1,1,1),_sp=new THREE.Vector3(),_se=new THREE.Euler();
+function skidMark(x,z,yaw,len=1){_sp.set(x,.018,z);_se.set(0,yaw,0);_sq.setFromEuler(_se);_ss.set(1,1,len);_sm.compose(_sp,_sq,_ss);skid.setMatrixAt(skI,_sm);skI=(skI+1)%SKN;skid.count=Math.min(SKN,skid.count+1);skid.instanceMatrix.needsUpdate=true}
+function realTick(dt){if(!P||!P.mesh)return;const u=P.mesh.userData;
+  const acc=(P.v-(P.pv??P.v))/Math.max(dt,1e-3);P.pv=P.v;P.acs=(P.acs||0)+(acc-(P.acs||0))*Math.min(1,dt*6);
+  const brk=st==='play'&&K('b')&&P.v>1;if(u.tailMat)u.tailMat.emissiveIntensity=brk||K('hb')?6:1.3;
+  if(!u.bike){P.mesh.rotation.x=Math.max(-.035,Math.min(.02,P.acs*.0009))}
+  const sk=st==='play'&&!P.foot&&((Math.abs(P.yaw)>.15&&P.v>10)||(brk&&P.v>22)||(K('hb')&&P.v>8));
+  if(sk&&!u.bike){const k=u.k,hw=(k?.W||1.8)/2-.2,lz=k?k.ax[1]-k.L/2:1.3,yaw=P.mesh.rotation.y,c=Math.cos(yaw),s=Math.sin(yaw);P.skL=P.skL||[null,null];
+    [-1,1].forEach((sx,i)=>{const lx=sx*hw,x=P.x+lx*c+lz*s,z=P.z-lx*s+lz*c,L=P.skL[i];if(!L){P.skL[i]=[x,z];return}const dx=x-L[0],dz=z-L[1],d=Math.hypot(dx,dz);if(d<.3)return;if(d<4)skidMark((x+L[0])/2,(z+L[1])/2,Math.atan2(dx,dz),d/.62);P.skL[i]=[x,z]})}else P.skL=null;
+  if(st==='menu'&&skid.count){skid.count=0;skI=0}
+}
+function trafTick(t,dt){const u=t.mesh.userData;if(!u.wh)ownTail(t.mesh);const sp=Math.abs(t.cv??t.v);if(u.tailMat){const b=sp<Math.abs(t.v)-.8;u.tailMat.emissiveIntensity=b?5.5:1.3}
+  const r=u.k?.r||.38;for(const w of u.wh)w.rotation.x-=sp*dt/r}
 function deco(side,z){
   const g=new THREE.Group(),m=sel.map;
   if(side>0&&inRest(z))return(g.position.z=z,scene.add(g),g);
@@ -1697,7 +1713,7 @@ let smi=0;function smoke(x,z){const m=smokes[smi++%smokes.length];m.position.set
 const flames=[-1,1].map(s=>{const f=mesh(geo('flame',()=>new THREE.ConeGeometry(.16,1,8).rotateX(-Math.PI/2).translate(0,0,.5)),new THREE.MeshBasicMaterial({color:'#6d9bff',transparent:true,opacity:.85}),s*.5,.45,0,false);scene.add(f);return f});
 
 function clearWorld(){for(const m of TER){dropObj(m);dropObj(m.userData.extra)}TER=[];ROT=[];BALL=[];for(const o of[...T,...I,...D,...RV,...POL])dropObj(o.mesh||o);T=[];I=[];D=[];RV=[];POL=[];if(finish){scene.remove(finish);finish=null}}
-function buildPlayer(){if(P?.mesh)scene.remove(P.mesh);const c=CARS[sel.car]||CARS.kartal,o={player:true,brand:c.brand,badge:c.badge,mods:sel};const m=c.kind==='bike'?makeBike(sel.color,o):c.kind==='cart'?makeCart(sel.color,o):makeCar(sel.color,c.kind,o);m.traverse(q=>q.layers.enable(1));scene.add(m);return m}
+function buildPlayer(){if(P?.mesh)scene.remove(P.mesh);const c=CARS[sel.car]||CARS.kartal,o={player:true,brand:c.brand,badge:c.badge,mods:sel};const m=c.kind==='bike'?makeBike(sel.color,o):c.kind==='cart'?makeCart(sel.color,o):makeCar(sel.color,c.kind,o);ownTail(m);m.traverse(q=>q.layers.enable(1));scene.add(m);return m}
 function reset(){
   clearWorld();setMap();misInit();closeMola();$('mola').classList.add('hide');
   const c=CARS[sel.car];
@@ -1780,9 +1796,9 @@ function show(id){for(const o of['menu','cdw','end'])$(o).classList.toggle('hide
 function toMenu(){st='menu';reset();show('menu');document.body.classList.remove('play');$('hud').classList.add('hide');$('mini').classList.add('hide');$('gauge').classList.add('hide');$('mirf').classList.add('hide');$('fx').style.opacity=0;$('tools').classList.add('hide');$('warn').textContent='';renderMenu()}
 function crash(o){
   shake=.6;sfx.crash();burst(P.x,.8,P.z-P.l/2,'#ffb347');P.v*=.35;P.inv=1.3;
-  if(o)o.z-=4;
+  if(o){o.z-=4;if(o.v!=null){o.spin=(Math.sign(o.x-P.x)||1)*(1.5+P.v*.05);o.spinT=1.3;o.v*=.4}}
   if(sel.mode==='traffic')return over('Kaza yaptın!');
-  if(sel.mode==='chase'){P.hp--;if(P.hp<=0)return over('Araban hurdaya döndü!')}
+  if(['chase','trip','park','drift'].includes(sel.mode)){P.hp--;if(P.hp<=0)return over('Araban hurdaya döndü!')}
 }
 function toggleFoot(){if(st!=='play'||!P)return;const u=P.mesh.userData,dr=u.door;
   if(!P.foot){if(P.v>2){popup('Önce dur!');return}const m=makePerson();scene.add(m);P.foot={x:P.x+dr.x,z:P.z+dr.z,rot:0,ph:0,mesh:m};if(u.rider)u.rider.visible=false;u.interior?.userData.rig.arms.forEach(a=>{a.a.visible=a.h.visible=false});popup('F: arabaya bin')}
@@ -1859,12 +1875,12 @@ function update(dt){
     zoneMerge(t);let v=t.v;if(t.zv)v=t.on?v:Math.min(v,t.zv);t.zv=0;for(const o of T)if(o!==t&&o.lane===t.lane&&o.on===t.on&&(t.on?o.z>t.z&&o.z-t.z:o.z<t.z&&t.z-o.z)<(o.l+t.l)/2+6)v=t.on?Math.max(v,o.v):Math.min(v,o.v);
     {const G=grpL(t.lane),A=T.filter(o=>o!==t&&o.on===t.on&&(G.includes(o.lane)||G.includes(o.tl))&&Math.abs(o.z-t.z)<(o.l+t.l)/2+8);
       if(A.length&&wallAt(t.z,t.lane,[])){const rear=t.on?A.every(o=>o.z>=t.z):A.every(o=>o.z<=t.z);if(rear){const m=Math.min(...A.map(o=>Math.abs(o.cv??o.v)));v=Math.sign(v||1)*Math.max(3,m*.7)}}}
-    t.cv=v;t.z-=v*dt;
+    t.cv=v;t.z-=v*dt;trafTick(t,dt);
     if(!t.sigT&&t.tl===t.lane&&t.l<6&&Math.random()<dt*.08&&t.z>P.z-150&&t.z<P.z-25){const nl=t.lane+(Math.random()<.5?-1:1);if(nl>=0&&nl<4&&!t.on&&(!TWO()||nl>=2)&&laneFree(nl,t.z,14)&&!wallAt(t.z,nl,[nl])&&!crossSplit(t.lane,nl,t.z)&&!inGate(t.z,40)){t.sigT=1.4;t.pend=nl}}
     if(t.sigT>0){t.sigT-=dt;if(t.sigT<=0){t.sigT=0;if(laneFree(t.pend,t.z,12)&&!wallAt(t.z,t.pend,[t.pend])&&!crossSplit(t.lane,t.pend,t.z)&&!inGate(t.z,25))t.tl=t.pend}}
     if(t.mesh.userData.sig)setSig(t.mesh,t.sigT>0?Math.sign(t.pend-t.lane):t.tl!==t.lane?Math.sign(t.tl-t.lane):0);
     if(t.tl!==t.lane){t.x+=Math.sign(LANES[t.tl]-t.x)*4*dt;if(Math.abs(LANES[t.tl]-t.x)<.1){t.x=LANES[t.tl];t.lane=t.tl}}
-    t.mesh.position.set(t.x,0,t.z);t.mesh.rotation.y=(t.on?Math.PI:0)+(t.tl!==t.lane?-Math.sign(LANES[t.tl]-t.x)*.08:0);
+    if(t.spinT>0){t.spinT-=dt;t.ry=(t.ry||0)+t.spin*dt*t.spinT;t.x=Math.max(-6.3,Math.min(6.3,t.x+Math.sign(t.spin)*dt*2.5*t.spinT))}t.mesh.position.set(t.x,0,t.z);t.mesh.rotation.y=(t.ry||0)+(t.on?Math.PI:0)+(t.tl!==t.lane?-Math.sign(LANES[t.tl]-t.x)*.08:0);
     if(P.inv<=0&&hit(P,t)){crash(t);if(st!=='play')return}
     if(!t.nm&&t.z>P.z){t.nm=1;const cl=Math.abs(t.x-P.x)-(t.w+P.w)/2;if(cl<1.1&&cl>-.25&&P.v>18&&P.inv<=0)nearMiss(t.on,Math.sign(t.x-P.x))}
   }
@@ -1955,7 +1971,7 @@ function hud(){
   {const mc=Math.floor(P.cash);if(mc!==P.lastMc){P.lastMc=mc;$('mon').textContent=fmt(mc)}}
   $('sub2').textContent=sel.mode!=='race'?`${Math.floor(P.dist)} m · ${P.coins} altın${P.mult>1?' · puan x'+P.mult:''}`:`${Math.floor(P.dist)} / ${RACE_LEN} m · ${elapsed.toFixed(1)} sn`;
   drawGauge();const fx=$('fx');fx.style.opacity=st==='play'&&!P.foot?Math.min(.95,Math.max(0,(P.v-22)/40)+(P.N?.35:0)):0;fx.classList.toggle('n',!!P.N);
-  $('hp').textContent=sel.mode==='chase'?'♥'.repeat(Math.max(0,P.hp)):'';
+  $('hp').textContent=['chase','trip','park'].includes(sel.mode)?'♥'.repeat(Math.max(0,P.hp)):'';
   $('fb').style.width=P.fuel+'%';$('fb').style.background=P.fuel<25?'#ff4d4d':'#9be15d';
   $('nb').style.width=P.nitro+'%';$('nb').style.background=P.nlock?'#6b6f7a':'#6d9bff';
   $('gb').style.width=(sel.mode==='chase'?Math.min(100,(P.pgap??14)/95*100):sel.mode==='trip'?Math.min(100,P.dist/P.tripLen*100):sel.mode==='park'?Math.min(100,P.ptime/40*100):sel.mode==='drift'?P.ptime/90*100:Math.min(100,P.dist/RACE_LEN*100))+'%';
@@ -1982,7 +1998,7 @@ function frame(dt){
     poseInterior(P.mesh,Math.max(-1,Math.min(1,P.vx/9)),P.gear,P.handT>0,dt);
     {const wr=P.mesh.userData.k?.r||.33;for(const c of P.mesh.children)if(c.userData.wheel){c.rotation.x-=P.v*dt/wr;if(c.userData.front)c.rotation.y=Math.max(-.45,Math.min(.45,P.vx*.05))}}
     const hd=P.mesh.userData.hood;if(hd){P.hoodA+=((P.hoodOpen?1.05:0)-P.hoodA)*Math.min(1,dt*4);hd.rotation.x=hd.userData.base+P.hoodA;P.mesh.userData.eng.visible=P.hoodA>.05}
-    cockpitTick(dt);
+    cockpitTick(dt);realTick(dt);
     flames.forEach((f,i)=>{f.visible=!!P.N&&st==='play'&&(camMode<2||camMode>4);f.position.set(P.x+(i?.5:-.5),.45,P.z+P.l/2);f.scale.set(1,1,.6+Math.random()*.8)});
     const cz=P.z,cx=P.x;
     road.position.z=Math.round(cz/20)*20;road.position.x=0;
