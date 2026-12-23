@@ -67,6 +67,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #tools button{min-height:40px;font-size:13px;background:#14121fcc}
 #tools i{font-style:normal;display:none}
 #cd{font:400 min(30vw,180px)/1 Bungee,sans-serif;color:var(--acc);text-shadow:0 8px 30px #000}
+#chatlog{position:fixed;left:12px;bottom:120px;max-width:min(420px,60vw);font:600 14px Rubik,sans-serif;color:#fff;text-shadow:0 1px 4px #000;pointer-events:none;z-index:6}#chatlog div{background:#14121f99;border-radius:8px;padding:3px 8px;margin-top:4px;width:fit-content}#chatin{position:fixed;left:12px;bottom:84px;width:min(420px,70vw);font:14px Rubik,sans-serif;padding:8px 10px;border-radius:10px;border:2px solid #6d9bff;background:#0d0b18e6;color:#fff;z-index:8}
 #combo{position:fixed;top:30%;left:0;right:0;text-align:center;font:400 34px Bungee,sans-serif;color:#ffd23f;text-shadow:0 3px 12px #000;pointer-events:none;opacity:0}
 #combo.pop{animation:pop 1.1s ease-out}
 @keyframes pop{0%{opacity:1;transform:scale(1.4)}20%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-30px)}}
@@ -132,12 +133,12 @@ body.wheel #bl,body.wheel #br{display:none}body:not(.wheel) #whl{display:none}
   </div>
   <div id="spd"><div id="hp"></div></div>
 </div>
-<div id="fx"></div><canvas id="mini" class="hide" width="340" height="340"></canvas><canvas id="gauge" class="hide" width="420" height="420"></canvas><div id="mirf" class="hide"></div><div id="warn"></div><div id="combo"></div>
+<div id="fx"></div><canvas id="mini" class="hide" width="340" height="340"></canvas><canvas id="gauge" class="hide" width="420" height="420"></canvas><div id="mirf" class="hide"></div><div id="warn"></div><div id="combo"></div><div id="chatlog"></div><input id="chatin" class="hide" maxlength="120" placeholder="Mesaj yaz, Enter ile gönder" autocomplete="off">
 <div class="ov" id="menu"><div class="card">
   <h1>Gece Otoyolu 3D</h1>
   <div class="wal"><span id="wal">₺0</span><small>cüzdan</small></div>
   <p class="sub" id="msub">Trafikte makas at, para kazan, garajdan araba al.</p>
-  <div class="tabs" id="tabs"><button data-tab="garaj">Garaj</button><button data-tab="yol">Yol ve mod</button><button data-tab="gorev">Görevler</button><button data-tab="ark">Arkadaş</button><button data-tab="ayar">Ayarlar</button></div>
+  <div class="tabs" id="tabs"><button data-tab="garaj">Garaj</button><button data-tab="yol">Yol ve mod</button><button data-tab="gorev">Görevler</button><button data-tab="ark">Arkadaş</button><button data-tab="net">Çevrimiçi</button><button data-tab="ayar">Ayarlar</button></div>
   <div id="opts"></div>
   <div id="lb"><h3 id="lbt">Liderlik tablosu</h3><label style="font-size:13px;opacity:.8">Oyuncu adın <input id="nick" maxlength="16" autocomplete="off"></label><ol id="lbl"></ol><p class="keys" id="lbn"></p></div>
   <p class="keys">← → direksiyon · ↑ gaz · ↓ fren · Shift nitro · K korna · P duraklat · C kamera · E/Q vites · Boşluk el freni (drift) · Z/X sinyal · F in/bin · H kaput · M ses</p>
@@ -1510,6 +1511,73 @@ function applyTOD(){for(const[k,b]of Object.entries(MAPB))Object.assign(MAPS[k],
     if(t==='aksam')Object.assign(m,{night:0,bg:0xf0a070,fog:[0xe8a070,m.fog[1],m.fog[2]*.9],hemi:[0xffd0b0,0x5a3a40,1.05],sun:[0xff9a50,1.9]});
     if(t==='gece')Object.assign(m,{night:1,bg:0x0b0a1a,fog:[0x16122c,m.fog[1],m.fog[2]*.85],hemi:[0x9a9aff,0x302848,1.2],sun:[0x9aa0ff,.6]});}}
 
+// ---------- v13: çevrimiçi oda (sunucu: server/index.js, Render)
+const SERVER_URL='wss://turkish-racing.onrender.com';
+const NET={ws:null,id:0,room:null,host:0,players:new Map(),chat:[],status:'',sendT:0,ghosts:new Map()};
+const netNick=()=>(nickEl?.value||'').trim().slice(0,16)||'Oyuncu';
+const escH=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function netOpen(then){
+  if(!SERVER_URL){NET.status='Sunucu henüz kurulmadı.';renderMenu();return}
+  if(NET.ws&&NET.ws.readyState===1){then();return}
+  NET.status='Sunucuya bağlanılıyor… (uyuyorsa 1 dakika sürebilir)';if(tab==='net')renderMenu();
+  let ws;try{ws=new WebSocket(SERVER_URL)}catch(e){NET.status='Bağlanılamadı.';renderMenu();return}NET.ws=ws;
+  ws.onopen=()=>{NET.status='';then()};
+  ws.onclose=()=>{NET.ws=null;if(NET.room){NET.room=null;NET.players.clear();ghostClear();chatAdd('','Sunucu bağlantısı koptu.')}NET.status='Bağlantı kapandı.';if(tab==='net'&&st==='menu')renderMenu()};
+  ws.onerror=()=>{NET.status='Sunucuya ulaşılamadı. Biraz sonra tekrar dene.'};
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}netMsg(m)};
+}
+const nsend=m=>{if(NET.ws&&NET.ws.readyState===1)NET.ws.send(JSON.stringify(m))};
+function netJoin(code){netOpen(()=>nsend({t:'join',room:code||'',nick:netNick(),car:sel.car,color:sel.color,map:sel.map}))}
+function netLeave(){nsend({t:'leave'});NET.room=null;NET.players.clear();ghostClear();renderMenu()}
+function netMsg(m){
+  if(m.t==='hello')NET.id=m.id;
+  else if(m.t==='err'){NET.status=m.msg;renderMenu()}
+  else if(m.t==='joined'){NET.room=m.room;NET.host=m.host;NET.players.clear();for(const p of m.players)NET.players.set(p.id,p);NET.chat=[];chatAdd('','Odaya girdin. Oda kodu: '+m.room);tab='net';if(st==='menu')renderMenu()}
+  else if(m.t==='joinP'){NET.players.set(m.p.id,m.p);chatAdd('',m.p.nick+' odaya girdi');if(st==='menu'&&tab==='net')renderMenu()}
+  else if(m.t==='left'){NET.players.delete(m.id);ghostDrop(m.id);chatAdd('',m.nick+' odadan çıktı');if(st==='menu'&&tab==='net')renderMenu()}
+  else if(m.t==='host'){NET.host=m.id;if(st==='menu'&&tab==='net')renderMenu()}
+  else if(m.t==='chat'){chatAdd(m.nick,m.text)}
+  else if(m.t==='s'){const p=NET.players.get(m.id);if(!p)return;p.s={x:m.x,z:m.z,v:m.v,y:m.y,t:performance.now()}}
+  else if(m.t==='go'){if(MAPS[m.map])sel.map=m.map;sel.mode=MODES[m.mode]?m.mode:'traffic';sel.dir=m.dir==='two'?'two':'one';save();if(st!=='play'&&st!=='count')start();popup('Oda yarışı başladı!')}
+}
+// --- chat overlay
+function chatAdd(nick,text){NET.chat.push({nick,text,t:performance.now()});if(NET.chat.length>40)NET.chat.shift();chatDraw();if(st==='menu'&&tab==='net'){const l=$('netlog');if(l)l.innerHTML=chatHTML()}}
+const chatHTML=()=>NET.chat.slice(-12).map(c=>c.nick?`<div><b>${escH(c.nick)}:</b> ${escH(c.text)}</div>`:`<div style="opacity:.7">${escH(c.text)}</div>`).join('');
+function chatDraw(){const el=$('chatlog');if(!el)return;const now=performance.now();el.innerHTML=NET.room?NET.chat.filter(c=>now-c.t<10000).slice(-6).map(c=>c.nick?`<div><b>${escH(c.nick)}:</b> ${escH(c.text)}</div>`:`<div style="opacity:.75">${escH(c.text)}</div>`).join(''):''}
+setInterval(chatDraw,1000);
+// --- ghosts (other players' cars, no collision)
+function nameTag(t){const c=document.createElement('canvas');c.width=256;c.height=64;const q=c.getContext('2d');q.fillStyle='rgba(20,18,31,.75)';q.beginPath();q.roundRect(4,8,248,48,20);q.fill();q.fillStyle='#fff';q.font='700 30px Rubik, sans-serif';q.textAlign='center';q.fillText(t,128,43);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));s.scale.set(2.4,.6,1);s.renderOrder=10;return s}
+function ghostDrop(id){const g=NET.ghosts.get(id);if(g){scene.remove(g.mesh);NET.ghosts.delete(id)}}
+function ghostClear(){for(const id of[...NET.ghosts.keys()])ghostDrop(id)}
+function netTick(dt){
+  if(!NET.room)return;
+  if(st==='play'&&P&&!P.foot){NET.sendT-=dt;if(NET.sendT<=0){NET.sendT=.1;nsend({t:'s',x:P.x,z:P.z,v:P.v,y:P.yaw})}}
+  if(st!=='play'&&st!=='count'){if(NET.ghosts.size)ghostClear();return}
+  for(const[id,p]of NET.players){if(!p.s)continue;let g=NET.ghosts.get(id);
+    if(!g){const kind=(CARS[p.car]?.kind)||'sedan',mk=['bike','cart'].includes(kind)?'sport':kind;const m=makeCar(p.color||'#888',KIND[mk]?mk:'sedan');const tag=nameTag(p.nick);tag.position.y=2.6;m.add(tag);scene.add(m);g={mesh:m,x:p.s.x,z:p.s.z};NET.ghosts.set(id,g)}
+    const age=(performance.now()-p.s.t)/1000,tz=p.s.z-p.s.v*Math.min(age,.5);g.x+=(p.s.x-g.x)*Math.min(1,dt*10);g.z+=(tz-g.z)*Math.min(1,dt*10);
+    g.mesh.position.set(g.x,0,g.z);g.mesh.rotation.y=p.s.y||0;g.mesh.visible=Math.abs(g.z-P.z)<400}
+}
+function netMenu(){
+  if(!SERVER_URL)return`<div class="grp"><b>Çevrimiçi</b><div class="mis">Sunucu henüz kurulmadı. Kurulunca burada oda kurup arkadaşlarınla aynı yolda sürebileceksin.</div></div>`;
+  let o='';
+  if(!NET.room){o+=`<div class="grp"><b>Çevrimiçi oda</b><div class="mis">Oyuncu adın: <b>${escH(netNick())}</b><small>Adını Yol ve mod sekmesindeki liderlik tablosundan değiştirebilirsin.</small></div>
+    <div class="row"><button data-net="new">Oda kur</button></div>
+    <div class="row" style="margin-top:8px"><input id="netcode" maxlength="4" placeholder="KOD" style="width:110px;text-transform:uppercase;font:700 18px Rubik,sans-serif;padding:8px;border-radius:10px;border:2px solid #3a3360;background:#0d0b18;color:#fff;letter-spacing:3px"><button data-net="join">Koda katıl</button></div>
+    ${NET.status?`<div class="mis" style="margin-top:8px">${escH(NET.status)}</div>`:''}</div>`}
+  else{const me=NET.host===NET.id,list=[{id:NET.id,nick:netNick()},...NET.players.values()];
+    o+=`<div class="grp"><b>Oda kodu</b><div class="mis" style="font:400 34px Bungee,sans-serif;letter-spacing:6px;color:#ffd23f">${escH(NET.room)}</div><small style="opacity:.75">Arkadaşın Çevrimiçi sekmesinde bu kodu yazıp katılır.</small></div>
+    <div class="grp"><b>Odadakiler (${list.length}/8)</b>${list.map(p=>`<div class="mis">${escH(p.nick)}${p.id===NET.host?' <small>oda sahibi</small>':''}${p.id===NET.id?' <small>sen</small>':''}</div>`).join('')}</div>
+    <div class="grp"><b>Sohbet</b><div id="netlog" class="mis" style="max-height:160px;overflow:auto">${chatHTML()}</div><div class="row"><input id="netmsg" maxlength="120" placeholder="Mesaj yaz…" style="flex:1;font:14px Rubik,sans-serif;padding:8px;border-radius:10px;border:2px solid #3a3360;background:#0d0b18;color:#fff"><button data-net="say">Gönder</button></div></div>
+    <div class="row">${me?`<button data-net="go">Hep birlikte başla</button>`:`<div class="mis">Oda sahibinin başlatmasını bekle.</div>`}<button data-net="leave">Odadan çık</button></div>
+    <small style="opacity:.7">Harita ve yol yönünü oda sahibi seçer. Herkes aynı yolda sürer, arabalar birbirinin içinden geçer.</small>`}
+  return o}
+function netClick(b){const a=b.dataset.net;
+  if(a==='new')netJoin('');else if(a==='join'){const c=($('netcode').value||'').trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){NET.status='Oda kodu 4 harf olmalı.';renderMenu();return}netJoin(c)}
+  else if(a==='leave')netLeave();else if(a==='say'){const i=$('netmsg'),t=i.value.trim();if(t){nsend({t:'chat',text:t});i.value=''}}
+  else if(a==='go')nsend({t:'go',map:sel.map,mode:['traffic','trip','drift'].includes(sel.mode)?sel.mode:'traffic',dir:sel.dir})}
+
 function deco(side,z){
   const g=new THREE.Group(),m=sel.map;
   if(side>0&&inRest(z))return(g.position.z=z,scene.add(g),g);
@@ -1898,7 +1966,7 @@ function hud(){
 const camT=new THREE.Vector3(),look=new THREE.Vector3(),pfov=v=>cam.aspect<1?Math.max(v,2*Math.atan(Math.tan(.4)/cam.aspect)*57.3):v;
 let lw=0,lh=0;
 function frame(dt){
-  clock+=dt;dynTick(dt);
+  clock+=dt;netTick(dt);dynTick(dt);
   if(innerWidth!==lw||innerHeight!==lh){lw=innerWidth;lh=innerHeight;if(lw&&lh)resize()}
   if(st==='play')update(dt);
   else if(st==='count'){cdT-=dt;const n=Math.ceil(cdT);if(n!==lastBeep&&n>=0){lastBeep=n;sfx.beep(n===0);$('cd').textContent=n>0?n:'GAZ!'}if(cdT<=-.5){st='play';show(null)}
@@ -1995,6 +2063,7 @@ function renderMenu(){
     const row=(r,on)=>{const b=r.best||{},n=Object.keys(b).length,my=b[k];return `<div class="mis">${esc(String(r.nick||'Oyuncu').slice(0,16))}<small>${typeof my==='number'?my+(asc?' sn':' puan'):'bu yolda rekor yok'}</small><div style="opacity:.7;font-size:12px;margin-top:4px">${n} yolda rekoru var</div><div class="row" style="margin-top:6px"><button data-fr="${esc(r.id)}">${on?'Arkadaşlıktan çıkar':'+ Arkadaş ekle'}</button></div></div>`};
     o+=`<div class="grp"><b>Arkadaşların (${fr.length})</b>${!DB?'<div class="mis">Arkadaşlar oyun Claude içinde açıkken çalışır.</div>':fr.length?others.filter(r=>fr.includes(r.id)).map(r=>row(r,1)).join(''):'<div class="mis">Henüz arkadaşın yok. Aşağıdan ekle.</div>'}</div>`;
     if(DB)o+=`<div class="grp"><b>Oyuncular</b>${others.filter(r=>!fr.includes(r.id)).slice(0,30).map(r=>row(r,0)).join('')||'<div class="mis">Başka oyuncu yok.</div>'}</div>`;
+  }else if(tab==='net'){o+=netMenu()
   }else if(tab==='yol'){
     o+=g('Harita','map',Object.entries(MAPS).map(([k,m])=>[k,`${m.name}<small>${m.d}</small>`]))+g('Mod','mode',Object.entries(MODES).map(([k,m])=>[k,`${m[0]}<small>${m[1]}</small>`]))+
       (sel.mode==='race'?'':g('Yol','dir',[['one','Tek yön<small>Herkes aynı yöne</small>'],['two','Çift yön<small>Karşı şeritte puan ve para x2</small>']]))+g('Hava','wx',[['clear','Açık'],['rain','Yağmurlu<small>Kaygan yol, silecekler</small>']])+g('Saat','tod',Object.entries(TODS))+(sel.mode==='trip'?g('Rota','route',TRIPS.map((r,i)=>[String(i),`${r[0]} → ${r[1]}<small>${r[2]} km · oyunda ${r[3]} km · ödül ${fmt(routePrize(i))}</small>`])):'')+(sel.mode==='park'?g('Bölüm','plev',Array.from({length:Math.min(10,prog.plev||1)},(_,i)=>[String(i+1),`${i+1}. bölüm<small>${4+i} kontrol noktası</small>`])):'');
@@ -2015,7 +2084,7 @@ function buy(){const L=locked(),tot=L.reduce((s,x)=>s+x[2],0);if(!L.length||prog
 function undo(){if(!owns(sel.car))sel.car=owns(prevCar)?prevCar:'kartal';for(const k in MODP)if(!ownsMod(k,sel[k]))sel[k]={rim:'silver',wing:'off',low:'off',neon:'none',tint:'light'}[k];save();rebuildCar();renderMenu();snap()}
 function buyUp(u){const l=lvl(sel.car,u),cost=UPG.find(x=>x[0]===u)[2][l];if(!owns(sel.car)||l>=3||prog.money<cost)return;prog.money-=cost;(prog.up[sel.car]??={})[u]=l+1;saveProg();P.c=stats();initAudio();sfx.coin();popup(UPG.find(x=>x[0]===u)[1]+' seviye '+(l+1)+'!');renderMenu()}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.tab;renderMenu()});
-$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.up){buyUp(b.dataset.up);return}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.net){netClick(b);return}if(b.dataset.up){buyUp(b.dataset.up);return}
   if(b.dataset.fr){const f=prog.friends||(prog.friends=[]),i=f.indexOf(b.dataset.fr);if(i<0){if(f.length<50)f.push(b.dataset.fr);popup('Arkadaş eklendi')}else f.splice(i,1);saveProg();renderMenu();return}
   if(b.dataset.yt){const v=$('yturl').value.trim();if(v&&!ytId(v)){popup('Geçerli bir YouTube linki yapıştır');return}sel.yt=v;if(v)sel.radio=String(STN.findIndex(x=>x.yt));save();popup(v?'YouTube şarkısı kaydedildi':'YouTube linki silindi');renderMenu();return}
   if(b.dataset.vol){setVol((sel.vol??7)+(+b.dataset.vol));renderMenu();return}
@@ -2030,7 +2099,9 @@ $('again').onclick=start;$('tomenu').onclick=toMenu;
 $('bp').onclick=pause;$('bc').onclick=()=>{camMode=(camMode+1)%6;popup(CAMS[camMode])};$('bf').onclick=toggleFoot;$('bh').onclick=toggleHood;$('bm').onclick=()=>{initAudio();setMute(!muted)};
 
 const KM={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'g',w:'g',ArrowDown:'b',s:'b',' ':'hb',Shift:'n',Control:'hb'};
-addEventListener('keydown',e=>{if(e.target?.tagName==='INPUT')return;const k=e.key.length===1?e.key.toLowerCase():e.key;
+$('opts').addEventListener('keydown',e=>{if(e.target.id==='netmsg'&&e.key==='Enter')netClick({dataset:{net:'say'}});if(e.target.id==='netcode'&&e.key==='Enter')netClick({dataset:{net:'join'}})});
+$('chatin').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){const t=e.target.value.trim();if(t)nsend({t:'chat',text:t});e.target.value='';e.target.blur();e.target.classList.add('hide')}else if(e.key==='Escape'){e.target.blur();e.target.classList.add('hide')}});
+addEventListener('keydown',e=>{if(e.target?.tagName==='INPUT')return;if(e.key==='Enter'&&NET.room&&st==='play'){const c=$('chatin');c.classList.remove('hide');c.focus();e.preventDefault();return}const k=e.key.length===1?e.key.toLowerCase():e.key;
   if(st==='mola'){if(k==='Escape'||k==='t'||k==='Enter')closeMola();return}
   if(k==='t')openMola();if(k==='v')radioNext(1);if(k==='-')setVol((sel.vol??7)-1);if(k==='+'||k==='=')setVol((sel.vol??7)+1);
   if(KM[k]){if(st==='play'||st==='count')e.preventDefault();keys[KM[k]]=true}
