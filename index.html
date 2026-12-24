@@ -167,7 +167,6 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
-import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 {
@@ -221,7 +220,7 @@ async function pushProg(){if(!progDB)return;if(progW){progQ=1;return}progW=1;try
 const SELV={car:v=>!!CARS[v],color:v=>/^#[0-9a-f]{6}$/i.test(v),radio:v=>/^[0-6]$/.test(v),yt:v=>typeof v==='string'&&v.length<200,vol:v=>Number.isInteger(v)&&v>=0&&v<=10,wx:v=>v==='clear'||v==='rain',plate:v=>v===''||plateOK(v),map:v=>!!MAPS[v],mode:v=>!!MODES[v],dir:v=>v==='one'||v==='two',q:v=>!!QS[v],mirror:v=>v==='on'||v==='off',trans:v=>v==='auto'||v==='manual',rim:v=>!!RIMS[v],wing:v=>v==='on'||v==='off',low:v=>v==='on'||v==='off',neon:v=>!!NEONS[v],tint:v=>v==='light'||v==='dark',tod:v=>['auto','sabah','ogle','aksam','gece'].includes(v),route:v=>/^\d{1,2}$/.test(v)&&+v<12,plev:v=>/^\d{1,2}$/.test(v)&&+v>=1&&+v<=10,steer:v=>v==='btn'||v==='wheel',cat:v=>/^(all|[esuphlktv])$/.test(v)};
 function applyRemote(v){try{const p=JSON.parse(v.p);if(!p||!Number.isFinite(p.money))return;
   prog={money:Math.max(0,Math.floor(p.money)),cars:(Array.isArray(p.cars)?p.cars:[]).filter(c=>CARS[c]),mods:(Array.isArray(p.mods)?p.mods:[]).filter(m=>typeof m==='string'),up:p.up&&typeof p.up==='object'?p.up:{},t:+v.t||0};if(!prog.cars.includes('kartal'))prog.cars.unshift('kartal');
-  const s=JSON.parse(v.s||'{}');for(const k in SELV)if(s&&k in s&&SELV[k](s[k]))sel[k]=s[k];
+  const s=JSON.parse(v.s||'{}');for(const k in SELV)if(k!=='q'&&s&&k in s&&SELV[k](s[k]))sel[k]=s[k];
   try{localStorage.setItem('go3prog',JSON.stringify(prog));localStorage.setItem('go3sel2',JSON.stringify(sel))}catch(e){}
   if(st==='menu'){reset();renderMenu()}}catch(e){}}
 async function loadProg(d){const doc=d.doc('data/users/'+UID+'/prog');for(let i=0;i<4;i++){try{const s=await doc.get();
@@ -229,7 +228,16 @@ async function loadProg(d){const doc=d.doc('data/users/'+UID+'/prog');for(let i=
     if(!s.metadata?.fromCache){progDB=doc;if(prog.t)pushProg();return}}catch(e){}await new Promise(r=>setTimeout(r,3000))}}
 
 // ---------- renderer
-const R=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'});
+// ekran kartı çizimi başlatamazsa ya da çökerse: kaliteyi düşürüp bir kez yeniden dene, olmazsa ne yapılacağını yaz
+const QORD=['low','perf','normal','high','ultra'];
+function glMsg(){$('c').style.display='none';$('menu').style.visibility='hidden';if($('glw'))return;const d=document.createElement('div');d.id='glw';d.className='ov';d.style.zIndex=99;
+  d.innerHTML='<div class="card"><h2>Ekran kartı çizimi durdu</h2><p>Oyun dosyası sağlam, tarayıcının 3D çizimi kapanmış.</p><p>1. Chrome\'u tamamen kapatıp yeniden aç.<br>2. Olmazsa Chrome ayarlarında <b>Sistem</b> bölümüne gir, <b>Kullanılabilir olduğunda grafik hızlandırmayı kullan</b> seçeneğini aç ve Chrome\'u yeniden başlat.</p><p class="sub" id="glq"></p><div class="row"><button class="big" id="glr">Tekrar dene</button></div></div>';
+  document.body.appendChild(d);$('glr').onclick=()=>{try{sessionStorage.removeItem('go3gl')}catch(e){}location.reload()}}
+let glDead=false;
+function glLost(){if(glDead)return;glDead=true;let n=9;try{n=+(sessionStorage.getItem('go3gl')||0);const i=sel.q==='auto'?3:QORD.indexOf(sel.q);sel.q=QORD[Math.max(0,i-1)];save();sessionStorage.setItem('go3gl',n+1)}catch(e){}
+  glMsg();if(n<2){$('glq').textContent='Daha düşük grafikle yeniden açılıyor…';setTimeout(()=>location.reload(),1500)}}
+$('c').addEventListener('webglcontextlost',e=>{e.preventDefault();glLost()});
+const R=(()=>{for(const o of[{antialias:true,powerPreference:'high-performance'},{antialias:true},{antialias:false,powerPreference:'low-power'}])try{return new THREE.WebGLRenderer({canvas:$('c'),...o})}catch(e){}glMsg();throw new Error('WebGL yok')})();
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 R.toneMapping=THREE.ACESFilmicToneMapping;
 const scene=new THREE.Scene();
@@ -240,8 +248,6 @@ const scene=new THREE.Scene();
   sb(60,4,0,30,0,3.2);sb(4,40,24,22,0,2.2);sb(4,40,-24,22,0,2.2);sb(30,3,0,12,30,2.6);sb(30,3,0,12,-30,2.6);sb(5,5,22,26,18,9);
   scene.environment=pm.fromScene(es,.015).texture;window.roomEnv=()=>pm.fromScene(new RoomEnvironment(),.04).texture}
 const cam=new THREE.PerspectiveCamera(60,1,.05,700);
-const comp=new EffectComposer(R,new THREE.WebGLRenderTarget(1,1,{samples:4,type:THREE.HalfFloatType}));
-comp.addPass(new RenderPass(scene,cam));const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.28,.4,1.05);comp.addPass(bloom);comp.addPass(new OutputPass());
 const skyU={top:{value:new THREE.Color('#2f6fd0')},bot:{value:new THREE.Color('#bcd8ef')}};
 const sky=new THREE.Mesh(new THREE.SphereGeometry(650,32,16),new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,fog:false,toneMapped:false,
   vertexShader:'varying vec3 vp;void main(){vp=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -256,7 +262,7 @@ const head=new THREE.SpotLight(0xfff2cc,0,110,.5,.5,1.2);scene.add(head,head.tar
 function resize(){
   const w=innerWidth,h=innerHeight,d=devicePixelRatio||1;
   let pr=sel.q==='low'?.5:sel.q==='perf'?.7:sel.q==='normal'?1:sel.q==='high'||sel.q==='auto'?Math.min(d,2):Math.min(3,Math.max(d,3840/w));
-  R.setPixelRatio(pr);R.setSize(w,h,false);comp.setPixelRatio(pr);comp.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();
+  R.setPixelRatio(pr);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
   const ms=sel.q==='low'?512:sel.q==='perf'||sel.q==='normal'?1024:sel.q==='high'||sel.q==='auto'?2048:4096;
   if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);sun.shadow.map?.dispose();sun.shadow.map=null}
   $('res').textContent='Görüntü: '+Math.round(w*pr)+' × '+Math.round(h*pr)+' piksel';
@@ -2714,7 +2720,7 @@ function frame(dt){
   mirrorRT();renderMain();drawMirror();
 }
 let last=performance.now();
-function loop(t){const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;frame(dt);requestAnimationFrame(loop)}
+function loop(t){if(glDead)return;const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;frame(dt);requestAnimationFrame(loop)}
 
 // ---------- menu
 let DB=null,UID=null,LBR=[],lbMsg='Liderlik tablosu yükleniyor…';
