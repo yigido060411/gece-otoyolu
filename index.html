@@ -316,7 +316,9 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.85,.92),ks);roughnessFactor=mix(
  // görüş dışı elemesi eğilmiş konuma göre yapılır
  const S=new THREE.Sphere(),o=[0,0];
  THREE.Frustum.prototype.intersectsObject=function(m){if(m.boundingSphere!==undefined){if(m.boundingSphere===null)m.computeBoundingSphere();S.copy(m.boundingSphere)}else{const g=m.geometry;if(g.boundingSphere===null)g.computeBoundingSphere();S.copy(g.boundingSphere)}
-  S.applyMatrix4(m.matrixWorld);bendAt(S.center.z,o);S.center.x+=o[0];S.center.y+=o[1];S.radius*=1.08;return this.intersectsSphere(S)};
+  S.applyMatrix4(m.matrixWorld);
+  if(m.parent){bendAt(S.center.z,o);S.center.x+=o[0];S.center.y+=o[1];S.radius*=1.08} // sahnede olmayan tek parçalar (Akıllı ayarın ekranı kaplayan dörtgenleri) yolla birlikte eğilmez; eğilirse elenir ve ekran siyah kalır
+  return this.intersectsSphere(S)};
 }
 // işlemci tarafı: aynı eğri
 function bendAt(z,o=[0,0]){const d=z-UBD[0];o[0]=UBD[4]*Math.sin(UBD[1]+d*BK[0])+UBD[5]*Math.sin(UBD[2]+d*BK[1])-UBD[8]-UBD[9]*d;o[1]=UBD[6]*Math.sin(UBD[3]+d*BK[2])-UBD[10]-UBD[11]*d;
