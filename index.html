@@ -54,7 +54,16 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #buyinfo{margin:0 0 8px;font-size:13px;opacity:.92}
 .row.cars{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .row.cars button{text-align:left;padding:6px 10px;font-size:14px;min-height:46px}
-.cash{color:#ffd23f;font-weight:700}
+.row.cars .own:not(.on) small{color:#9be15d;opacity:1}.row.cars small{line-height:1.3}.row.cars .add{background:none;border-style:dashed}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:10px 0 8px;padding:4px;border-radius:14px;background:#0d0b18;border:2px solid #3a3360}.seg button{border:0;background:none;border-radius:10px;padding:5px 6px;min-height:46px}.seg button.on{background:var(--ink)}.seg small,.brg small{display:block;font-weight:400;font-size:12px;opacity:.8}
+.gtl{display:grid;grid-template-columns:1fr 164px;gap:6px}.gtl>*{font:16px Rubik,sans-serif;height:44px;padding:0 10px;border-radius:12px;border:2px solid #4b4470;background:#0d0b18;color:var(--ink)}.gtl select{font-size:14px;cursor:pointer}input{user-select:text;-webkit-user-select:text}
+.ghd{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin:4px 0 2px}.ghd span{opacity:.8}.ghd button{border:0;background:none;color:var(--acc);font-size:13px;min-height:34px;padding:0 4px}
+.brg{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:dense;gap:6px}.brg>button{display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:left;font-size:14px;min-height:42px;padding:4px 10px}.brg>button small{white-space:nowrap}.brg .cur{border-color:var(--acc)}.brg .op{background:var(--acc);border-color:var(--acc);color:#14121f}
+.brp{grid-column:1/-1;border:2px solid var(--acc);border-radius:14px;padding:8px;background:#0d0b18}.brp .stat{margin:8px 2px 2px}.row.cars+.stat{margin-top:10px}.stat{gap:4px 12px}.stat .rl{flex-basis:100%}.stat .rl span{display:inline-block;opacity:.8}.stat .rl b{font-size:14px}.stat .sb{width:42px}
+.brs{margin:0 0 12px}.brs h3{margin:8px 0 6px;font:700 15px Rubik,sans-serif;display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #3a3360;padding-bottom:4px}.brs h3 small{font-weight:400;font-size:12px;opacity:.7}.brs .stat{margin:6px 0 0}
+.cash{color:#ffd23f;font-weight:700}.on .cash{color:inherit}
+@media (max-width:430px){.gtl{grid-template-columns:1fr 142px}.gtl select{font-size:13px}#menu h1{font-size:8.2vw}.lk{display:none}.brg>button{font-size:13px;padding:4px 8px}.brp{padding:5px}.row.cars button{padding:6px 8px}#go{padding:0 18px}}
+@media (max-width:375px){.brp small{font-size:11px}}#undo{flex:none}
 #sub2{font-size:14px;font-weight:600}
 .bars{display:grid;gap:6px;width:min(260px,38vw)}
 .bar{height:12px;border-radius:6px;background:#000a;overflow:hidden}
@@ -1184,7 +1193,7 @@ KIND.a200=prep2({L:4.53,gnr:1,fair:0.05,W:1.796,r:0.314,ri:0.771,tw:0.1125,belt:
   cR:[[.2,-.0155],[.7,.1253],[.78,.148],[.84,.3402],[.88,.3278],[.95,-.0092],[1.1,-.5586]],tfx:1,rimm:1,lF:0.56,lR:0.52,pnt:{metalness:.08,roughness:.5,envMapIntensity:1.05},ge:0.3,rimc:'#a9aeb1',axA:[.9115,3.636],aRs:[.386,.3905],cock:'a200',
   rel:[{f:'f',sym:1,d:-.02,b:.014,p:PX.a200.gril,sc:3},{f:'f',sym:1,d:-.03,b:.018,p:PX.a200.low,sc:3},{f:'f',d:-.048,b:.026,p:PX.a200.vent,sc:3},{f:'f',d:-.02,b:.036,p:PX.a200.rec,keep:1,sc:3},{f:'b',sym:1,d:-.022,b:.034,p:PX.a200.rcs,keep:1,sc:3},{f:'b',d:-.03,b:.014,p:PX.a200.exh,sc:3},{f:'b',d:-.013,b:.03,p:PX.a200.rvh,keep:1,sc:3,fd:PX.a200.rvF}]});
 // parça konturları PX tablosundan (Korando ve i20 ile aynı yöntem): AMG tampon, tek çıtalı noktalı ızgara, L ışıklı far
-FACE.a200=k=>{DM.frA=DM.frA||envK(new THREE.MeshPhysicalMaterial({color:'#060708',metalness:0,roughness:.4,specularIntensity:.5,side:THREE.DoubleSide}),.4);const Q=PX.a200,o=[],a=(...q)=>o.push(...q),gp=(f,l,w=.0032,x={})=>a({f,l,w,m:'gapS',o:.0018,sc:4,...x}),by=Q.emR[0][1],bR=Math.abs(Q.emR[1][0])-.004;
+FACE.a200=k=>{DM.frA=DM.frA||envK(new THREE.MeshPhysicalMaterial({color:'#060708',metalness:0,roughness:.4,specularIntensity:.5,side:THREE.DoubleSide}),.4);const Q=PX.a200,o=[],a=(...q)=>o.push(...q),gp=(f,l,w=.0032,x={})=>a({f,l,w,m:'gapS',o:.0018,sc:4,...x});
   // ön yüz: ızgara, çıta, halka, alt hava girişi, yan kanallar
   a({f:'f',sym:1,p:Q.gril,sc:3,m:'txGrA',o:.002,q:.03,rb:.012,r0:-.001,tx:{w:2048,h:512,o:{metalness:.3,roughness:.4,clearcoat:.3},draw:grilA}},
     {f:'f',sym:1,p:Q.low,sc:3,m:'txLowA',o:.003,q:.03,rb:.012,r0:-.001,tx:{w:1024,h:256,o:{metalness:0,roughness:.65,clearcoat:0,},ek:.4,draw:lowA}},{f:'f',sym:1,l:[[0,.1902],[.2,.1912],[.34,.1896],[.43,.1868],[.478,.1848]],w:.0118,b:.002,m:'paint',o:.0022},{f:'f',sym:1,l:[[0,.1832],[.2,.1834],[.34,.1824],[.43,.1802],[.487,.178]],w:.0034,m:'gap',o:.0032},{f:'f',sym:1,l:[[0,.1768],[.2,.1769],[.34,.176],[.43,.174],[.484,.172]],w:.0084,b:.003,m:'chrome',o:.0024},{f:'f',sym:1,l:[[0,.1698],[.2,.1698],[.34,.1692],[.43,.1682],[.478,.1672]],w:.0066,m:'gap',o:.0026},
@@ -1206,7 +1215,7 @@ FACE.a200=k=>{DM.frA=DM.frA||envK(new THREE.MeshPhysicalMaterial({color:'#060708
   a({f:'gb',sym:1,p:Q.gO,h:[Q.gIh],q:[.022,.02],m:'frA',o:.002,cut:1},{f:'gb',sym:1,q:[.05,.03],p:Q.gI,m:'dlo',o:.0045},
     {f:'b',p:Q.tail,sc:3,m:'txTailA',o:.0036,q:[.02,.014],tx:{w:1700,h:512,o:{metalness:0,roughness:.12,clearcoat:.4,envMapIntensity:.2,emissiveIntensity:1.15},ek:.3,draw:(g,T,w,h)=>tailA(g,T,w,h,0),em:(g,T,w,h)=>tailA(g,T,w,h,1)}},
     {f:'b',sym:1,p:Q.strp,m:'dkgl',o:.0025,q:.02},{f:'b',p:Q.plL,m:'sig',o:.0032},
-    {f:'b',ns:1,cl:1,l:ell(0,by,bR,bR,34),w:.0065,b:.005,m:'chrome',o:.005},{f:'b',ns:1,cl:1,l:ell(0,by,bR*.6,bR*.6,28),w:.0035,b:.003,m:'chrome',o:.005},yazi('A 200',[-Math.abs(Q.let[0][0]),Q.let[2][1],-Math.abs(Q.let[1][0]),Q.let[0][1]]),
+    yazi('A 200',[-Math.abs(Q.let[0][0]),Q.let[2][1],-Math.abs(Q.let[1][0]),Q.let[0][1]]),
     {f:'b',p:Q.refl,m:'txRefA',o:.0035,q:.03,tx:{w:256,h:64,o:{metalness:0,roughness:.2,clearcoat:.3},ek:.25,draw:(g,T,w,h)=>{g.fillStyle=lgr(g,[0,0],[0,h],'#cc1a34','#93101f');g.fillRect(0,0,w,h)},em:(g,T,w,h)=>{g.fillStyle='#260308';g.fillRect(0,0,w,h)}}},
     {f:'b',p:Q.rvn,sc:3,m:'gap',o:.0045,q:.012},{f:'b',sym:1,p:Q.dfz,sc:3,m:'blkR',o:.0024,q:[.025,.02]},
     {f:'b',p:Q.exh,sc:3,m:'gap',o:.002,q:.02,rb:.01});
@@ -1591,6 +1600,8 @@ const X3={
     {const F=smooth2(Q.slit.slice(0,7).map(q=>q.slice(0,2)),false,4),N=F.length-1,sb=(a,b)=>a.map((v,e)=>v-b[e]),cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],pt=(q,o)=>onF(S,'s',[q],o)[0],R=F.map((q,i)=>{const a=F[Math.max(0,i-1)],b=F[Math.min(N,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=[-(b[1]-a[1])/l,(b[0]-a[0])/l],t=i/N,h=.0015+.0115*sm01(t/.16)*(.45+.55*sm01((1-t)/.08)),w=.0085*Math.min(1,.3+t/.16)*Math.sqrt(Math.min(1,(1-t)/.045+.12));return{a:pt([q[0]-n[0]*.045,q[1]-n[1]*.045],.0005),E:pt(q,h),c:pt([q[0]+n[0]*w,q[1]+n[1]*w],-.003)}});
       for(const sx of bs){const mk=(f,m)=>add(geo('a2w'+f+sx,()=>{const pos=[],nor=[],ix=[];R.forEach((r,i)=>{const u=f==='p'?r.a:r.E,v=f==='p'?r.E:r.c,T=sb(R[Math.min(N,i+1)].E[0],R[Math.max(0,i-1)].E[0]);let n=cr(sb(v[0],u[0]),T);if(n[0]<0)n=n.map(q=>-q);const l=Math.hypot(...n);n=n.map(q=>q/l);for(const[z,m2]of[[u[0],f==='p'?u[1]:n],[v[0],n]]){pos.push(sx*z[0],z[1],z[2]);nor.push(sx*m2[0],m2[1],m2[2])}});for(let i=0;i<N;i++){const a=i*2;sx<0?ix.push(a,a+2,a+1,a+1,a+2,a+3):ix.push(a,a+1,a+2,a+1,a+3,a+2)}
         const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Array(pos.length/3*2).fill(0),2));g.setIndex(ix);return g}),m);mk('p',p);mk('k',DM.gap)}}
+    // arka halka: düz krom çember; bagaj kapağı halkanın altında içeri kıvrıldığı için yüzeyi izlemez
+    {const y=Q.emR[0][1],r=Math.abs(Q.emR[1][0])-.004,n=A.N0('b',0,y),h=mesh(geo('a2q',()=>mgG([new THREE.TorusGeometry(r,.0033,10,56),new THREE.TorusGeometry(r*.6,.0018,8,44)])),DM.chrome,0,y,A.sAt('b',0,y)-L/2+.0015);h.rotation.x=Math.atan2(-n[1],n[2]);g.add(h)}
     // arka: difüzörün altını dolaşan krom şerit (iki kareden üçgenlenmiş) ve egzoz çerçeveleri
     const C=[[0,.3625,4.522],[.1,.3628,4.518],[.2,.362,4.512],[.277,.36,4.501],[.318,.3565,4.4935],[.34,.349,4.488],[.361,.339,4.483],[.385,.326,4.478],[.411,.3095,4.471],[.44,.2935,4.465],[.468,.2815,4.459],[.502,.2745,4.451],[.56,.2707,4.433],[.617,.2688,4.412],[.661,.2688,4.391]].map(([x,y,s])=>{const l=Math.hypot(.35*x,.45,1);return[[x,y,s-L/2+.004],[.35*x/l,-.12/l,1/l]]});
     add(geo('a2c',()=>rib(symP(C),.0098,.0062,{tp:[.012,.012]})),DM.chrome);
@@ -3951,11 +3962,8 @@ function renderMenu(){
   const g=(label,k,items,cls='')=>`<div class="grp"><b>${label}</b><div class="row ${cls}">${items.map(([v,h])=>`<button data-k="${k}" data-v="${v}" class="${k==='color'?'sw':''} ${sel[k]===v?'on':''}" ${k==='color'?`style="background:${v}" aria-label="Renk ${v}"`:''}>${h}</button>`).join('')}</div></div>`;
   const lk=(k,v)=>ownsMod(k,v)?'':`<small>🔒 ${fmt(MODP[k][v])}</small>`;
   let o='';
-  if(tab==='garaj'){const S=stats(),own=owns(sel.car);
-    {const ct=sel.cat||'all',list=Object.entries(CARS).filter(([k])=>ct==='all'||(CARCAT[k]||'e')===ct||k===sel.car).sort((a,b)=>(PRICE[a[0]]||0)-(PRICE[b[0]]||0));
-    o+=g('Sınıf','cat',Object.entries(CATS).map(([k,v])=>[k,v+'<small>'+(k==='all'?Object.keys(CARS).length:Object.keys(CARS).filter(x=>(CARCAT[x]||'e')===k).length)+' araç</small>']));
-    o+=g('Araba','car',list.map(([k,c])=>[k,`${c.name}<small>${owns(k)?c.d:'🔒 '+fmt(PRICE[k])}</small>`]),'cars')}
-    o+=`<div class="stat"><span>Azami hız <b>${Math.round(S.max*3.6)} km/s</b></span><span>Hızlanma${sbar(S.acc/26)}</span><span>Yol tutuş${sbar(S.steer*S.grip/1.7)}</span></div>`;
+  if(tab==='garaj'){const own=owns(sel.car);
+    o+=garUI()+statL();
     o+=own?`<div class="grp"><b>Yükseltmeler (bu araba için)</b><div class="row">${UPG.map(([u,n,cost])=>{const l=lvl(sel.car,u);return `<button data-up="${u}" ${l>=3||prog.money<cost[l]?'disabled':''}>${n} <span class="lv">${'●'.repeat(l)}${'○'.repeat(3-l)}</span><small>${l>=3?'En üst seviye':'Yükselt · '+fmt(cost[l])}</small></button>`}).join('')}</div></div>`:`<p class="sub">🔒 Bu arabayı satın alınca motor, nitro ve yol tutuşunu yükseltebilirsin.</p>`;
     o+=g('Renk','color',SW.map(c=>[c,'']))+'<div class="grp"><b style="font-size:15px;opacity:1;color:var(--acc)">Modifiye</b></div>'+
       g('Jant','rim',Object.entries(RIMS).map(([k,v])=>[k,v[0]+lk('rim',k)]))+g('Spoiler','wing',[['off','Yok'],['on','Var'+lk('wing','on')]])+
@@ -3985,9 +3993,58 @@ function renderMenu(){
   resize();renderLB();
 }
 function rebuildCar(){P.mesh=buildPlayer();P.w=P.mesh.userData.w;P.l=P.mesh.userData.l;P.c=stats()}
-function buy(){const L=locked(),tot=L.reduce((s,x)=>s+x[2],0);if(!L.length||prog.money<tot)return;prog.money-=tot;for(const[t,id]of L)(t==='car'?prog.cars:prog.mods).push(id);saveProg();initAudio();sfx.coin();popup('Satın alındı!');renderMenu();snap()}
+function buy(){const L=locked(),tot=L.reduce((s,x)=>s+x[2],0);if(!L.length||prog.money<tot)return;prog.money-=tot;for(const[t,id]of L)(t==='car'?prog.cars:prog.mods).push(id);saveProg();initAudio();sfx.coin();popup('Satın alındı!');const nw=L.some(x=>x[0]==='car');if(nw)gV='mine';renderMenu();if(nw&&tab==='garaj')garShow($('opts').querySelector('.seg'),$('opts').querySelector('[data-k=car].on'));snap()}
 function undo(){if(!owns(sel.car)){const b=owns(prevCar)?prevCar:'kartal';carCol(sel.car,b);sel.car=b}for(const k in MODP)if(!ownsMod(k,sel[k]))sel[k]={rim:'silver',wing:'off',low:'off',neon:'none',tint:'light'}[k];save();rebuildCar();renderMenu();snap()}
 function buyUp(u){const l=lvl(sel.car,u),cost=UPG.find(x=>x[0]===u)[2][l];if(!owns(sel.car)||l>=3||prog.money<cost)return;prog.money-=cost;(prog.up[sel.car]??={})[u]=l+1;saveProg();P.c=stats();initAudio();sfx.coin();popup(UPG.find(x=>x[0]===u)[1]+' seviye '+(l+1)+'!');renderMenu()}
+// ---------- garaj listesi: sahip olunan arabalar ayrı, bütün arabalar marka marka ve modele göre
+const CLT=new Intl.Collator('tr',{numeric:true,sensitivity:'base'});
+const nrm=s=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i');
+const inBr=(n,b)=>!!b&&n.toUpperCase().startsWith(b.toUpperCase()+' ');
+// markasız model adı: "Audi A4" yerine "A4" ("Mazda 3" gibi tek harflik adlar tam kalır)
+const mdl=k=>{const{name:n,brand:b}=CARS[k];return inBr(n,b)&&n.length>b.length+2?n.slice(b.length+1):n.replace(/^Mercedes-(?=AMG|Maybach)/,'')};
+// markalar: n ad, l modele göre sıralı araba kimlikleri
+const GB=(()=>{const m=new Map();for(const k in CARS){const b=CARS[k].brand||'';if(!m.has(b))m.set(b,{b,n:'',l:[]});m.get(b).l.push(k)}
+  for(const x of m.values()){const f=x.l.map(k=>CARS[k].name).find(n=>inBr(n,x.b)),n=f?f.slice(0,x.b.length):x.b.toLowerCase().replace(/(^|[\s-])\S/g,c=>c.toUpperCase());
+    x.n=n?n[0].toUpperCase()+n.slice(1):'Diğer';x.l.sort((p,q)=>CLT.compare(mdl(p),mdl(q)))}
+  return[...m.values()].sort((p,q)=>!p.b-!q.b||CLT.compare(p.n,q.n))})();
+// arama: yazılan her parça bir kelimenin başına uymalı; "a200" ile "A 200" aynıdır
+const wds=s=>nrm(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean),GS={};for(const x of GB)for(const k of x.l){const w=wds(x.n+' '+CARS[k].name+(x.b==='VOLKSWAGEN'?' vw':''));GS[k]=w.map((_,i)=>w.slice(i).join(''))}
+// gV görünüm (mine: arabalarım, all: hepsi), gB açık marka, gQ arama, gC sınıf, gA bütün markalar açık
+let gV='',gB=-1,gQ='',gC='all',gA=false;
+const brOf=k=>GB.findIndex(x=>x.l.includes(k)),canBuy=k=>!owns(k)&&(PRICE[k]||0)<=prog.money;
+const inCls=(k,c)=>c==='all'||(c==='a'?canBuy(k):(CARCAT[k]||'e')===c);
+const kmh=k=>Math.round(CARS[k].max*(1+.04*lvl(k,'motor'))*3.6)+' km/s';
+const carB=(k,my)=>`<button data-k="car" data-v="${k}" class="${sel.car===k?'on':''}${owns(k)&&!my?' own':''}">${my?CARS[k].name:mdl(k)}<small>${my?CATS[CARCAT[k]||'e']:owns(k)?'✓ Senin':`<span class="lk">🔒 </span><span${canBuy(k)?' class="cash"':''}>${fmt(PRICE[k])}</span>`} · ${kmh(k)}</small></button>`;
+const statL=()=>{const S=stats();return `<div class="stat"><span class="rl"><b>${S.name}</b> <span>${S.d.replace(/^(?=\d)/,'Gerçeği ').replace(/(\d)\.(\d)/,'$1,$2')}</span></span><span>Azami hız <b>${Math.round(S.max*3.6)} km/s</b></span><span>Hızlanma${sbar(S.acc/26)}</span><span>Yol tutuş${sbar(S.steer*S.grip/1.7)}</span></div>`};
+const garBr=l=>`<div class="row cars">${l.map(k=>carB(k)).join('')}</div>${l.includes(sel.car)?statL():''}`;
+function garAll(){
+  const t=wds(gQ),L=GB.map((x,i)=>[x,i,x.l.filter(k=>inCls(k,gC)&&t.every(w=>GS[k].some(s=>s.startsWith(w))))]).filter(x=>x[2].length),n=L.reduce((s,x)=>s+x[2].length,0),flt=t.length||gC!=='all';
+  if(!n)return `<div class="mis">${gC==='a'&&!t.length?'Şu an paranın yettiği yeni araba yok. Biraz sür, para kazan!':'Bu ada uyan araba yok. Başka bir marka veya model yaz.'}</div>`;
+  const hd=`<div class="ghd"><span>${flt?`${L.filter(x=>x[0].b).length} marka, ${n} araba bulundu`:'Marka seç, modelleri açılsın'}</span>${flt?'':`<button data-ga="1">${gA?'Hepsini kapat':'Hepsini aç'}</button>`}</div>`;
+  if(flt||gA)return hd+L.map(([x,,l])=>`<div class="brs"><h3>${x.n}<small>${l.length} model</small></h3>${garBr(l)}</div>`).join('');
+  const c=brOf(sel.car);
+  return hd+`<div class="brg">${L.map(([x,i,l])=>`<button data-br="${i}" class="${gB===i?'op':''}${c===i?' cur':''}" aria-expanded="${gB===i}"><span>${x.n}</span><small>${l.length} ${gB===i?'▴':'▾'}</small></button>${gB===i?`<div class="brp">${garBr(l)}</div>`:''}`).join('')}</div>`}
+function garUI(){
+  const N=Object.keys(CARS),my=N.filter(owns);if(!gV){gV=owns(sel.car)?'mine':'all';if(gV==='all')gB=brOf(sel.car)}
+  let o=`<div class="seg">${[['mine','Arabalarım',my.length+' araba'],['all','Bütün arabalar',GB.filter(x=>x.b).length+' marka, '+N.length+' araba']].map(([v,a,b])=>`<button data-gv="${v}" class="${gV===v?'on':''}" aria-pressed="${gV===v}">${a}<small>${b}</small></button>`).join('')}</div>`;
+  if(gV==='mine')return o+`<div class="row cars">${my.sort((a,b)=>CLT.compare(CARS[a].name,CARS[b].name)).map(k=>carB(k,1)).join('')}${my.length<N.length?'<button data-gv="all" class="add">+ Yeni araba al<small>Bütün arabalara bak</small></button>':''}</div>`;
+  const op=[['all','Hepsi'],['a','Paramın yettikleri'],...Object.entries(CATS).filter(x=>x[0]!=='all')];
+  return o+`<div class="gtl"><input id="carq" type="search" value="${gQ.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')}" placeholder="Marka, model ara" aria-label="Araba ara" autocomplete="off" spellcheck="false" enterkeyhint="search"><select id="ccls" aria-label="Araba sınıfı">${op.map(([k,v])=>`<option value="${k}"${gC===k?' selected':''}>${v}${k==='a'?'':` (${N.filter(x=>inCls(x,k)).length})`}</option>`).join('')}</select></div><div id="clist">${garAll()}</div>`}
+// a öğesini (ve altındaki z öğesini) kartın üstü ile alttaki Başla çubuğu arasında görünür yapar
+function garShow(a,z=a){const c=$('menu').firstElementChild,r=c.getBoundingClientRect(),t=r.top+10,f=c.querySelector('.foot').getBoundingClientRect().top,p=a.getBoundingClientRect().top,q=z.getBoundingClientRect().bottom;
+  if(p<t)c.scrollTop-=t-p;else if(q>f)c.scrollTop+=Math.min(q-f+4,p-t)}
+// liste yeniden çizilince tıklanan araba imlecin altında kalır
+function garKeep(v,y){const n=[...$('opts').querySelectorAll('[data-k=car]')].find(x=>x.dataset.v===v);if(n){$('menu').firstElementChild.scrollTop+=n.getBoundingClientRect().top-y;garShow(n)}}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,c=$('menu').firstElementChild;
+  if(d.gv){if(gV===d.gv)return;gV=d.gv;
+    // satın alınmamış araba seçiliyken kendi arabalarına dönen oyuncu son sürdüğü arabayı görür
+    if(gV==='mine'&&!owns(sel.car)){const p=owns(prevCar)?prevCar:'kartal';carCol(sel.car,p);sel.car=p;save();rebuildCar();snap()}
+    renderMenu();const s=$('opts').querySelector('.seg');if(innerHeight<=520)c.scrollTop+=s.getBoundingClientRect().top-c.getBoundingClientRect().top-8;else garShow(s)}
+  else if(d.br){const i=+d.br,y=b.getBoundingClientRect().top;gB=gB===i?-1:i;$('clist').innerHTML=garAll();const n=$('clist').querySelector(`[data-br="${i}"]`);c.scrollTop+=n.getBoundingClientRect().top-y;garShow(n,gB===i?n.nextElementSibling:n);n.focus({preventScroll:true})}
+  else if(d.ga){gA=!gA;gB=-1;$('clist').innerHTML=garAll()}});
+$('opts').addEventListener('input',e=>{if(e.target.id==='carq'){gQ=e.target.value;$('clist').innerHTML=garAll()}});
+$('opts').addEventListener('change',e=>{if(e.target.id==='ccls'){gC=e.target.value;$('clist').innerHTML=garAll()}});
+$('opts').addEventListener('keydown',e=>{if(e.target.id==='carq'&&e.key==='Enter')e.target.blur()});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.tab;renderMenu()});
 const FCOL={i20:'#f2f4f3',korando:'#0b0c0d',mbA200:'#f1f3f4',superb:'#f3f5f6'};
 function carCol(a,b){const m=sel.cols||(sel.cols={});m[a]=sel.color;if(!FCOL[a])sel.base=sel.color;sel.color=m[b]||FCOL[b]||sel.base||sel.color}
@@ -3998,7 +4055,7 @@ $('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
   if(b.dataset.plate){const v=$('plate').value.toLocaleUpperCase('tr-TR').replace(/\s+/g,' ').trim().replace(/^(\d{2})\s*([A-Z]{1,3})\s*(\d{2,4})$/,'$1 $2 $3');if(!plateOK(v)){popup('Plaka örneği: 34 ABC 123');return}sel.plate=v;save();rebuildCar();popup('Plaka takıldı: '+v);renderMenu();snap();return}
   const k=b.dataset.k,v=b.dataset.v;if(!k||sel[k]===v)return;if(k==='car')carCol(sel.car,v);sel[k]=v;if(k==='color'&&sel.cols)sel.cols[sel.car]=v;save();initAudio();
   if(['map','mode','wx','sea','tod'].includes(k)){reset()}else if(k==='radio'){if(AC)nextNote=AC.currentTime+.05;stepN=0}else if(['car','color','rim','wing','low','neon','tint'].includes(k))rebuildCar();
-  renderMenu();snap()});
+  const y=b.getBoundingClientRect().top;renderMenu();if(k==='car')garKeep(v,y);snap()});
 $('opts').addEventListener('change',e=>{if(e.target.id==='cpick'){sel.color=e.target.value;if(sel.cols)sel.cols[sel.car]=sel.color;save();rebuildCar();renderMenu();snap()}});
 $('mitems').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)buyMola(b.dataset.mola)};$('mgo').onclick=closeMola;$('mola').onclick=openMola;$('brd').onclick=()=>radioNext(1);$('dok').onclick=()=>{$('dly').classList.add('hide');renderMenu()};
 $('go').onclick=()=>locked().length?buy():start();$('undo').onclick=undo;
@@ -4008,7 +4065,7 @@ $('bp').onclick=pause;$('bc').onclick=()=>{camMode=(camMode+1)%6;popup(CAMS[camM
 const KM={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'g',w:'g',ArrowDown:'b',s:'b',' ':'hb',Shift:'n',Control:'hb'};
 $('opts').addEventListener('keydown',e=>{if(e.target.id==='netmsg'&&e.key==='Enter')netClick({dataset:{net:'say'}});if(e.target.id==='netcode'&&e.key==='Enter')netClick({dataset:{net:'join'}})});
 $('chatin').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){const t=e.target.value.trim();if(t)nsend({t:'chat',text:t});e.target.value='';e.target.blur();e.target.classList.add('hide')}else if(e.key==='Escape'){e.target.blur();e.target.classList.add('hide')}});
-addEventListener('keydown',e=>{if(e.target?.tagName==='INPUT')return;if(e.key==='Enter'&&NET.room&&st==='play'){const c=$('chatin');c.classList.remove('hide');c.focus();e.preventDefault();return}const k=e.key.length===1?e.key.toLowerCase():e.key;
+addEventListener('keydown',e=>{if(/^(INPUT|SELECT)$/.test(e.target?.tagName))return;if(e.key==='Enter'&&NET.room&&st==='play'){const c=$('chatin');c.classList.remove('hide');c.focus();e.preventDefault();return}const k=e.key.length===1?e.key.toLowerCase():e.key;
   if(st==='mola'){if(k==='Escape'||k==='t'||k==='Enter')closeMola();return}
   if(k==='t')openMola();if(k==='v')radioNext(1);if(k==='-')setVol((sel.vol??7)-1);if(k==='+'||k==='=')setVol((sel.vol??7)+1);
   if(KM[k]){if(st==='play'||st==='count')e.preventDefault();keys[KM[k]]=true}
