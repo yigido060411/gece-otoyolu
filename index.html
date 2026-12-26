@@ -3365,7 +3365,7 @@ function dcRider(color){const r=new THREE.Group(),q={},add=(n,...g)=>{(q[n]=q[n]
 // her karede: sürücü gözünden bakınca yalnız eller ve kollar kalır, gösterge hızı gösterir
 function dcTick(u){const c=camMode===2&&st!=='menu',d=st==='menu'||!!P.foot;u.rider.visible=!d;u.std[0].visible=!d;u.std[1].visible=d;if(u.rider)for(const m of u.rider.children)if(m.userData.body)m.visible=!c;if(c||camMode===3||st!=='play')dcDash(u.dcDash,P.v*3.6,P.shiftT>0?P.rpm*.75:P.rpm,P.gear||1)}
 // ---------- atölye: 3 boyutlu parçalar. Her parça arabanın kendi yüzeyinden ölçülerek oturur
-const rimHex=md=>md.rim==='govde'?sel.color:RIMS[md.rim]?.[1];
+const rimHex=md=>md.rim==='govde'?md._c||sel.color:RIMS[md.rim]?.[1];
 const FINP={parlak:{metalness:.05,roughness:.24,clearcoat:1,clearcoatRoughness:.02},metalik:{metalness:.72,roughness:.36,clearcoat:1,clearcoatRoughness:.03},saten:{metalness:.35,roughness:.44,clearcoat:.3,clearcoatRoughness:.42},mat:{metalness:.05,roughness:.8,clearcoat:.001,clearcoatRoughness:1},sedef:{metalness:.55,roughness:.32,clearcoat:1,clearcoatRoughness:.02},krom:{metalness:1,roughness:.05,clearcoat:.001,clearcoatRoughness:1}};
 const CUW={
   cift:'m=bd(abs(p.x),.075,.25);',
@@ -4559,11 +4559,11 @@ function atlasOf(t){const k=t.uuid;let c=atCell.get(k);if(c)return c;const im=t.
 const _avC={};function avgCol(t){if(_avC[t.uuid])return _avC[t.uuid];const c=document.createElement('canvas');c.width=c.height=8;const q=c.getContext('2d',{willReadFrequently:true});q.drawImage(t.image,0,0,8,8);const d=q.getImageData(0,0,8,8).data;let r=0,g=0,b=0,a=0;for(let i=0;i<256;i+=4){const w=d[i+3]/255;r+=d[i]*w;g+=d[i+1]*w;b+=d[i+2]*w;a+=w}return _avC[t.uuid]=[r/(a||1),g/(a||1),b/(a||1),a/64]}
 const PKEY='#fe00fd';
 // grup → tek geometri. tür: 0 düz, 1 boya, 2 cam, 3 far, 4 stop, 5 sol sinyal, 6 sağ sinyal, 7 plaka, 9 dokulu
-function bakeGroup(g){g.updateMatrixWorld(true);const sig=g.userData.sig||[],pm=paint(PKEY),parts=[];let nv=0;const M=new THREE.Matrix4(),inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),N3=new THREE.Matrix3(),v=new THREE.Vector3(),wp=new THREE.Vector3(),big=['bus','tir'].includes(g.userData.tk);
-  g.traverse(o=>{if(!o.isMesh||!o.visible||o.isInstancedMesh)return;let wh=null;for(let p=o;p&&p!==g;p=p.parent)if(p.userData.wheel||(big&&p.isGroup&&p.parent===g))wh=p;const ms=Array.isArray(o.material)?o.material:[o.material],ge=o.geometry,gr=ge.groups.length&&ms.length>1?ge.groups:[{start:0,count:ge.index?ge.index.count:ge.attributes.position.count,materialIndex:0}];for(const q of gr){const m=ms[q.materialIndex]||ms[0];if(!m||m.isMeshBasicMaterial&&m.transparent)continue;parts.push([o,ge,q,m,wh]);nv+=q.count}});
+function bakeGroup(g,ince){g.updateMatrixWorld(true);const sig=g.userData.sig||[],pm=paint(PKEY),parts=[];let nv=0;const M=new THREE.Matrix4(),inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),N3=new THREE.Matrix3(),v=new THREE.Vector3(),wp=new THREE.Vector3(),big=['bus','tir'].includes(g.userData.tk);
+  g.traverse(o=>{if(!o.isMesh||!o.visible||o.isInstancedMesh)return;let wh=null;for(let p=o;p&&p!==g;p=p.parent)if(p.userData.wheel||(big&&p.isGroup&&p.parent===g))wh=p;const ms=Array.isArray(o.material)?o.material:[o.material],ge=o.geometry,gr=ge.groups.length&&ms.length>1?ge.groups:[{start:0,count:ge.index?ge.index.count:ge.attributes.position.count,materialIndex:0}];for(const q of gr){const m=ms[q.materialIndex]||ms[0];if(!m||m.isMeshBasicMaterial&&m.transparent||ince&&m.side===THREE.BackSide)continue;parts.push([o,ge,q,m,wh]);nv+=q.count}});
   const P=new Float32Array(nv*3),N=new Int8Array(nv*4),C=new Uint8Array(nv*4),K=new Uint8Array(nv*4),U=new Float32Array(nv*2),I=[];let n=0;const c3=new THREE.Color();
   for(const[o,ge,q,m,wh]of parts){let ty=0,cell=null,col,ro=m.roughness??.6,me=m.metalness??0,em=0;const t=m.map||m.emissiveMap;
-    if(m===pm){ty=1}else if(m===sig[0])ty=5;else if(m===sig[1])ty=6;else if(plateM.includes(m))ty=7;
+    if(m===pm||m.userData?.pt===PKEY||m.color?.getHexString()==='fe00fd'){ty=1}else if(m===sig[0])ty=5;else if(m===sig[1])ty=6;else if(plateM.includes(m))ty=7;
     else if(m===glass||(m.isMeshPhysicalMaterial&&m.roughness<.08&&m.color.getHSL({}).l<.2))ty=2;
     else if(t&&t.image){const a=avgCol(t);if(t===hexT||t===slatT||t===polT){col=a}else{cell=atlasOf(t);ty=9;if(!cell){ty=0;col=a;if(a[3]<.5)continue}if(GLOW.includes(m)||m.emissiveMap)em=1}}
     else if(m.emissive&&m.emissiveIntensity>0&&m.emissive.r+m.emissive.g+m.emissive.b>.1){ty=m.emissive.g<.2?4:m.emissive.b>.3?3:0}
@@ -4582,7 +4582,7 @@ function bakeGroup(g){g.updateMatrixWorld(true);const sig=g.userData.sig||[],pm=
   return mk(p2,n2,c2,k2,u2,m2,i2)};
   // lambaların gerçek yeri (gece haleleri için)
   const lp=(ty,d)=>{let x=0,y=0,z=0,w=0;for(let i=0;i<n;i++)if(K[i*4]===ty&&P[i*3]>.28&&P[i*3+2]*d>.9){x+=P[i*3];y+=P[i*3+1];z+=P[i*3+2];w++}return w?[x/w,y/w,z/w+d*.12]:null};
-  return{hi,lo:clus(big?.17:.13),fr:clus(big?.34:.25),lt:lp(4,1),lh:lp(3,-1)}}
+  return{hi:ince?clus(ince):hi,lo:clus(big?.17:.13),fr:clus(big?.34:.25),lt:lp(4,1),lh:lp(3,-1)}}
 const carFx=s=>{
   s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
 attribute vec4 aK;attribute vec2 aW;varying vec4 vK;varying vec2 vW;varying vec3 vO;uniform vec4 uQ;
@@ -4626,16 +4626,49 @@ function ckMake(id){if(TCK[id])return TCK[id];let g,k;if(id==='taxi')g=makeTaxi(
 // hangi modeller: ilk açılışta karışık bir küme, sonra her yeni oyunda birkaç yenisi eklenir
 const byCat=c=>Object.keys(CARS).filter(k=>CARCAT[k]===c&&!CARS[k].own&&CARS[k].kind!=='cart'&&CARS[k].kind!=='bike'&&!KIND[CARS[k].kind]?.own);
 function ckPlan(){const q=[],add=(c,n)=>{const a=byCat(c).filter(k=>!TCK[k]&&!q.includes(k));for(let i=0;i<n&&a.length;i++)q.push(a.splice(Math.random()*a.length|0,1)[0])};add('s',1);add('l',1);add('e',1);add('h',1);add('u',1);add('p',1);q.push('taxi');add('l',1);add('e',2);add('u',1);add('p',1);add('h',1);q.push('dolmus','tir1','bus1');add('s',2);add('v',1);add('l',1);add('t',1);add('k',1);add('e',1);add('h',1);q.push('tir2');add('p',1);add('u',1);return q}
-function ckTick(dt){if(!ckQ){ckQ=ckPlan()}if(!ckQ.length)return;tckT-=dt;if(tckT>0||(st!=='menu'&&CKN.length>9))return;tckT=st==='menu'?.45:1.2;const id=ckQ.shift();try{if(!TCK[id])ckMake(id)}catch(e){console.warn('trafik modeli',id,e.message)}}
+function ckTick(dt){if(st==='menu')modTick(dt);if(!ckQ){ckQ=ckPlan()}if(!ckQ.length)return;tckT-=dt;if(tckT>0||(st!=='menu'&&CKN.length>9))return;tckT=st==='menu'?.45:1.2;const id=ckQ.shift();try{if(!TCK[id])ckMake(id)}catch(e){console.warn('trafik modeli',id,e.message)}}
 const TMIX=[['e',23],['s',18],['u',15],['l',14],['p',9],['h',7],['v',3],['k',2.5],['t',2.5],['taxi',4.5],['dolmus',2.5],['bus',2],['tir',3]];
-function ckPick(noBig){if(!CKN.length)ckMake(byCat('s')[0]);let s=0;const L=TMIX.filter(([c])=>!(noBig&&(c==='bus'||c==='tir'))&&CKN.some(k=>TCK[k].cat===c));for(const x of L)s+=x[1];let r=Math.random()*s;for(const[c,w]of L)if((r-=w)<=0){const a=CKN.filter(k=>TCK[k].cat===c);return TCK[a[Math.random()*a.length|0]]}return TCK[CKN[0]]}
+function ckPick(noBig){const mo=modPick();if(mo)return mo;if(!CKN.length)ckMake(byCat('s')[0]);let s=0;const L=TMIX.filter(([c])=>!(noBig&&(c==='bus'||c==='tir'))&&CKN.some(k=>TCK[k].cat===c));for(const x of L)s+=x[1];let r=Math.random()*s;for(const[c,w]of L)if((r-=w)<=0){const a=CKN.filter(k=>TCK[k].cat===c);return TCK[a[Math.random()*a.length|0]]}return TCK[CKN[0]]}
 const colFor=c=>new THREE.Color(pick(c.cat==='l'||c.cat==='s'?LCOL.concat(TCOL):c.cat==='h'||c.cat==='p'?SCOL:TCOL));
 const tPool=[];
-function tCar(c,col){const q=tPool.pop()||(()=>{const m=carFM(),g=new THREE.Group(),hi=new THREE.Mesh(undefined,m),lo=new THREE.Mesh(undefined,m),fr=new THREE.Mesh(undefined,m);for(const o of[hi,lo,fr])o.castShadow=o.receiveShadow=true;const ao=aoBlob(1,1);g.add(hi,lo,fr,ao);return{g,m,hi,lo,fr,ao}})();
+function tCar(c,col){if(c.md)return mCar(c);const q=tPool.pop()||(()=>{const m=carFM(),g=new THREE.Group(),hi=new THREE.Mesh(undefined,m),lo=new THREE.Mesh(undefined,m),fr=new THREE.Mesh(undefined,m);for(const o of[hi,lo,fr])o.castShadow=o.receiveShadow=true;const ao=aoBlob(1,1);g.add(hi,lo,fr,ao);return{g,m,hi,lo,fr,ao}})();
   q.hi.geometry=c.hi;q.lo.geometry=c.lo;q.fr.geometry=c.fr;q.ao.scale.set(c.w*1.25,1,c.l*1.12);const u=q.m.userData;u.p.copy(col||colFor(c));u.q.set(Math.random()*6,Math.random()*6|0,0,0);u.l.set(.3,.6,0,0);q.g.rotation.set(0,0,0);q.g.userData={lt:c.lt,lh:c.lh,w:c.w,l:c.l,tk:c.tk,k:c.k,tq:q,wh:[],tailMat:{emissiveIntensity:1.3},sig:[{emissiveIntensity:0},{emissiveIntensity:0}],r:c.k?.r||(c.tk==='bus'||c.tk==='tir'?.5:.34)};q.fr.visible=true;q.hi.visible=q.lo.visible=false;scene.add(q.g);return q.g}
-function tFree(g){g.removeFromParent();if(MOVERS.length)MOVERS=MOVERS.filter(v=>v.m!==g);const q=g.userData.tq;if(q&&tPool.length<60)tPool.push(q);else if(q)q.m.dispose()}
+function tFree(g){g.removeFromParent();if(MOVERS.length)MOVERS=MOVERS.filter(v=>v.m!==g);const q=g.userData.tq;if(q?.mod){if(MPL.length<24)MPL.push(q);else{q.m.dispose();q.nn.material.dispose()}}else if(q&&tPool.length<60)tPool.push(q);else if(q)q.m.dispose()}
 // lambalar, teker, uzaklığa göre ayrıntı
-function tLook(g,z,sp,dt,brk){const u=g.userData,q=u.tq,d=Math.abs(z-P.z),nt=Math.max(W.night,tunF(z),W.rain*.7,W.fog*.6,W.snow*.6),v=q.m.userData;const lw=sel.q==='low'?.5:1;q.hi.visible=d<32*lw;q.lo.visible=!q.hi.visible&&d<92*lw;q.fr.visible=!q.hi.visible&&!q.lo.visible;q.ao.visible=d<220;q.hi.castShadow=q.lo.castShadow=d<70;q.fr.castShadow=false;v.l.set(.35+2.1*nt,brk?4.2:.22+1.0*nt,u.sig[0].emissiveIntensity,u.sig[1].emissiveIntensity);v.q.x=(v.q.x-sp*dt/u.r)%6.2832}
+function tLook(g,z,sp,dt,brk){const u=g.userData,q=u.tq,d=Math.abs(z-P.z),nt=Math.max(W.night,tunF(z),W.rain*.7,W.fog*.6,W.snow*.6),v=q.m.userData;const lw=sel.q==='low'?.5:1;q.hi.visible=d<32*lw;q.lo.visible=!q.hi.visible&&d<92*lw;q.fr.visible=!q.hi.visible&&!q.lo.visible;q.ao.visible=d<220;if(q.on){q.nn.visible=d<150;q.nn.material.opacity=.30+.62*nt;if(q.on==='rgb')q.nn.material.color.setHSL((clock*.11+v.q.y*.17)%1,1,.56)}q.hi.castShadow=q.lo.castShadow=d<70;q.fr.castShadow=false;v.l.set(.35+2.1*nt,brk?4.2:.22+1.0*nt,u.sig[0].emissiveIntensity,u.sig[1].emissiveIntensity);v.q.x=(v.q.x-sp*dt/u.r)%6.2832}
+// ---------- atölye: modifiyeli arabalar trafikte
+// MOWN oyuncunun atölyede yaptıkları, MRND hazır tasarımlı başka arabalar. Şekil bir kez pişer, renk her arabada ayrıdır
+const MTK=new Map(),MPL=[],WRL=Object.keys(CUW),MSH=['rimd','rim','cal','wing','kit','low'],VCOL=['#e8283c','#ff7a1a','#ffd23f','#22c38e','#23c9d6','#2b6cff','#7c3cff','#ff5fa8','#f4f4f4','#14151a','#7a7f87','#0b3d2e','#c9a227'];
+let MOWN=[],MRND=[],mRnd=null,mT=0,mForce=0,mLast='',mSame=0;
+const mKey=(id,s)=>id+'|'+MSH.map(k=>s[k]??CUD[k]).join('.');
+function modMake(id,s){const key=mKey(id,s);let c=MTK.get(key);if(c)return c;
+  const md={...CUD,...s,neon:'none',lamp:'org',fin:'org',wrap:'none',_c:PKEY},g=makeCar(PKEY,CARS[id].kind,{mods:md}),u=g.userData,k=u.k||{},d={on:.06,dip:.095}[md.low]||0;
+  if(d)for(const o of g.children)if(!o.userData.wheel&&!o.userData.cal)o.position.y-=d;cuApply(g,md);
+  const b=bakeGroup(g,k.own?.027:0);g.traverse(o=>{if(o.isMesh&&o.geometry.userData.tmp)o.geometry.dispose()});
+  c={id,cat:CARCAT[id],hi:b.hi,lo:b.lo,fr:b.fr,lt:b.lt||[u.w/2-.28,(k.belt??1)-.14,u.l/2+.03],lh:b.lh||[u.w/2-.3,(k.nose??.8)-.06,-u.l/2-.05],w:u.w,l:u.l,k,
+    K:[u.l,u.w/2,k.belt||.9,k.roof||1.4],Z:k.ws?[k.ws[0]-u.l/2-.04,k.ws[3]-u.l/2+.03]:[-u.l*.2,u.l*.35]};MTK.set(key,c);
+  for(const[q,v]of MTK){if(MTK.size<=9)break;if(v&&v!==c&&![...MOWN,...MRND].some(m=>mKey(m.id,m.s)===q)){for(const e of[v.hi,v.lo,v.fr])e.dispose();MTK.delete(q)}}return c}
+// oyuncunun modifiyeli arabaları: şimdiki araba, sonra öbürleri (en çok 4)
+function modOwn(){const L=[],see=['fin','wrap','neon',...MSH],add=(id,o)=>{const c=CARS[id];if(!c||!owns(id)||c.kind==='bike'||c.kind==='cart'||L.length>3)return;const s={};for(const k in o)if(k==='col2'||ownsMod(k,o[k]))s[k]=o[k];if(see.some(k=>k in s&&s[k]!==CUD[k]))L.push({id,s,own:1,col:id===sel.car?sel.color:sel.cols?.[id]||FCOL[id]||'#c8281e'})};
+  add(sel.car,cuGet());for(const id of Object.keys(sel.cu||{}).reverse())if(id!==sel.car)add(id,cuClean(sel.cu[id]));return L}
+function modRnd(){const N=Object.keys(HZR).filter(n=>n!=='Fabrika'&&n!=='Asker'),I=['e','p','p','h','s'].map(c=>pick(byCat(c)));return I.filter((x,i)=>x&&I.indexOf(x)===i).slice(0,3).map(id=>{const n=N.splice(Math.random()*N.length|0,1)[0],{_c,...s}=HZR[n];return{id,s,col:_c||pick(VCOL)}})}
+// menüde boş kalınca sıradaki eksik model pişer; şimdiki araba, ayarı birkaç saniye değişmeyince
+function modTick(dt){mT-=dt;if(mT>0||PH.on||!CKN.length)return;mT=.6;mRnd||(mRnd=modRnd());const k0=sel.car+JSON.stringify(cuGet());mSame=k0===mLast?mSame+1:0;mLast=k0;for(const m of[...modOwn(),...mRnd]){if(MTK.has(mKey(m.id,m.s))||(m.own&&m.id===sel.car&&mSame<4))continue;try{modMake(m.id,m.s)}catch(e){console.warn('modifiyeli',m.id,e.message);if(m.own)MTK.set(mKey(m.id,m.s),0);else mRnd=mRnd.filter(x=>x!==m)}return}}
+function modPlan(){mRnd||(mRnd=modRnd());const ok=m=>{const k=mKey(m.id,m.s);if(MTK.get(k)===0)return false;if(!MTK.has(k)&&m.own&&m.id===sel.car)try{modMake(m.id,m.s)}catch(e){console.warn('modifiyeli',m.id,e.message);MTK.set(k,0)}return!!MTK.get(k)};MOWN=modOwn().filter(ok);MRND=mRnd.filter(ok);mForce=MOWN.length?2:1}
+const modPick=()=>{if(!MOWN.length&&!MRND.length)return null;if(mForce>0)mForce--;else if(Math.random()>(MOWN.length?.26:.16))return null;const m=pick(MOWN.length&&(!MRND.length||Math.random()<.65)?MOWN:MRND),c=MTK.get(mKey(m.id,m.s));return c?{...c,md:m}:null};
+function mFM(){const m=carFM(),b=m.onBeforeCompile,u=m.userData;Object.assign(u,{K:new THREE.Vector4(),Z:new THREE.Vector2(),c2:new THREE.Color(),f:new THREE.Vector4(),w:{value:0}});
+  m.onBeforeCompile=s=>{b.call(m,s);Object.assign(s.uniforms,{uK:{value:u.K},uZ:{value:u.Z},uC2:{value:u.c2},uF:{value:u.f},uWr:u.w});
+    s.vertexShader='varying vec3 vCu,vCn;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvCu=position;vCn=normal;');
+    s.fragmentShader=CUG0+'uniform vec4 uF;uniform int uWr;\n'+s.fragmentShader.replace('{int ty=int(vK.x+.5);','{vec3 wC;float wM,wK;{vec3 p=vCu,n=normalize(vCn),c2=uC2;vec2 q=abs(n.y)>.7?p.xz:abs(n.x)>.55?p.zy:p.xy;float m=0.,k=1.;'+WRL.map((w,i)=>(i?'else ':'')+`if(uWr==${i+1}){${CUW[w]}}`).join('\n')+'wC=c2;wM=m;wK=k;}\nint ty=int(vK.x+.5);')
+      .replace('kR=.36;kM=.35;kC=1.;}','c=mix(c,wC,wM)*wK;kR=uF.x;kM=uF.y;kC=uF.z;if(uF.w>.5){float fz=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));c=mix(c,hue(c,2.3*fz)*1.15+vec3(.02,0.,.05)*fz,smoothstep(.12,.8,fz));}}')};
+  m.customProgramCacheKey=()=>'carM';return m}
+function mCar(c){const q=MPL.pop()||(()=>{const m=mFM(),g=new THREE.Group(),hi=new THREE.Mesh(undefined,m),lo=new THREE.Mesh(undefined,m),fr=new THREE.Mesh(undefined,m);for(const o of[hi,lo,fr])o.castShadow=o.receiveShadow=true;const ao=aoBlob(1,1),nn=mesh(geo('neon'),new THREE.MeshBasicMaterial({map:nnTex(),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}),0,.03,0,false);nn.receiveShadow=false;g.add(hi,lo,fr,ao,nn);return{g,m,hi,lo,fr,ao,nn,mod:1}})();
+  const{s,col,own}=c.md,u=q.m.userData,same=Math.random()<(own?.35:.3),F=FINP[s.fin]||{roughness:.36,metalness:.35,clearcoat:1},lum=x=>{_mc.set(x);return _mc.r*.3+_mc.g*.6+_mc.b*.1},a=same?col:pick(VCOL.filter(x=>x!==col)),b=same||s.wrap==='alev'?s.col2||CUD.col2:pick(VCOL.filter(x=>Math.abs(lum(x)-lum(a))>.16));
+  q.hi.geometry=c.hi;q.lo.geometry=c.lo;q.fr.geometry=c.fr;q.ao.scale.set(c.w*1.25,1,c.l*1.12);u.p.set(a);if(s.fin==='krom')u.p.lerp(_mc.set('#fff'),.22);u.c2.set(b);u.w.value=WRL.indexOf(s.wrap)+1;u.f.set(F.roughness,F.metalness,F.clearcoat,s.fin==='sedef'?1:0);u.K.set(...c.K);u.Z.set(...c.Z);u.q.set(Math.random()*6,Math.random()*6|0,0,0);u.l.set(.3,.6,0,0);
+  const n=NEONS[s.neon]?.[1];q.on=n?s.neon:'';if(n){q.nn.material.color.set(same?n:pick(VCOL.slice(0,8)));q.nn.scale.set(c.w+1.25,1,c.l+1)}q.nn.visible=!!n;
+  q.g.rotation.set(0,0,0);q.g.userData={lt:c.lt,lh:c.lh,w:c.w,l:c.l,k:c.k,tq:q,wh:[],tailMat:{emissiveIntensity:1.3},sig:[{emissiveIntensity:0},{emissiveIntensity:0}],r:c.k?.r||.34,md:c.md,cl:[a,b]};q.fr.visible=true;q.hi.visible=q.lo.visible=false;scene.add(q.g);return q.g}
+const _mc=new THREE.Color();
+for(const e of['pointerdown','keydown'])addEventListener(e,()=>{mT=Math.max(mT,1.8)},{passive:true});
 // ---- karşı yön: solda, bariyerin arkasında akan trafik
 let ONC=[];const ONX=[-11.55,-14.95,-18.35],ONV=[33,28.5,24.5];
 function oncReset(){for(const o of ONC)tFree(o.g);ONC=[]}
@@ -5033,7 +5066,7 @@ function spawnAhead(){
 }
 const hit=(a,b)=>Math.abs(a.x-b.x)<(a.w+b.w)/2-.15&&Math.abs(a.z-b.z)<(a.l+b.l)/2-.2;
 
-function start(){if(locked().length)return;if(GC2.cm>=0){camMode=GC2.cm;GC2.cm=-1}GC2.fl=GC2.sm=0;document.body.classList.toggle('wheel',sel.steer==='wheel');initAudio();st='count';reset();cdT=3.2;prep=1;lastBeep=4;show('cdw');document.body.classList.add('play');$('hud').classList.remove('hide');$('mini').classList.remove('hide');$('gauge').classList.remove('hide');$('tools').classList.remove('hide');$('gw').classList.toggle('hide',sel.mode==='traffic');$('fl').parentElement.classList.toggle('hide',!FUELM());$('gl').textContent={chase:'Polis mesafesi',race:'Yarış',trip:'Yolculuk',park:'Süre',drift:'Süre'}[sel.mode]||'';}
+function start(){if(locked().length)return;modPlan();if(GC2.cm>=0){camMode=GC2.cm;GC2.cm=-1}GC2.fl=GC2.sm=0;document.body.classList.toggle('wheel',sel.steer==='wheel');initAudio();st='count';reset();cdT=3.2;prep=1;lastBeep=4;show('cdw');document.body.classList.add('play');$('hud').classList.remove('hide');$('mini').classList.remove('hide');$('gauge').classList.remove('hide');$('tools').classList.remove('hide');$('gw').classList.toggle('hide',sel.mode==='traffic');$('fl').parentElement.classList.toggle('hide',!FUELM());$('gl').textContent={chase:'Polis mesafesi',race:'Yarış',trip:'Yolculuk',park:'Süre',drift:'Süre'}[sel.mode]||'';}
 function show(id){for(const o of['menu','cdw','end'])$(o).classList.toggle('hide',o!==id)}
 function toMenu(){st='menu';reset();gView();show('menu');document.body.classList.remove('play');$('hud').classList.add('hide');$('mini').classList.add('hide');$('gauge').classList.add('hide');$('mirf').classList.add('hide');$('fx').style.opacity=0;$('tools').classList.add('hide');$('warn').textContent='';renderMenu()}
 // oyuncu, botun geçmek istediği şeritte tam yanında mı (yarım saniye içinde olacak mı)
