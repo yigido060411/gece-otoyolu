@@ -5,6 +5,8 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 8080;
 const MAX_IN_ROOM = 8;
+const KEEP_EMPTY = 15 * 60e3; // boşalan oda bu süre boyunca silinmez: telefon arka plana geçince kod kaybolmasın
+const MAX_ROOMS = 500;
 const rooms = new Map(); // code -> Map(id -> client)
 let nextId = 1;
 
@@ -24,8 +26,8 @@ const info = c => ({ id: c.id, nick: c.nick, car: c.car, color: c.color, map: c.
 function leave(c) {
   if (!c.room) return; const r = rooms.get(c.room); if (!r) return;
   r.delete(c.id); toRoom(c.room, { t: 'left', id: c.id, nick: c.nick });
-  if (!r.size) rooms.delete(c.room); else if (c.host) { const h = r.values().next().value; h.host = true; toRoom(c.room, { t: 'host', id: h.id }); }
-  c.room = null;
+  if (!r.size) r.emptyAt = Date.now(); else if (c.host) { const h = r.values().next().value; h.host = true; toRoom(c.room, { t: 'host', id: h.id }); }
+  c.room = null; c.host = false;
 }
 
 wss.on('connection', ws => {
@@ -38,15 +40,22 @@ wss.on('connection', ws => {
     if (m.t === 'join') {
       leave(c);
       c.nick = clean(m.nick, 16) || 'Oyuncu'; c.car = clean(m.car, 20) || 'kartal'; c.color = /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#ff7a1a'; c.map = clean(m.map, 12) || 'highway';
+      const key = clean(m.key, 32);
       let code = clean(m.room, 4).toUpperCase();
+      // m.re: yeniden bağlanma ya da davet linki; sunucu yeniden başladıysa aynı kodla oda açılır
+      if (code && !rooms.has(code) && !(m.re && /^[A-Z]{4}$/.test(code))) return send(ws, { t: 'err', msg: 'Bu kodla bir oda yok.' });
       if (!code) code = newCode();
-      else if (!rooms.has(code)) return send(ws, { t: 'err', msg: 'Bu kodla bir oda yok.' });
-      let r = rooms.get(code); if (!r) { r = new Map(); rooms.set(code, r); c.host = true; } else c.host = false;
+      let r = rooms.get(code);
+      if (!r) { if (rooms.size >= MAX_ROOMS) return send(ws, { t: 'err', msg: 'Sunucu dolu, biraz sonra dene.' }); r = new Map(); r.owner = key; rooms.set(code, r); }
+      if (key) for (const o of [...r.values()]) if (o.key === key) { leave(o); o.ws.terminate(); } // aynı oyuncunun kopmuş eski bağlantısı
       if (r.size >= MAX_IN_ROOM) return send(ws, { t: 'err', msg: 'Oda dolu (en çok ' + MAX_IN_ROOM + ' kişi).' });
+      c.key = key; c.host = !r.size || (!!key && key === r.owner);
+      if (c.host) for (const o of r.values()) o.host = false;
       r.set(c.id, c); c.room = code;
       const host = [...r.values()].find(x => x.host);
       send(ws, { t: 'joined', room: code, id: c.id, host: host && host.id, players: [...r.values()].filter(x => x !== c).map(info), map: host ? host.map : c.map });
       toRoom(code, { t: 'joinP', p: info(c) }, c);
+      if (c.host) toRoom(code, { t: 'host', id: c.id }, c);
     } else if (m.t === 'leave') leave(c);
     else if (m.t === 's' && c.room) {
       const now = Date.now(); if (now - c.last < 40) return; c.last = now;
@@ -61,5 +70,6 @@ wss.on('connection', ws => {
   ws.on('error', () => {});
 });
 
-setInterval(() => { for (const ws of wss.clients) { if (!ws.isAlive) { ws.terminate(); continue; } ws.isAlive = false; ws.ping(); } }, 30000);
+setInterval(() => { for (const ws of wss.clients) { if (!ws.isAlive) { ws.terminate(); continue; } ws.isAlive = false; ws.ping(); }
+  for (const [code, r] of rooms) if (!r.size && Date.now() - r.emptyAt > KEEP_EMPTY) rooms.delete(code); }, 30000);
 server.listen(PORT, () => console.log('Sunucu hazır, port ' + PORT));

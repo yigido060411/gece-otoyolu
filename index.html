@@ -4363,23 +4363,38 @@ const SERVER_URL='wss://turkish-racing.onrender.com';
 const NET={ws:null,id:0,room:null,host:0,players:new Map(),chat:[],status:'',sendT:0,ghosts:new Map()};
 const netNick=()=>(nickEl?.value||'').trim().slice(0,16)||'Oyuncu';
 const escH=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-function netOpen(then){
-  if(!SERVER_URL){NET.status='Sunucu henüz kurulmadı.';renderMenu();return}
-  if(NET.ws&&NET.ws.readyState===1){then();return}
-  NET.status='Sunucuya bağlanılıyor… (uyuyorsa 1 dakika sürebilir)';if(tab==='net')renderMenu();
-  let ws;try{ws=new WebSocket(SERVER_URL)}catch(e){NET.status='Bağlanılamadı.';renderMenu();return}NET.ws=ws;
-  ws.onopen=()=>{NET.status='';then()};
-  ws.onclose=()=>{NET.ws=null;if(NET.room){NET.room=null;NET.players.clear();ghostClear();chatAdd('','Sunucu bağlantısı koptu.')}NET.status='Bağlantı kapandı.';if(tab==='net'&&st==='menu')renderMenu()};
-  ws.onerror=()=>{NET.status='Sunucuya ulaşılamadı. Biraz sonra tekrar dene.'};
+const SITE_URL='https://yigido060411.github.io/gece-otoyolu/',NKEY=Math.random().toString(36).slice(2,12)+Date.now().toString(36);
+// NET.want: girilmek istenen oda; bağlantı koparsa ya da sunucu uyuyorsa girene kadar denenir
+Object.assign(NET,{want:null,t0:0,tm:0,csp:false});
+const netWarm=()=>{if(NET.ws)return;try{fetch(SERVER_URL.replace('wss','https'),{mode:'no-cors',cache:'no-store'}).catch(()=>{})}catch(e){}};
+document.addEventListener('securitypolicyviolation',e=>{if(String(e.blockedURI).includes('turkish-racing')){NET.csp=true;if(NET.want){NET.want=null;netStat()}}});
+function netStat(){const s=NET.csp?'Oyun Claude içinde açıkken sunucuya bağlanamıyor. Çevrimiçi oynamak için şu adresten aç: '+SITE_URL:NET.want?'Sunucuya bağlanılıyor… '+Math.round((Date.now()-NET.t0)/1000)+' sn. Uyuyorsa uyanması yaklaşık 1 dakika sürer, bu ekranda bekle.':NET.status;const e=$('netst');if(e){e.textContent=s;e.classList.toggle('hide',!s)}return s}
+setInterval(()=>{if(NET.want)netStat()},1000);
+setInterval(()=>{if(NET.room&&!document.hidden)nsend({t:'p'})},240000);
+function netSend(){const w=NET.want;if(w)nsend({t:'join',room:w.code,re:w.re,key:NKEY,nick:netNick(),car:sel.car,color:sel.color,map:sel.map})}
+function netOpen(){
+  clearTimeout(NET.tm);if(NET.csp){NET.want=null;netStat();return}
+  if(NET.ws){if(NET.ws.readyState===1)netSend();return}
+  let ws;try{ws=new WebSocket(SERVER_URL)}catch(e){NET.want=null;NET.status='Bağlanılamadı.';netStat();return}NET.ws=ws;
+  const lim=setTimeout(()=>{if(ws.readyState===0)ws.close()},75000);
+  ws.onopen=()=>{clearTimeout(lim);netSend()};
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}netMsg(m)};
+  ws.onclose=()=>{clearTimeout(lim);if(NET.ws!==ws)return;NET.ws=null;
+    if(NET.room){NET.want={code:NET.room,re:1};NET.t0=Date.now();NET.room=null;NET.players.clear();ghostClear();if(st==='play')popup('Bağlantı koptu, yeniden bağlanıyor')}
+    if(NET.want){if(Date.now()-NET.t0>240000){NET.want=null;NET.status='Sunucuya ulaşılamadı. İnternetini kontrol edip tekrar dene.'}else NET.tm=setTimeout(()=>{if(NET.want)netOpen()},2000)}
+    if(tab==='net'&&st==='menu')renderMenu()};
 }
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&NET.want){NET.t0=Date.now();netOpen()}});
+const netURL=()=>SITE_URL+'?oda='+NET.room;
+async function netInvite(){const url=netURL(),text='Gece Otoyolu 3D: odama katıl, kod '+NET.room;if(MOB&&navigator.share)try{await navigator.share({title:'Gece Otoyolu 3D',text,url});return}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);popup('Davet linki kopyalandı')}catch(e){popup('Linki elle seçip kopyala')}}
 const nsend=m=>{if(NET.ws&&NET.ws.readyState===1)NET.ws.send(JSON.stringify(m))};
-function netJoin(code){netOpen(()=>nsend({t:'join',room:code||'',nick:netNick(),car:sel.car,color:sel.color,map:sel.map}))}
-function netLeave(){nsend({t:'leave'});NET.room=null;NET.players.clear();ghostClear();renderMenu()}
+function netJoin(code,re=0){NET.want={code:code||'',re};NET.t0=Date.now();NET.status='';netOpen();if(tab==='net'&&st==='menu')renderMenu()}
+function netLeave(){NET.want=null;nsend({t:'leave'});NET.room=null;NET.players.clear();ghostClear();renderMenu()}
 function netMsg(m){
   if(m.t==='hello')NET.id=m.id;
-  else if(m.t==='err'){NET.status=m.msg;renderMenu()}
-  else if(m.t==='joined'){NET.room=m.room;NET.host=m.host;NET.players.clear();for(const p of m.players)NET.players.set(p.id,p);NET.chat=[];chatAdd('','Odaya girdin. Oda kodu: '+m.room);tab='net';if(st==='menu')renderMenu()}
+  else if(m.t==='err'){NET.want=null;NET.status=m.msg;if(st==='menu')renderMenu()}
+  else if(m.t==='joined'){NET.want=null;NET.status='';ghostClear();NET.id=m.id;NET.room=m.room;NET.host=m.host;NET.players.clear();for(const p of m.players)NET.players.set(p.id,p);NET.chat=[];chatAdd('','Odaya girdin. Oda kodu: '+m.room);tab='net';if(st==='menu')renderMenu()}
   else if(m.t==='joinP'){NET.players.set(m.p.id,m.p);chatAdd('',m.p.nick+' odaya girdi');if(st==='menu'&&tab==='net')renderMenu()}
   else if(m.t==='left'){NET.players.delete(m.id);ghostDrop(m.id);chatAdd('',m.nick+' odadan çıktı');if(st==='menu'&&tab==='net')renderMenu()}
   else if(m.t==='host'){NET.host=m.id;if(st==='menu'&&tab==='net')renderMenu()}
@@ -4412,16 +4427,16 @@ function netMenu(){
   if(!NET.room){o+=`<div class="grp"><b>Çevrimiçi oda</b><div class="mis">Oyuncu adın: <b>${escH(netNick())}</b><small>Adını Yol ve mod sekmesindeki liderlik tablosundan değiştirebilirsin.</small></div>
     <div class="row"><button data-net="new">Oda kur</button></div>
     <div class="row" style="margin-top:8px"><input id="netcode" maxlength="4" placeholder="KOD" style="width:110px;text-transform:uppercase;font:700 18px Rubik,sans-serif;padding:8px;border-radius:10px;border:2px solid #3a3360;background:#0d0b18;color:#fff;letter-spacing:3px"><button data-net="join">Koda katıl</button></div>
-    ${NET.status?`<div class="mis" style="margin-top:8px">${escH(NET.status)}</div>`:''}</div>`}
+    <div id="netst" class="mis${NET.want||NET.csp||NET.status?'':' hide'}" style="margin-top:8px;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere">${escH(netStat())}</div></div>`}
   else{const me=NET.host===NET.id,list=[{id:NET.id,nick:netNick()},...NET.players.values()];
-    o+=`<div class="grp"><b>Oda kodu</b><div class="mis" style="font:400 34px Bungee,sans-serif;letter-spacing:6px;color:#ffd23f">${escH(NET.room)}</div><small style="opacity:.75">Arkadaşın Çevrimiçi sekmesinde bu kodu yazıp katılır.</small></div>
+    o+=`<div class="grp"><b>Oda kodu</b><div class="mis" style="font:400 34px Bungee,sans-serif;letter-spacing:6px;color:#ffd23f">${escH(NET.room)}</div><div class="row"><button data-net="inv" style="flex:1">🔗 Arkadaşını davet et<small>Linke dokunan doğrudan bu odaya girer</small></button></div><small style="opacity:.75;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere">${escH(netURL())}</small></div>
     <div class="grp"><b>Odadakiler (${list.length}/8)</b>${list.map(p=>`<div class="mis">${escH(p.nick)}${p.id===NET.host?' <small>oda sahibi</small>':''}${p.id===NET.id?' <small>sen</small>':''}</div>`).join('')}</div>
     <div class="grp"><b>Sohbet</b><div id="netlog" class="mis" style="max-height:160px;overflow:auto">${chatHTML()}</div><div class="row"><input id="netmsg" maxlength="120" placeholder="Mesaj yaz…" style="flex:1;font:14px Rubik,sans-serif;padding:8px;border-radius:10px;border:2px solid #3a3360;background:#0d0b18;color:#fff"><button data-net="say">Gönder</button></div></div>
     <div class="row">${me?`<button data-net="go">Hep birlikte başla</button>`:`<div class="mis">Oda sahibinin başlatmasını bekle.</div>`}<button data-net="leave">Odadan çık</button></div>
     <small style="opacity:.7">Harita ve yol yönünü oda sahibi seçer. Herkes aynı yolda sürer, arabalar birbirinin içinden geçer.</small>`}
   return o}
 function netClick(b){const a=b.dataset.net;
-  if(a==='new')netJoin('');else if(a==='join'){const c=($('netcode').value||'').trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){NET.status='Oda kodu 4 harf olmalı.';renderMenu();return}netJoin(c)}
+  if(a==='inv')netInvite();else if(a==='new')netJoin('');else if(a==='join'){const c=($('netcode').value||'').trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){NET.status='Oda kodu 4 harf olmalı.';renderMenu();return}netJoin(c)}
   else if(a==='leave')netLeave();else if(a==='say'){const i=$('netmsg'),t=i.value.trim();if(t){nsend({t:'chat',text:t});i.value=''}}
   else if(a==='go')nsend({t:'go',map:sel.map,mode:['traffic','trip','drift'].includes(sel.mode)?sel.mode:'traffic',dir:sel.dir})}
 
@@ -5894,7 +5909,7 @@ function sheet(){const p=MOB&&innerHeight>innerWidth&&innerWidth<=820;$('menu').
 const shOn=()=>MOB&&st==='menu'&&innerHeight>innerWidth&&innerWidth<=820;
 if(MOB)addEventListener('resize',sheet);
 const snap=()=>window.claude?.hot?.snapshot?.(()=>({sel}));
-const boot=d=>{if(d?.sel)Object.assign(sel,d.sel);if(!plateOK(sel.plate||''))sel.plate='';sel.radio=String(sel.radio??'1');misInit();hudCol();renderMenu();reset();setMute(false);requestAnimationFrame(t=>{loop(t);$('bootw').remove()});snap();checkDaily()};
+const boot=d=>{if(d?.sel)Object.assign(sel,d.sel);if(!plateOK(sel.plate||''))sel.plate='';sel.radio=String(sel.radio??'1');misInit();hudCol();renderMenu();reset();setMute(false);requestAnimationFrame(t=>{loop(t);$('bootw').remove()});snap();checkDaily();netWarm();try{const o=(new URLSearchParams(location.search).get('oda')||'').toUpperCase();if(/^[A-Z]{4}$/.test(o)){tab='net';netJoin(o,1);history.replaceState(null,'',location.pathname)}}catch(e){}};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>
