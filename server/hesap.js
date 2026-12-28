@@ -24,6 +24,9 @@ function upstash(url, token) {
     get: k => cmd('GET', k),
     set: (k, v, o = {}) => cmd('SET', k, v, ...(o.ex ? ['EX', String(o.ex)] : []), ...(o.nx ? ['NX'] : [])).then(r => r === 'OK'),
     del: k => cmd('DEL', k),
+    // v30: yönetici sayfası için; ön ekle başlayan bütün anahtarlar ve toplu okuma
+    keys: async pre => { const s = new Set(); let c = '0', n = 0; do { const [nx, a] = await cmd('SCAN', c, 'MATCH', pre + '*', 'COUNT', '500'); a.forEach(k => s.add(k)); c = String(nx); } while (c !== '0' && ++n < 1000); return [...s]; },
+    mget: async ks => { const o = []; for (let i = 0; i < ks.length; i += 20) o.push(...await cmd('MGET', ...ks.slice(i, i + 20))); return o; },
   };
 }
 function fileStore(file) {
@@ -38,6 +41,8 @@ function fileStore(file) {
     get: async k => live(k)?.v ?? null,
     set: async (k, v, o = {}) => { if (o.nx && live(k)) return false; m[k] = { v, x: o.ex ? Date.now() + o.ex * 1000 : 0 }; later(); return true; },
     del: async k => { delete m[k]; later(); },
+    keys: async pre => Object.keys(m).filter(k => k.startsWith(pre) && live(k)),
+    mget: async ks => ks.map(k => live(k)?.v ?? null),
     flush,
   };
 }
@@ -134,4 +139,4 @@ function handle(req, res) {
   f(req, res).catch(e => { if (!res.headersSent) out(res, e.code === 413 ? 413 : e.code === 400 ? 400 : 500, { hata: e.code ? 'İstek bozuk.' : 'Sunucuda bir sorun çıktı. Biraz sonra tekrar dene.' }); if (!e.code) console.error(e); });
   return true;
 }
-module.exports = { handle, db };
+module.exports = { handle, db, body, limit, hits, ipOf };

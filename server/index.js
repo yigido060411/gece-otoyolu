@@ -3,6 +3,7 @@
 const http = require('http');
 const { WebSocketServer } = require('ws');
 const hesap = require('./hesap'); // v29: oyuncu hesapları (/api/...)
+const yonetici = require('./yonetici'); // v30: yönetici sayfası (/yonetici)
 
 const PORT = process.env.PORT || 8080;
 const MAX_IN_ROOM = 8;
@@ -12,7 +13,7 @@ const rooms = new Map(); // code -> Map(id -> client)
 let nextId = 1;
 
 const server = http.createServer((req, res) => {
-  if (hesap.handle(req, res)) return;
+  if (yonetici.handle(req, res) || hesap.handle(req, res)) return;
   res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
   let n = 0; for (const r of rooms.values()) n += r.size;
   res.end(`Gece Otoyolu sunucusu çalışıyor. Oda: ${rooms.size}, oyuncu: ${n}`);

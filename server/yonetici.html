@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Gece Otoyolu: yönetici</title>
+<style nonce="__NONCE__">
+:root{color-scheme:dark;--bg:#0d0b18;--kart:#17142a;--cizgi:#3a3360;--yazi:#f4f1ff;--soluk:#aaa3cc;--vurgu:#ff7a1a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--yazi);font:16px/1.45 Rubik,system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0}
+.ust{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sag{display:flex;gap:8px}
+button,input,select{font:inherit;color:var(--yazi);background:var(--kart);border:2px solid var(--cizgi);border-radius:10px;padding:9px 13px;min-width:0}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+button.ana{background:var(--vurgu);border-color:var(--vurgu);color:#1a0d00;font-weight:600}
+:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
+#giris{max-width:380px;margin:12vh auto 0;display:flex;flex-direction:column;gap:12px}
+.soluk{color:var(--soluk);font-size:14px}
+.durum{min-height:1.45em;margin:0 0 10px}
+.ozet{display:flex;flex-wrap:wrap;gap:6px 24px;margin-bottom:14px}
+.ozet b{font-variant-numeric:tabular-nums}
+.araclar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+#ara{flex:1 1 200px}
+.oyuncu{background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.bas{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline;justify-content:space-between}
+.bas h2{font-size:18px;margin:0;overflow-wrap:anywhere}
+.para{font-size:18px;font-weight:600;color:var(--vurgu);font-variant-numeric:tabular-nums}
+.arabalar{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0}
+.arabalar li{background:var(--bg);border-radius:8px;padding:3px 9px;font-size:14px;overflow-wrap:anywhere}
+.daha{margin-top:8px;padding:4px 11px;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<form id="giris" hidden>
+  <h1>Yönetici girişi</h1>
+  <input type="text" name="username" value="yonetici" autocomplete="username" hidden>
+  <label for="sifre">Yönetici şifresi</label>
+  <input id="sifre" type="password" autocomplete="current-password" required>
+  <button class="ana" id="gir">Giriş yap</button>
+</form>
+<section id="panel" hidden>
+  <div class="ust"><h1>Oyuncular</h1><div class="sag"><button id="yenile" type="button">Yenile</button><button id="cik" type="button">Çıkış yap</button></div></div>
+  <div class="ozet" id="ozet"></div>
+  <div class="araclar">
+    <input id="ara" type="search" placeholder="Oyuncu ya da araba ara" aria-label="Oyuncu ya da araba ara">
+    <select id="sira" aria-label="Sıralama"><option value="kayit">Son oynayan</option><option value="para">En zengin</option><option value="araba">En çok araba</option><option value="acilis">En yeni hesap</option><option value="ad">Ada göre</option></select>
+  </div>
+</section>
+<p class="soluk durum" id="durum" role="status">Yükleniyor…</p>
+<div id="liste"></div>
+</main>
+<script nonce="__NONCE__">
+'use strict';
+const $ = i => document.getElementById(i), OYUN = 'https://yigido060411.github.io/gece-otoyolu/index.html', AZ = 12;
+let veri = null, adlar = {}, adT = 0;
+const acik = new Set(); // bütün arabaları açılmış oyuncular
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }; // metin hep textContent ile yazılır
+const para = n => n == null ? 'Para kaydı yok' : '₺' + Math.floor(n).toLocaleString('tr-TR');
+const tarih = t => t ? new Date(t).toLocaleString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : null;
+const araba = id => Object.hasOwn(adlar, id) ? adlar[id] : id;
+const kucuk = s => s.toLocaleLowerCase('tr-TR');
+const durum = t => { $('durum').textContent = t; };
+
+async function iste(m, p, b) {
+  const tm = setTimeout(() => durum('Sunucu uyuyorsa uyanması 1 dakika kadar sürer, bekle.'), 5000);
+  try { const r = await fetch('/api/yonetici/' + p, { method: m, cache: 'no-store', headers: b ? { 'Content-Type': 'application/json' } : {}, body: b ? JSON.stringify(b) : undefined }); return { s: r.status, j: await r.json().catch(() => ({})) }; }
+  catch { return { s: 0, j: { hata: 'Sunucuya ulaşılamadı. İnternetini kontrol edip tekrar dene.' } }; }
+  finally { clearTimeout(tm); }
+}
+function ekran(ad) { $('giris').hidden = ad !== 'giris'; $('panel').hidden = ad !== 'panel'; if (ad !== 'panel') { veri = null; $('liste').replaceChildren(); $('ozet').replaceChildren(); } if (ad === 'giris') $('sifre').focus(); }
+
+// Araba adları oyunun kendisinden okunur; yeni araba eklenince burası da kendiliğinden güncel olur. Okunamazsa kısa adları görünür.
+async function adOku() {
+  if (adT) return; adT = 1;
+  try {
+    const h = await (await fetch(OYUN, { credentials: 'omit' })).text(), o = {};
+    const a = h.indexOf('const CARS={'), b = h.indexOf('}};', a);
+    if (a >= 0) for (const m of h.slice(a, b < 0 ? a + 9000 : b).matchAll(/([\w$]+):\{name:'([^']+)'/g)) o[m[1]] = m[2];
+    for (const m of h.matchAll(/(?:^|[\s,{])'?([\w$]+)'?:\['([^'\n]+)','[^'\n]*','[\w$]+',\d/g)) o[m[1]] ??= m[2];
+    adlar = o; ciz();
+  } catch { adT = 0; }
+}
+async function yukle() {
+  $('yenile').disabled = true; durum('Yükleniyor…');
+  const r = await iste('GET', 'oyuncular'); $('yenile').disabled = false;
+  if (r.s === 401) { ekran('giris'); durum(''); return; }
+  if (r.s === 503) { ekran(''); durum(r.j.hata); return; }
+  if (r.s !== 200 || !Array.isArray(r.j.oyuncular)) { ekran('panel'); durum(r.j.hata || 'Oyuncular okunamadı. Biraz sonra tekrar dene.'); return; }
+  ekran('panel'); veri = r.j; ciz(); adOku();
+}
+const SIRA = { kayit: (a, b) => (b.kayit || 0) - (a.kayit || 0), para: (a, b) => (b.para ?? -1) - (a.para ?? -1), araba: (a, b) => b.arabalar.length - a.arabalar.length, acilis: (a, b) => (b.acilis || 0) - (a.acilis || 0), ad: (a, b) => a.ad.localeCompare(b.ad, 'tr') };
+function ciz() {
+  if (!veri) return;
+  const hepsi = veri.oyuncular, q = kucuk($('ara').value.trim());
+  const bul = hepsi.filter(o => !q || kucuk(o.ad).includes(q) || o.arabalar.some(c => kucuk(araba(c)).includes(q))).sort(SIRA[$('sira').value]);
+  const oz = (t, v) => { const s = el('span', '', t + ' '); s.append(el('b', '', v)); return s; };
+  $('ozet').replaceChildren(oz('Oyuncu:', hepsi.length.toLocaleString('tr-TR')), oz('Toplam para:', para(hepsi.reduce((t, o) => t + (o.para || 0), 0))));
+  $('liste').replaceChildren(...bul.map(o => {
+    const k = el('article', 'oyuncu'), b = el('div', 'bas'); b.append(el('h2', '', o.ad), el('span', 'para', para(o.para))); k.append(b);
+    const n = o.arabalar.length;
+    k.append(el('div', 'soluk', [n + ' araba', o.kayit ? 'Son kayıt: ' + tarih(o.kayit) : 'Henüz oyun kaydı yok', o.acilis ? 'Hesap: ' + tarih(o.acilis) : ''].filter(Boolean).join(' · ')));
+    if (n) {
+      const u = el('ul', 'arabalar'), hep = acik.has(o.ad); for (const c of hep ? o.arabalar : o.arabalar.slice(0, AZ)) u.append(el('li', '', araba(c))); k.append(u);
+      if (n > AZ) { const d = el('button', 'daha', hep ? 'Daha az göster' : `${n - AZ} araba daha göster`); d.type = 'button'; d.onclick = () => { hep ? acik.delete(o.ad) : acik.add(o.ad); ciz(); }; k.append(d); }
+    }
+    return k;
+  }));
+  durum(!hepsi.length ? 'Henüz hesap açan oyuncu yok.' : !bul.length ? 'Aramana uyan oyuncu yok.' : 'Güncellendi: ' + tarih(veri.zaman));
+}
+$('giris').addEventListener('submit', async e => {
+  e.preventDefault(); $('gir').disabled = true; durum('Giriş yapılıyor…');
+  const r = await iste('POST', 'giris', { sifre: $('sifre').value }); $('gir').disabled = false;
+  if (r.s === 200) { $('sifre').value = ''; yukle(); } else durum(r.j.hata || 'Olmadı, tekrar dene.');
+});
+$('yenile').onclick = yukle;
+$('cik').onclick = async () => { const r = await iste('POST', 'cikis'); if (r.s === 200) { ekran('giris'); durum('Çıkış yaptın.'); } else durum(r.j.hata || 'Çıkış yapılamadı, tekrar dene.'); };
+$('ara').oninput = ciz; $('sira').onchange = ciz;
+yukle();
+</script>
+</body>
+</html>
