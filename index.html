@@ -194,7 +194,7 @@ body.foto #hud,body.foto #mini,body.foto #gauge,body.foto #tools,body.foto #pad,
   <h1>Gece Otoyolu 3D</h1>
   <div class="wal"><span id="wal">₺0</span><small>cüzdan</small></div>
   <p class="sub" id="msub">Trafikte makas at, para kazan, garajdan araba al.</p>
-  <div class="tabs" id="tabs"><button data-tab="garaj">Garaj</button><button data-tab="atl">Atölye</button><button data-tab="yol">Yol ve mod</button><button data-tab="gorev">Görevler</button><button data-tab="ark">Arkadaş</button><button data-tab="net">Çevrimiçi</button><button data-tab="ayar">Ayarlar</button></div>
+  <div class="tabs" id="tabs"><button data-tab="garaj">Garaj</button><button data-tab="atl">Atölye</button><button data-tab="yol">Yol ve mod</button><button data-tab="gorev">Görevler</button><button data-tab="ark">Arkadaş</button><button data-tab="net">Çevrimiçi</button><button data-tab="hesap">Hesap</button><button data-tab="ayar">Ayarlar</button></div>
   <div id="opts"></div>
   <div id="lb"><h3 id="lbt">Liderlik tablosu</h3><label style="font-size:13px;opacity:.8">Oyuncu adın <input id="nick" maxlength="16" autocomplete="off"></label><ol id="lbl"></ol><p class="keys" id="lbn"></p></div>
   <p class="keys">← → direksiyon · ↑ gaz · ↓ fren · R ara gaz · Shift nitro · K korna · P duraklat · C kamera · E/Q vites · Boşluk el freni (drift) · Z/X sinyal · F in/bin · H kaput · M ses</p>
@@ -326,9 +326,58 @@ function applyRemote(v){try{const p=JSON.parse(v.p);if(!p||!Number.isFinite(p.mo
   if(s&&s.cu&&typeof s.cu==='object'){sel.cu={};for(const c in s.cu)if(CARS[c])sel.cu[c]=cuClean(s.cu[c])}else if(s){sel.cu={};const m=cuGet();for(const c of prog.cars)sel.cu[c]={...m}}if(s&&s.cols&&typeof s.cols==='object'){sel.cols={};for(const c in s.cols)if(CARS[c]&&_hx(s.cols[c]))sel.cols[c]=s.cols[c]}hudCol();
   try{localStorage.setItem('go3prog',JSON.stringify(prog));localStorage.setItem('go3sel2',JSON.stringify(sel))}catch(e){}
   if(st==='menu'){reset();renderMenu()}}catch(e){}}
-async function loadProg(d){const doc=d.doc('data/users/'+UID+'/prog');for(let i=0;i<4;i++){try{const s=await doc.get();
-    if(s.exists){const v=s.data();if((+v.t||0)>(prog.t||0))applyRemote(v);progDB=doc;if((prog.t||0)>(+v.t||0))pushProg();return}
-    if(!s.metadata?.fromCache){progDB=doc;if(prog.t)pushProg();return}}catch(e){}await new Promise(r=>setTimeout(r,3000))}}
+async function loadProg(d){if(ACC.tk)return;const doc=d.doc('data/users/'+UID+'/prog');for(let i=0;i<4;i++){try{const s=await doc.get();
+    if(ACC.tk)return;if(s.exists){const v=s.data();if((+v.t||0)>(prog.t||0))applyRemote(v);progDB=doc;if((prog.t||0)>(+v.t||0))pushProg();return}
+    if(!s.metadata?.fromCache){if(ACC.tk)return;progDB=doc;if(prog.t)pushProg();return}}catch(e){}await new Promise(r=>setTimeout(r,3000))}}
+
+// ---------- v29: oyuncu hesabı (sunucu: server/hesap.js). Para, arabalar ve ayarlar hesaba kaydolur.
+// Şifre sadece sunucuya gönderilir, bu cihazda saklanmaz; cihazda yalnızca giriş anahtarı (go3acc) durur.
+const accAPI=()=>SERVER_URL.replace(/^wss/,'https')+'/api/';
+const ACC={ad:'',tk:'',st:'',busy:0,f:''};
+try{const a=JSON.parse(localStorage.getItem('go3acc')||'null');if(a&&typeof a.tk==='string'){ACC.ad=String(a.ad||'').slice(0,16);ACC.tk=a.tk}}catch(e){}
+const accKeep=()=>{try{ACC.tk?localStorage.setItem('go3acc',JSON.stringify({ad:ACC.ad,tk:ACC.tk})):localStorage.removeItem('go3acc')}catch(e){}};
+async function accReq(m,p,b){const c=new AbortController(),tm=setTimeout(()=>c.abort(),75000);
+  try{const r=await fetch(accAPI()+p,{method:m,cache:'no-store',signal:c.signal,headers:{'Content-Type':'application/json',...(ACC.tk?{Authorization:'Bearer '+ACC.tk}:{})},body:b?JSON.stringify(b):undefined});
+    return{s:r.status,j:await r.json().catch(()=>({}))}}
+  catch(e){return{s:0,j:{hata:NET.csp?'Oyun Claude içinde açıkken hesaba bağlanamıyor. Şu adresten aç: '+SITE_URL:'Sunucuya ulaşılamadı. İnternetini kontrol edip tekrar dene.'}}}
+  finally{clearTimeout(tm)}}
+// pushProg bunu kullanır: başka cihazda daha yeni kayıt varsa o yüklenir
+const accDB={async set(v){if(!ACC.tk)return;const r=await accReq('POST','kaydet',v);
+  if(r.s===409&&r.j.v){applyRemote(r.j.v);accSay('Başka bir cihazdaki daha yeni kayıt yüklendi.')}else if(r.s===401)accOut('Oturumun bitti. Tekrar giriş yap.')}};
+function accSay(t){ACC.st=t;const e=$('accst');if(e)e.textContent=t;for(const b of document.querySelectorAll('[data-acc]'))b.disabled=!!ACC.busy}
+function accNick(){if(!ACC.ad||nickEl.value===ACC.ad)return;nickEl.value=ACC.ad;nickEl.dispatchEvent(new Event('change'))}
+function accRedraw(){if(st==='menu'&&tab==='hesap')renderMenu()}
+// kind: 'kayit' (hesap az önce açıldı), 'giris' ya da 0 (açılışta/elle eşitleme). Girişte hesaptaki kayıt bu cihazdakinin yerine geçer; sonra hep yeni olan kazanır.
+async function accSync(kind){const giris=kind==='giris';if(!ACC.tk)return;ACC.busy=1;accSay(kind?ACC.st:'Hesabınla eşitleniyor…');
+  const r=await accReq('GET','yukle');ACC.busy=0;
+  if(r.s===401){accOut('Oturumun bitti. Tekrar giriş yap.');return}
+  if(r.s!==200){accSay(r.j.hata||'Hesabındaki kayıt okunamadı. Biraz sonra tekrar dene.');return}
+  if(r.j.ad)ACC.ad=String(r.j.ad).slice(0,16);accKeep();accNick();
+  const v=r.j.v;progDB=accDB;
+  if(v&&(giris||(+v.t||0)>(prog.t||0))){applyRemote(v);ACC.st=giris?'Hesabındaki para ve arabalar yüklendi.':'Hesabın eşitlendi.'}
+  else if(!v){saveProg();ACC.st=kind?'Bu cihazdaki para ve arabalar hesabına kaydedildi.':'Hesabın eşitlendi.'}
+  else{if((prog.t||0)>(+v.t||0))pushProg();ACC.st='Hesabın eşitlendi.'}
+  accRedraw();accSay(ACC.st)}
+async function accAuth(kind){if(ACC.busy)return;const ad=($('accad')?.value||'').trim(),pw=$('accpw')?.value||'';ACC.f=ad;
+  if(!ad||!pw){accSay('Kullanıcı adını ve şifreni yaz.');return}
+  ACC.busy=1;accSay(kind==='kayit'?'Hesap açılıyor…':'Giriş yapılıyor…');
+  const w=setTimeout(()=>accSay(ACC.st+' Sunucu uyuyorsa uyanması 1 dakika kadar sürer, bu ekranda bekle.'),6000);
+  const r=await accReq('POST',kind,{ad,sifre:pw});clearTimeout(w);ACC.busy=0;
+  if(r.s===200&&r.j.token){ACC.tk=r.j.token;ACC.ad=String(r.j.ad||ad).slice(0,16);ACC.f='';ACC.st='';accKeep();renderMenu();popup(kind==='kayit'?'Hesabın açıldı':'Giriş yapıldı');accSync(kind)}
+  else accSay(r.j.hata||'Olmadı, tekrar dene.')}
+function accOut(msg){ACC.tk='';ACC.ad='';ACC.busy=0;accKeep();if(progDB===accDB)progDB=null;ACC.st=msg;if(DB&&UID)loadProg(DB);accRedraw();accSay(msg)}
+function accClick(k){if(k==='kayit'||k==='giris')accAuth(k);else if(k==='sync')accSync(0);
+  else if(k==='out'){if(ACC.tk)accReq('POST','cikis');accOut('Çıkış yaptın. Para ve arabaların bu cihazda da duruyor.')}}
+function accInit(){if(ACC.tk)accSync(0)}
+const accIn='flex:1;min-width:0;font:15px Rubik,sans-serif;padding:9px;border-radius:10px;border:2px solid #3a3360;background:#0d0b18;color:#fff';
+function accMenu(){const s=`<p class="sub" id="accst" style="margin:8px 2px">${escH(ACC.st)}</p>`;
+  if(ACC.tk)return `<div class="grp"><b>Hesabın: ${escH(ACC.ad)}</b><p class="sub" style="margin:6px 2px">Paran, arabaların ve ayarların hesabına kaydediliyor. Telefonda ya da bilgisayarda bu adla girince hepsi aynı olur.</p><div class="row"><button data-acc="sync">Şimdi eşitle</button><button data-acc="out">Çıkış yap</button></div>${s}</div>`;
+  return `<div class="grp"><b>Hesap aç ya da giriş yap</b><p class="sub" style="margin:6px 2px">Hesap açarsan paran ve arabaların hesabına kaydolur. Telefonda ve bilgisayarda aynı adla girince hepsi aynı kalır.</p>
+  <form id="accf" onsubmit="return false" style="display:flex;flex-direction:column;gap:8px"><input id="accad" maxlength="16" placeholder="Kullanıcı adı" autocomplete="username" autocapitalize="off" spellcheck="false" value="${escH(ACC.f)}" style="${accIn}"><input id="accpw" type="password" maxlength="72" placeholder="Şifre (en az 6 karakter)" autocomplete="current-password" style="${accIn}"></form>
+  <div class="row"><button data-acc="giris">Giriş yap</button><button data-acc="kayit">Hesap aç</button></div>${s}<p class="keys">Şifreni kimseyle paylaşma ve bir yere not et. Unutursan şimdilik geri alınamıyor.</p></div>`}
+$('opts').addEventListener('keydown',e=>{if((e.target.id==='accad'||e.target.id==='accpw')&&e.key==='Enter'){e.preventDefault();accAuth(ACC.tk?'':'giris')}});
+$('opts').addEventListener('input',e=>{if(e.target.id==='accad')ACC.f=e.target.value});
+
 
 // ---------- v17: dünya çekirdeği. Yol fizikte hep düzdür; viraj ve rampalar köşe gölgelendiricisinde eklenir.
 // Yolun şekli z'nin fonksiyonudur, bu yüzden viraj dünyada sabit bir yerde durur ve ona doğru gidilir.
@@ -5760,6 +5809,7 @@ function renderMenu(){cuSnap();sheet();
     const row=(r,on)=>{const b=r.best||{},n=Object.keys(b).length,my=b[k];return `<div class="mis">${esc(String(r.nick||'Oyuncu').slice(0,16))}<small>${typeof my==='number'?my+(asc?' sn':' puan'):'bu yolda rekor yok'}</small><div style="opacity:.7;font-size:12px;margin-top:4px">${n} yolda rekoru var</div><div class="row" style="margin-top:6px"><button data-fr="${esc(r.id)}">${on?'Arkadaşlıktan çıkar':'+ Arkadaş ekle'}</button></div></div>`};
     o+=`<div class="grp"><b>Arkadaşların (${fr.length})</b>${!DB?'<div class="mis">Arkadaşlar oyun Claude içinde açıkken çalışır.</div>':fr.length?others.filter(r=>fr.includes(r.id)).map(r=>row(r,1)).join(''):'<div class="mis">Henüz arkadaşın yok. Aşağıdan ekle.</div>'}</div>`;
     if(DB)o+=`<div class="grp"><b>Oyuncular</b>${others.filter(r=>!fr.includes(r.id)).slice(0,30).map(r=>row(r,0)).join('')||'<div class="mis">Başka oyuncu yok.</div>'}</div>`;
+  }else if(tab==='hesap'){o+=accMenu()
   }else if(tab==='net'){o+=netMenu()
   }else if(tab==='yol'){
     o+=g('Harita','map',Object.entries(MAPS).map(([k,m])=>[k,`${m.name}<small>${m.d}</small>`]))+g('Mod','mode',Object.entries(MODES).map(([k,m])=>[k,`${m[0]}<small>${m[1]}</small>`]))+
@@ -5835,7 +5885,7 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 const FCOL={i20:'#f2f4f3',korando:'#0b0c0d',mbA200:'#f1f3f4',superb:'#f3f5f6',gtr:'#55656c',p911ts:'#43474d',aventador:'#46e00f',duc899:'#b8040b'};
 function cuSw(a,b){const m=sel.cu||(sel.cu={});if(owns(a)){const c=cuGet();for(const k in c)if(k!=='col2'&&!ownsMod(k,c[k]))delete c[k];if(JSON.stringify(m[a])!==JSON.stringify(c))delete m[a];m[a]=c}else delete m[a];cuPut(b)}
 function carCol(a,b){cuSw(a,b);const m=sel.cols||(sel.cols={});m[a]=sel.color;if(!FCOL[a])sel.base=sel.color;sel.color=m[b]||FCOL[b]||sel.base||sel.color}
-$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(atClick(b))return;if(b.dataset.net){netClick(b);return}if(b.dataset.up){buyUp(b.dataset.up);return}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(atClick(b))return;if(b.dataset.net){netClick(b);return}if(b.dataset.acc){accClick(b.dataset.acc);return}if(b.dataset.up){buyUp(b.dataset.up);return}
   if(b.dataset.fr){const f=prog.friends||(prog.friends=[]),i=f.indexOf(b.dataset.fr);if(i<0){if(f.length<50)f.push(b.dataset.fr);popup('Arkadaş eklendi')}else f.splice(i,1);saveProg();renderMenu();return}
   if(b.dataset.yt){const v=$('yturl').value.trim();if(v&&!ytId(v)){popup('Geçerli bir YouTube linki yapıştır');return}sel.yt=v;if(v)sel.radio=String(STN.findIndex(x=>x.yt));save();popup(v?'YouTube şarkısı kaydedildi':'YouTube linki silindi');renderMenu();return}
   if(b.dataset.vol){setVol((sel.vol??7)+(+b.dataset.vol));renderMenu();return}
@@ -5909,7 +5959,7 @@ function sheet(){const p=MOB&&innerHeight>innerWidth&&innerWidth<=820;$('menu').
 const shOn=()=>MOB&&st==='menu'&&innerHeight>innerWidth&&innerWidth<=820;
 if(MOB)addEventListener('resize',sheet);
 const snap=()=>window.claude?.hot?.snapshot?.(()=>({sel}));
-const boot=d=>{if(d?.sel)Object.assign(sel,d.sel);if(!plateOK(sel.plate||''))sel.plate='';sel.radio=String(sel.radio??'1');misInit();hudCol();renderMenu();reset();setMute(false);requestAnimationFrame(t=>{loop(t);$('bootw').remove()});snap();checkDaily();netWarm();try{const o=(new URLSearchParams(location.search).get('oda')||'').toUpperCase();if(/^[A-Z]{4}$/.test(o)){tab='net';netJoin(o,1);history.replaceState(null,'',location.pathname)}}catch(e){}};
+const boot=d=>{if(d?.sel)Object.assign(sel,d.sel);if(!plateOK(sel.plate||''))sel.plate='';sel.radio=String(sel.radio??'1');misInit();hudCol();renderMenu();reset();setMute(false);requestAnimationFrame(t=>{loop(t);$('bootw').remove()});snap();checkDaily();netWarm();accInit();try{const o=(new URLSearchParams(location.search).get('oda')||'').toUpperCase();if(/^[A-Z]{4}$/.test(o)){tab='net';netJoin(o,1);history.replaceState(null,'',location.pathname)}}catch(e){}};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>
