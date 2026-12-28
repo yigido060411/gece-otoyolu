@@ -2,8 +2,13 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#14121f">
 <title>Gece Otoyolu 3D</title>
+<meta name="description" content="Tarayıcıda oynanan 3D araba oyunu. Telefonda ve bilgisayarda çalışır.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="ikon-192.png"><link rel="apple-touch-icon" href="ikon-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gece Otoyolu"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 <meta name="claude:search" content="Tarayıcıda oynanan 3D bir araba oyunu. Oyuncu garajda 203 arabadan birini seçer (Mercedes A 200, SsangYong Korando ve Hyundai i20 videolardan ölçülerek çizilmiştir) ve hayalî sahil şehri Mercan Körfezi'nde sürer: gökdelenler arasından geçen uzun üst geçişler, asma köprü, marina, plaj, renkli oteller, dükkânlar, tünel ve villalar. Karşı yön solda, bariyerin arkasında akar. Hava, mevsim ve saat rastgele başlar, sürerken yavaş yavaş değişir: güneş, bulut, yağmur, kar, dört mevsim, gün batımı ve gece. Hızlandıkça görüntü akar, arabanın arkasında rüzgâr izi, nitroda mavi alev çıkar; bariyere çarpınca araba seker. Kır haritaları: Anadolu otoyolu, Kapadokya, karlı dağ geçidi. Modlar: makas, polis kaçışı, 3 km yarış, yolculuk, parkur, drift. HGS gişeleri, dinlenme tesisi, benzin, radar, polis çevirmesi, yol çalışması, radyo, modifiye, görevler, liderlik tablosu, çevrimiçi oda ve arkadaş listesi vardır. Telefonda ekrandaki tuşlarla oynanır.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
@@ -141,6 +146,35 @@ body.foto #hud,body.foto #mini,body.foto #gauge,body.foto #tools,body.foto #pad,
 @media (max-height:520px),(orientation:portrait) and (max-width:820px){#menu.atl h1,#menu.atl #buyinfo{display:none}#menu.atl .wal{float:right;margin:0 0 0 8px}#menu.atl .wal span{font-size:16px}#menu.atl .wal small{display:none}#menu.atl #tabs{display:flex!important;overflow-x:auto;scrollbar-width:none;margin:0}#menu.atl #tabs button{flex:0 0 auto;min-height:34px;padding:2px 10px;font-size:13px}.ath{margin-top:6px}.ath b{font-size:15px}.ath button{min-height:34px;font-size:13px;white-space:nowrap}#menu.atl .big{min-height:42px;font-size:16px;padding:0 18px}#menu.atl #undo{min-height:42px}#menu.atl .foot{padding-top:12px}}
 @media (max-width:430px){#tabs button{font-size:12.5px}#tabs button:nth-child(-n+3){font-size:14px}.ats button{font-size:12.5px;padding:4px 5px}.ats{gap:1px;padding:3px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* telefon */
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+#gdn,#gup{display:none}
+@media (pointer:coarse){html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}#menu input:not([type=color]),#chatin{font-size:16px}
+  .ov{padding:calc(12px + var(--st)) calc(14px + var(--sr)) calc(12px + var(--sb)) calc(14px + var(--sl))}
+  #hud{padding:calc(12px + var(--st)) calc(16px + var(--sr)) 12px calc(16px + var(--sl))}#mini{left:calc(12px + var(--sl));top:calc(84px + var(--st))}
+  body.play #tools{top:calc(10px + var(--st));right:calc(10px + var(--sr))}#pad{padding:10px calc(14px + var(--sr)) calc(14px + var(--sb)) calc(14px + var(--sl))}
+  #spd{margin:0;text-align:left}#hp{font-size:17px}body.man #gdn,body.man #gup{display:block}#pad .ge{font-size:10px}#pad .ge b{display:block;font-size:22px;line-height:.9}
+  body.tilt #bl,body.tilt #br,body.tilt #whl{display:none}#chatlog{bottom:auto;top:calc(210px + var(--st))}}
+@media (pointer:coarse) and (orientation:landscape){
+  #gauge{left:auto;right:calc(10px + var(--sr));bottom:auto;top:calc(62px + var(--st));transform:none;width:112px;height:112px}
+  .bars{position:fixed;right:calc(136px + var(--sr));top:calc(62px + var(--st));width:146px;gap:4px}.bar{height:9px}
+  #mirf{top:calc(10px + var(--st));left:calc(50% - 80px);width:140px;border-width:4px;border-radius:12px}
+  #pad .pl{display:grid;grid-template-areas:"d u k" "l r v";align-items:end;justify-items:center;gap:9px 12px}#pad .rnd{width:60px;height:60px}
+  #bl{grid-area:l}#br{grid-area:r}#pad #bk{grid-area:k;margin:0;width:54px;height:54px}#brv{grid-area:v}#gdn{grid-area:d}#gup{grid-area:u}
+  body.wheel #pad .pl{grid-template-areas:"w k d" "w v u"}#whl{grid-area:w}body.tilt #pad .pl{grid-template-areas:"d k" "u v"}
+  #molaw .card,#dly .card,#end .card{padding:12px 16px}#end h2{font-size:26px}#pad .pr{gap:9px 10px}}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:380px){#mini{width:104px;height:104px;top:calc(76px + var(--st))}#gauge{width:102px;height:102px}#pad #bg{height:150px}#pad #bb{height:106px}#pad .st{width:78px;height:78px}}
+@media (pointer:coarse) and (orientation:landscape) and (max-width:700px){#tools button{width:40px!important}#mirf{left:calc(50% - 62px);width:116px}#pad .pr{gap:8px}#pad #bb{width:80px}#pad #bg{width:66px}.bars{width:120px}}
+@media (pointer:coarse) and (orientation:portrait){#pad{padding:8px calc(8px + var(--sr)) calc(10px + var(--sb)) calc(8px + var(--sl))}#mini{top:calc(96px + var(--st))}#mirf{top:calc(104px + var(--st))}body.play #tools{top:calc(96px + var(--st));right:calc(8px + var(--sr))}
+  body.man #gauge{bottom:calc(214px + var(--sb))}body.wheel #gauge{bottom:calc(238px + var(--sb))}body.wheel.man #gauge{bottom:calc(302px + var(--sb))}body.tilt:not(.man) #gauge{bottom:calc(84px + var(--sb))}body.tilt.man #gauge{bottom:calc(148px + var(--sb))}
+  .bars{gap:4px}.bar{height:10px}}
+#menu.atl.mb #buyinfo:not(.hide){display:block;font-size:12.5px;margin:0 0 6px}
+@media (pointer:coarse) and (orientation:portrait) and (max-width:820px){#menu.atl{padding:8px calc(8px + var(--sr)) calc(8px + var(--sb)) calc(8px + var(--sl))}}
+@media (pointer:coarse){#menu.atl #tabs{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 26px),transparent);padding-right:22px}}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:520px){#sc{font-size:25px}#mon{font-size:16px}#sub2{font-size:12.5px}.scr{gap:8px}}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:340px){#mini{width:78px;height:78px;top:calc(66px + var(--st))}#gauge{width:92px;height:92px;top:calc(58px + var(--st))}#pad #bg{height:138px}#pad #bb{height:98px}#pad .st{width:70px;height:70px}#pad .rnd{width:54px;height:54px}#whl{width:136px;height:136px}}
+@media (pointer:coarse) and (orientation:portrait) and (max-height:600px){#mini,#gauge{width:82px;height:82px}#tools{gap:4px!important}#tools button{width:38px!important;min-height:38px!important}}
+@media (pointer:coarse){#end:not(.hide)~#tools,#end:not(.hide)~#pad{display:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -181,7 +215,7 @@ body.foto #hud,body.foto #mini,body.foto #gauge,body.foto #tools,body.foto #pad,
 <div class="ov hide" id="dly"><div class="card"><h2>🎁 Günlük ödül</h2><p id="dtx"></p><div id="ddots"></div><div class="row"><button class="big" id="dok">Al</button></div></div></div>
 <button id="phb" class="hide">📷 Fotoğraf çek</button><div id="phw" class="hide"></div>
 <div id="pad">
-  <div class="pl"><div id="whl" aria-label="Direksiyon"><i></i><b></b></div><button id="bl" class="st" aria-label="Sola">◀</button><button id="br" class="st" aria-label="Sağa">▶</button><button id="bk" class="rnd" aria-label="Korna">KORNA</button><button id="brv" class="rnd" aria-label="Ara gaz">ARA<br>GAZ</button></div>
+  <div class="pl"><div id="whl" aria-label="Direksiyon"><i></i><b></b></div><button id="bl" class="st" aria-label="Sola">◀</button><button id="br" class="st" aria-label="Sağa">▶</button><button id="bk" class="rnd" aria-label="Korna">KORNA</button><button id="brv" class="rnd" aria-label="Ara gaz">ARA<br>GAZ</button><button id="gdn" class="rnd ge" aria-label="Vites düşür">VİTES<b>−</b></button><button id="gup" class="rnd ge" aria-label="Vites yükselt">VİTES<b>+</b></button></div>
   <div class="pr"><button id="bn" class="rnd">NİTRO</button><button id="bhb" class="rnd">EL<br>FRENİ</button><button id="bb" class="ped" aria-label="Fren">FREN</button><button id="bg" class="ped" aria-label="Gaz">GAZ</button></div>
 </div>
 <script type="module">
@@ -233,6 +267,7 @@ const TWO=()=>false; // v17: karşı yön ayrı yolda, geçilemez
 const RACE_LEN=3000,LANES=[-4.65,-1.55,1.55,4.65];
 let sel={car:'kartal',color:'#ff7a1a',map:'mercan',sea:'auto',v17:0,mode:'traffic',dir:'one',q:'high',mirror:'on',trans:'auto',rim:'silver',wing:'off',low:'off',neon:'none',tint:'light',radio:'1',vol:7,eng:'2',yt:'',wx:'auto',plate:'',tod:'auto',route:'0',plev:'1',steer:'btn',cat:'all'},best={},muted=false;
 try{Object.assign(sel,JSON.parse(localStorage.getItem('go3sel2')||'{}'));best=JSON.parse(localStorage.getItem('go3best')||'{}')||{}}catch(e){}
+const MOB=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;if(MOB&&!sel.mq){sel.mq='oto';if(sel.q!=='low'&&sel.q!=='perf')sel.q='normal'}
 if(!sel.v17)Object.assign(sel,{v17:1,map:'mercan',wx:'auto',tod:'auto',sea:'auto',dir:'one'});if(!MAPS[sel.map])sel.map='mercan';sel.dir='one';
 const save=()=>{try{localStorage.setItem('go3sel2',JSON.stringify(sel));localStorage.setItem('go3best',JSON.stringify(best))}catch(e){}};
 // ---------- para, garaj, kayıt
@@ -282,7 +317,7 @@ function stats(){const c=CARS[sel.car]||CARS.kartal,m=lvl(sel.car,'motor'),n=lvl
 let progDB=null,progW=0,progQ=0;
 function saveProg(){prog.t=Date.now();try{localStorage.setItem('go3prog',JSON.stringify(prog))}catch(e){}pushProg()}
 async function pushProg(){if(!progDB)return;if(progW){progQ=1;return}progW=1;try{await progDB.set({p:JSON.stringify(prog),s:JSON.stringify(sel),t:prog.t})}catch(e){}progW=0;if(progQ){progQ=0;pushProg()}}
-const SELV={car:v=>!!CARS[v],color:v=>/^#[0-9a-f]{6}$/i.test(v),radio:v=>/^[0-6]$/.test(v),yt:v=>typeof v==='string'&&v.length<200,vol:v=>Number.isInteger(v)&&v>=0&&v<=10,wx:v=>['auto','clear','cloud','rain','snow'].includes(v),sea:v=>['auto','ilk','yaz','son','kis'].includes(v),v17:v=>v===1,plate:v=>v===''||plateOK(v),map:v=>!!MAPS[v],mode:v=>!!MODES[v],dir:v=>v==='one'||v==='two',q:v=>!!QS[v],mirror:v=>v==='on'||v==='off',trans:v=>v==='auto'||v==='manual',rim:v=>!!RIMS[v],wing:v=>v==='on'||v==='off',low:v=>v==='on'||v==='off',neon:v=>!!NEONS[v],tint:v=>v==='light'||v==='dark',tod:v=>['auto','sabah','ogle','aksam','gece'].includes(v),route:v=>/^\d{1,2}$/.test(v)&&+v<12,plev:v=>/^\d{1,2}$/.test(v)&&+v>=1&&+v<=10,steer:v=>v==='btn'||v==='wheel',cat:v=>/^(all|[esuphlktv])$/.test(v)};
+const SELV={car:v=>!!CARS[v],color:v=>/^#[0-9a-f]{6}$/i.test(v),radio:v=>/^[0-6]$/.test(v),yt:v=>typeof v==='string'&&v.length<200,vol:v=>Number.isInteger(v)&&v>=0&&v<=10,wx:v=>['auto','clear','cloud','rain','snow'].includes(v),sea:v=>['auto','ilk','yaz','son','kis'].includes(v),v17:v=>v===1,plate:v=>v===''||plateOK(v),map:v=>!!MAPS[v],mode:v=>!!MODES[v],dir:v=>v==='one'||v==='two',q:v=>!!QS[v],mirror:v=>v==='on'||v==='off',trans:v=>v==='auto'||v==='manual',rim:v=>!!RIMS[v],wing:v=>v==='on'||v==='off',low:v=>v==='on'||v==='off',neon:v=>!!NEONS[v],tint:v=>v==='light'||v==='dark',tod:v=>['auto','sabah','ogle','aksam','gece'].includes(v),route:v=>/^\d{1,2}$/.test(v)&&+v<12,plev:v=>/^\d{1,2}$/.test(v)&&+v>=1&&+v<=10,steer:v=>v==='btn'||v==='wheel'||v==='tilt',cat:v=>/^(all|[esuphlktv])$/.test(v)};
 for(const k in CUO)SELV[k]=v=>_own(CUO[k],v);for(const k in CUG)SELV[k]=v=>_own(CUG[k],v);Object.assign(SELV,{col2:_hx,hud:v=>_own(HUDS,v),hudc:v=>_own(HUDC,v)});
 if(!sel.cu){sel.cu={};const m=cuGet();for(const c of prog.cars)sel.cu[c]={...m}}
 function applyRemote(v){try{const p=JSON.parse(v.p);if(!p||!Number.isFinite(p.money))return;
@@ -424,9 +459,9 @@ const head=new THREE.SpotLight(0xfff2cc,0,110,.5,.5,1.2);scene.add(head,head.tar
 
 function resize(){
   const w=innerWidth,h=innerHeight,d=devicePixelRatio||1;
-  let pr=sel.q==='low'?.5:sel.q==='perf'?.7:sel.q==='normal'?1:sel.q==='high'||sel.q==='auto'?Math.min(d,2):Math.min(3,Math.max(d,3840/w));
+  let pr=MOB?Math.min(d,{low:.75,perf:1,normal:1.5}[sel.q]||2):sel.q==='low'?.5:sel.q==='perf'?.7:sel.q==='normal'?1:sel.q==='high'||sel.q==='auto'?Math.min(d,2):Math.min(3,Math.max(d,3840/w));
   R.setPixelRatio(pr);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
-  const ms=sel.q==='low'?512:sel.q==='perf'?1024:sel.q==='normal'?1536:sel.q==='high'||sel.q==='auto'?2048:4096;
+  const ms=sel.q==='low'?512:sel.q==='perf'||MOB&&sel.q==='normal'?1024:sel.q==='normal'||MOB?1536:sel.q==='high'||sel.q==='auto'?2048:4096;
   if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);sun.shadow.map?.dispose();sun.shadow.map=null}
   $('res').textContent='Görüntü: '+Math.round(w*pr)+' × '+Math.round(h*pr)+' piksel';
 }
@@ -5291,7 +5326,7 @@ function spawnAhead(){
 }
 const hit=(a,b)=>Math.abs(a.x-b.x)<(a.w+b.w)/2-.15&&Math.abs(a.z-b.z)<(a.l+b.l)/2-.2;
 
-function start(){if(locked().length)return;modPlan();if(GC2.cm>=0){camMode=GC2.cm;GC2.cm=-1}GC2.fl=GC2.sm=0;document.body.classList.toggle('wheel',sel.steer==='wheel');initAudio();st='count';reset();cdT=3.2;prep=1;lastBeep=4;show('cdw');document.body.classList.add('play');$('hud').classList.remove('hide');$('mini').classList.remove('hide');$('gauge').classList.remove('hide');$('tools').classList.remove('hide');$('gw').classList.toggle('hide',sel.mode==='traffic');$('fl').parentElement.classList.toggle('hide',!FUELM());$('gl').textContent={chase:'Polis mesafesi',race:'Yarış',trip:'Yolculuk',park:'Süre',drift:'Süre'}[sel.mode]||'';}
+function start(){if(locked().length)return;modPlan();if(GC2.cm>=0){camMode=GC2.cm;GC2.cm=-1}GC2.fl=GC2.sm=0;document.body.classList.toggle('wheel',sel.steer==='wheel');initAudio();mobStart();st='count';reset();cdT=3.2;prep=1;lastBeep=4;show('cdw');document.body.classList.add('play');$('hud').classList.remove('hide');$('mini').classList.remove('hide');$('gauge').classList.remove('hide');$('tools').classList.remove('hide');$('gw').classList.toggle('hide',sel.mode==='traffic');$('fl').parentElement.classList.toggle('hide',!FUELM());$('gl').textContent={chase:'Polis mesafesi',race:'Yarış',trip:'Yolculuk',park:'Süre',drift:'Süre'}[sel.mode]||'';}
 function show(id){for(const o of['menu','cdw','end'])$(o).classList.toggle('hide',o!==id)}
 function toMenu(){st='menu';reset();gView();show('menu');document.body.classList.remove('play');$('hud').classList.add('hide');$('mini').classList.add('hide');$('gauge').classList.add('hide');$('mirf').classList.add('hide');$('fx').style.opacity=0;$('tools').classList.add('hide');$('warn').textContent='';renderMenu()}
 // oyuncu, botun geçmek istediği şeritte tam yanında mı (yarım saniye içinde olacak mı)
@@ -5500,7 +5535,7 @@ function prepRoad(){prep=2;const id=++prepN,cd=$('cd');cd.classList.add('sm');cd
   try{const rt=R.getRenderTarget();if(sel.q==='auto'){if(!AQ)mkAQ();R.setRenderTarget(AQ.c.readBuffer)}const q=R.compileAsync(scene,cam);R.setRenderTarget(rt);q.then(fin,fin)}catch(e){fin()}setTimeout(fin,6000)}
 function frame(dt){
   if(prep===2){netTick(dt);return}
-  clock+=dt;netTick(dt);dynTick(dt);
+  clock+=dt;netTick(dt);dynTick(dt);mobTick();
   if(innerWidth!==lw||innerHeight!==lh){lw=innerWidth;lh=innerHeight;if(lw&&lh)resize()}
   if(st==='play')update(dt);
   else if(st==='count'){cdT-=dt;const n=Math.ceil(cdT);if(n!==lastBeep&&n>=0){lastBeep=n;sfx.beep(n===0);$('cd').classList.remove('sm');$('cd').textContent=n>0?n:'GAZ!'}if(cdT<=-.5){st='play';show(null)}
@@ -5541,7 +5576,7 @@ function frame(dt){
     if(shake>0){cam.position.x+=(Math.random()-.5)*shake;cam.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt*1.2)}
     if(PH.on)phCam();
     cam.lookAt(look);
-    if(st==='menu'&&!PH.on&&innerWidth>innerHeight*1.2)cam.setViewOffset(innerWidth,innerHeight,-innerWidth*Math.min(.24,Math.max(.17,220/innerWidth)),0,innerWidth,innerHeight);else if(atOn()&&!PH.on)cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*.25,innerWidth,innerHeight);else if(cam.view?.enabled)cam.clearViewOffset();
+    if(st==='menu'&&!PH.on&&innerWidth>innerHeight*1.2)cam.setViewOffset(innerWidth,innerHeight,-innerWidth*Math.min(.24,Math.max(.17,220/innerWidth)),0,innerWidth,innerHeight);else if((atOn()||shOn())&&!PH.on)cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*.25,innerWidth,innerHeight);else if(cam.view?.enabled)cam.clearViewOffset();
     cam.updateProjectionMatrix();
   }
   music();hud();
@@ -5598,7 +5633,7 @@ const GC2={a:.6,h:1.55,d:1,t:0,auto:1,fl:0,sm:0,cm:-1,k:0};let atS='boya';
 const atOn=()=>st==='menu'&&tab==='atl';
 const GVW={boya:[null,1.45,1],hazir:[null,1.45,1],jant:[2.0,.75,.46,1],govde:[.62,1.5,.86],isik:[2.55,.95,.9],ates:[.42,.95,.72],kabin:[0,1.4,1]};
 function gView(){GC2.t=0;GC2.d=1;GC2.auto=1;const kb=atOn()&&atS==='kabin'&&P&&!P.mesh.userData.bike&&P.mesh.userData.interior;if(kb&&GC2.cm<0){GC2.cm=camMode;camMode=2}else if(!kb&&GC2.cm>=0){camMode=GC2.cm;GC2.cm=-1}}
-function gCam(dt,cx,cz){const u=P.mesh.userData,k=u.k||{},s=atOn()?atS:'boya',V=GVW[s],B=u.bike?4.3:6.6+P.l*.35;GC2.t=Math.max(0,GC2.t-dt);const free=GC2.t>0;
+function gCam(dt,cx,cz){const u=P.mesh.userData,k=u.k||{},s=atOn()?atS:'boya',V=GVW[s],B=(u.bike?4.3:6.6+P.l*.35)*(shOn()?1.17:1);GC2.t=Math.max(0,GC2.t-dt);const free=GC2.t>0;
   if(GC2.cm>=0&&!free){const e=u.eye;cam.position.set(cx+e.x,e.y+.06,cz+e.z);camT.copy(cam.position);const m=u.orn?.h.position.clone().add(u.interior.position);look.set(cx+(m?m.x*(innerWidth<innerHeight?1.35:.7):0)+e.x*.3,e.y+(m?(m.y-.09-e.y)*.55:0),cz+e.z-1);cam.fov=pfov(58);return}
   if(!free){if(V[0]==null||GC2.auto===2)GC2.a+=dt*.18;else{let d=(V[0]-GC2.a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;GC2.a+=d*Math.min(1,dt*3)}GC2.h+=(V[1]+Math.sin(clock*.3)*.12-GC2.h)*Math.min(1,dt*3)}
   const dd=B*V[2]*GC2.d,wh=V[3]&&k.ax&&!u.bike,lx=wh?P.w*.42:0,lz=wh?k.ax[0]-P.l/2:0;camT.set(cx+lx+Math.sin(GC2.a)*dd,GC2.h,cz+lz+Math.cos(GC2.a)*dd);cam.position.lerp(camT,free?.35:.08);GC2.lk=GC2.lk||new THREE.Vector3(0,.62,0);GC2.lk.lerp(_v.set(lx,wh?(k.r||.33):.62,lz),.08);look.set(cx+GC2.lk.x,GC2.lk.y,cz+GC2.lk.z);cam.fov=pfov(46)}
@@ -5694,7 +5729,7 @@ async function submitLB(k,val,asc){if(!DB||!UID)return '';const me=LBR.find(r=>r
   return rankOf(k,val,asc)}
 let tab='garaj',prevCar='kartal';
 const sbar=f=>`<span class="sb"><span style="width:${Math.round(Math.max(.08,Math.min(1,f))*100)}%"></span></span>`;
-function renderMenu(){cuSnap();$('menu').classList.toggle('atl',tab==='atl');
+function renderMenu(){cuSnap();sheet();
   if(owns(sel.car))prevCar=sel.car;
   const g=(label,k,items,cls='')=>`<div class="grp"><b>${label}</b><div class="row ${cls}">${items.map(([v,h])=>`<button data-k="${k}" data-v="${v}" class="${k==='color'?'sw':''} ${sel[k]===v?'on':''}" ${k==='color'?`style="background:${v}" aria-label="Renk ${v}"`:''}>${h}</button>`).join('')}</div></div>`;
   const lk=(k,v)=>ownsMod(k,v)?'':`<small>🔒 ${fmt(MODP[k][v])}</small>`;
@@ -5715,7 +5750,7 @@ function renderMenu(){cuSnap();$('menu').classList.toggle('atl',tab==='atl');
     o+=g('Harita','map',Object.entries(MAPS).map(([k,m])=>[k,`${m.name}<small>${m.d}</small>`]))+g('Mod','mode',Object.entries(MODES).map(([k,m])=>[k,`${m[0]}<small>${m[1]}</small>`]))+
       g('Hava','wx',Object.entries(WXS))+(sel.map==='snow'?'':g('Mevsim','sea',Object.entries(SEAS)))+g('Saat','tod',Object.entries(TODS))+(sel.mode==='trip'?g('Rota','route',TRIPS.map((r,i)=>[String(i),`${r[0]} → ${r[1]}<small>${r[2]} km · oyunda ${r[3]} km · ödül ${fmt(routePrize(i))}</small>`])):'')+(sel.mode==='park'?g('Bölüm','plev',Array.from({length:Math.min(10,prog.plev||1)},(_,i)=>[String(i+1),`${i+1}. bölüm<small>${4+i} kontrol noktası</small>`])):'');
   }else{
-    o+=g('Vites','trans',[['auto','Otomatik'],['manual','Manuel<small>E yükselt, Q düşür</small>']])+g('Grafik','q',Object.entries(QS).map(([k,v])=>[k,v]))+g('Telefonda yön','steer',[['btn','Ok tuşları'],['wheel','Direksiyon<small>Çevirerek sür</small>']])+g('Gösterge','hud',Object.entries(HUDS))+g('Ekran rengi','hudc',Object.entries(HUDC).map(([k,v])=>[k,`<i class="dt" style="background:${v[1]}"></i>${v[0]}`]),'dts')+g('Dikiz aynası','mirror',[['on','Açık'],['off','Kapalı']])+g('Motor sesi','eng',[['0','Kapalı'],['1','Kısık'],['2','Normal'],['3','Yüksek']])+g('Radyo','radio',STN.map((x,i)=>[String(i),x.n]))+`<div class="grp"><b>YouTube şarkı linki</b><div class="row"><input id="yturl" placeholder="https://youtu.be/..." value="${String(sel.yt||'').replace(/["<>&]/g,'')}" style="flex:1;font:14px Rubik,sans-serif;padding:8px;border-radius:10px;border:2px solid #3a3360;background:#0d0b18;color:#fff"><button data-yt="1">Kaydet</button></div><small style="opacity:.7">Radyoda "YouTube" kanalını seçince oyunda çalar.</small></div>`+`<div class="grp"><b>Radyo sesi: ${sel.vol??7}/10</b><div class="row"><button data-vol="-1">−</button><button data-vol="1">+</button></div></div>`;
+    o+=mobUI()+g('Vites','trans',[['auto','Otomatik'],['manual',MOB?'Manuel<small>Ekranda VİTES + ve −</small>':'Manuel<small>E yükselt, Q düşür</small>']])+g('Grafik','q',Object.entries(QS).map(([k,v])=>[k,v]))+g('Telefonda yön','steer',[['btn','Ok tuşları'],['wheel','Direksiyon<small>Çevirerek sür</small>'],['tilt','Telefonu eğ<small>Sağa sola yatır</small>']])+g('Gösterge','hud',Object.entries(HUDS))+g('Ekran rengi','hudc',Object.entries(HUDC).map(([k,v])=>[k,`<i class="dt" style="background:${v[1]}"></i>${v[0]}`]),'dts')+g('Dikiz aynası','mirror',[['on','Açık'],['off','Kapalı']])+g('Motor sesi','eng',[['0','Kapalı'],['1','Kısık'],['2','Normal'],['3','Yüksek']])+g('Radyo','radio',STN.map((x,i)=>[String(i),x.n]))+`<div class="grp"><b>YouTube şarkı linki</b><div class="row"><input id="yturl" placeholder="https://youtu.be/..." value="${String(sel.yt||'').replace(/["<>&]/g,'')}" style="flex:1;font:14px Rubik,sans-serif;padding:8px;border-radius:10px;border:2px solid #3a3360;background:#0d0b18;color:#fff"><button data-yt="1">Kaydet</button></div><small style="opacity:.7">Radyoda "YouTube" kanalını seçince oyunda çalar.</small></div>`+`<div class="grp"><b>Radyo sesi: ${sel.vol??7}/10</b><div class="row"><button data-vol="-1">−</button><button data-vol="1">+</button></div></div>`;
   }
   $('opts').innerHTML=o;$('lb').classList.toggle('hide',tab!=='yol');
   for(const b of $('tabs').children)b.classList.toggle('on',b.dataset.tab===tab);
@@ -5790,7 +5825,7 @@ $('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
   if(b.dataset.yt){const v=$('yturl').value.trim();if(v&&!ytId(v)){popup('Geçerli bir YouTube linki yapıştır');return}sel.yt=v;if(v)sel.radio=String(STN.findIndex(x=>x.yt));save();popup(v?'YouTube şarkısı kaydedildi':'YouTube linki silindi');renderMenu();return}
   if(b.dataset.vol){setVol((sel.vol??7)+(+b.dataset.vol));renderMenu();return}
   if(b.dataset.plate){const v=$('plate').value.toLocaleUpperCase('tr-TR').replace(/\s+/g,' ').trim().replace(/^(\d{2})\s*([A-Z]{1,3})\s*(\d{2,4})$/,'$1 $2 $3');if(!plateOK(v)){popup('Plaka örneği: 34 ABC 123');return}sel.plate=v;save();rebuildCar();popup('Plaka takıldı: '+v);renderMenu();snap();return}
-  const k=b.dataset.k,v=b.dataset.v;if(!k||sel[k]===v)return;if(k==='car')carCol(sel.car,v);sel[k]=v;if(k==='color'&&sel.cols)sel.cols[sel.car]=v;save();initAudio();
+  if(b.dataset.inst){const e=instE;instE=null;e?.prompt?.();renderMenu();return}const k=b.dataset.k,v=b.dataset.v;if(k==='q')sel.mq='man';if(!k||sel[k]===v)return;if(k==='car')carCol(sel.car,v);sel[k]=v;if(k==='color'&&sel.cols)sel.cols[sel.car]=v;save();initAudio();
   if(['map','mode','wx','sea','tod'].includes(k)){reset()}else if(k==='radio'){if(AC)nextNote=AC.currentTime+.05;stepN=0}else if(k==='car'||k==='color'||cuKey(k)){rebuildCar();cuPicked(k,v);if(k==='car')gView()}else if(k==='hud'||k==='hudc')hudCol();
   const y=b.getBoundingClientRect().top;renderMenu();if(k==='car')garKeep(v,y);snap()});
 $('opts').addEventListener('change',e=>{if(e.target.id==='cpick2'){sel.col2=e.target.value;save();rebuildCar();renderMenu();snap();return}if(e.target.id==='cpick'){sel.color=e.target.value;if(sel.cols)sel.cols[sel.car]=sel.color;save();rebuildCar();renderMenu();snap()}});
@@ -5827,6 +5862,37 @@ for(const[id,k]of[['bl','l'],['br','r'],['bg','g'],['bb','b'],['bn','n'],['bhb',
   const b=$(id),on=e=>{e.preventDefault();initAudio();keys[k]=true;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}},off=()=>{keys[k]=false;b.classList.remove('on')};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);b.addEventListener('contextmenu',e=>e.preventDefault());
 }
+// ---------- telefon: tam ekran, kalite ayarı, eğerek sürme, düz vites düğmeleri, arka plan
+let mfT=0,mfN=0,mfS=0,mfB=0,instE=null,tiltT=0,tiltOK=false,wakeL=null;
+const IFR=(()=>{try{return self!==top}catch(e){return true}})(),STAND=MOB&&(matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||navigator.standalone===true),IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+const canFS=()=>MOB&&!STAND&&!!document.fullscreenEnabled;
+function goFS(){if(!canFS()||sel.fs==='off'||document.fullscreenElement){if(STAND&&sel.fs==='yatay')screen.orientation?.lock?.('landscape').catch(()=>{});return}
+  try{document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>{if(sel.fs==='yatay')return screen.orientation?.lock?.('landscape')}).catch(()=>{})}catch(e){}}
+function stayOn(){if(!MOB||document.hidden)return;try{navigator.wakeLock?.request('screen').then(w=>{wakeL=w}).catch(()=>{})}catch(e){}}
+// oyun başlarken (dokunma olayının içinde çağrılır)
+function mobStart(){const c=document.body.classList;c.toggle('man',sel.trans==='manual'&&vtN()>1);c.toggle('tilt',MOB&&sel.steer==='tilt');if(!MOB)return;goFS();stayOn();mfT=mfN=mfB=0;mfS=performance.now();if(sel.steer==='tilt')tiltOn()}
+// eğerek sürme: yer çekiminin ekranın yatay ekseni üzerindeki payı
+function tiltE(e){if(e.beta==null||e.gamma==null)return;tiltOK=true;if(sel.steer!=='tilt'||st!=='play'&&st!=='count')return;const r=Math.PI/180,b=e.beta*r,g=e.gamma*r,a=(screen.orientation?.angle??window.orientation??0)*r,s=Math.cos(b)*Math.sin(g)*Math.cos(a)+Math.sin(b)*Math.sin(a),k=Math.max(0,Math.abs(s)-.035)/.36;steerA=Math.sign(s)*Math.min(1,Math.pow(k,1.15))}
+function tiltOn(){const D=window.DeviceOrientationEvent,go=()=>{if(!tiltT){addEventListener('deviceorientation',tiltE);tiltT=1}setTimeout(()=>{if(!tiltOK&&sel.steer==='tilt'){document.body.classList.remove('tilt');popup('Eğim algılanamadı, ok tuşları açıldı')}},2500)};
+  if(D?.requestPermission)D.requestPermission().then(go,go);else go()}
+// telefonda kareler yavaşsa kaliteyi kendiliğinden bir kademe düşür (kullanıcı kaliteyi elle seçtiyse karışma)
+function mobTick(){if(!MOB||sel.mq==='man'||st!=='play'){mfT=0;return}const t=performance.now();if(!mfT||t-mfT>700||t-mfS<4000){mfT=t;mfN=0;mfB=t;return}mfT=t;mfN++;if(t-mfB<3000)return;const f=mfN*1000/(t-mfB);mfB=t;mfN=0;
+  if(f>=33){mfS=t-4000;mobTick.k=0;return}if(++mobTick.k<2)return;mobTick.k=0;const Q=["low","perf","normal","high","ultra"],i=sel.q==="auto"?3:Q.indexOf(sel.q);if(i<1)return;sel.q=Q[i-1];resize();save();mfS=t;popup('Akıcı olsun diye grafik ayarlandı')}
+mobTick.k=0;
+const mobUI=()=>{if(!MOB)return'';let o='';
+  if(canFS())o+=`<div class="grp"><b>Telefon ekranı</b><div class="row">${[['on','Tam ekran'],['yatay','Tam ekran, yatay<small>Telefonu kendisi yan çevirir</small>'],['off','Normal']].map(([v,l])=>`<button data-k="fs" data-v="${v}" class="${(sel.fs||'on')===v?'on':''}">${l}</button>`).join('')}</div></div>`;
+  if(instE)o+=`<div class="grp"><b>Uygulama gibi</b><div class="row"><button data-inst="1">📲 Ana ekrana ekle<small>Tarayıcı çubuğu olmadan açılır</small></button></div></div>`;
+  else if(IOS&&!STAND&&!IFR)o+=`<div class="grp"><b>Uygulama gibi</b><small style="opacity:.8">Safari'de Paylaş düğmesine, sonra "Ana Ekrana Ekle"ye dokun. Oyun oradan tam ekran açılır.</small></div>`;
+  return o};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instE=e;if(st==='menu')renderMenu()});
+addEventListener('appinstalled',()=>{instE=null;if(st==='menu')renderMenu()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const k in keys)keys[k]=false;if(st==='play')pause();if(MOB)AC?.suspend?.()}else{AC?.resume?.();if(st!=='menu')stayOn()}});
+if(MOB){for(const t of['gesturestart','dblclick'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});document.querySelector('.bars').appendChild($('spd'));
+  for(const[id,d]of[['gdn',-1],['gup',1]]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();if(st==='play'&&P&&!P.foot)shift(d);b.classList.add('on');setTimeout(()=>b.classList.remove('on'),140)});b.addEventListener('contextmenu',e=>e.preventDefault())}}
+// telefonda menü altta (dik) ya da solda (yatay) dar bir yaprak: araba hep görünür
+function sheet(){const p=MOB&&innerHeight>innerWidth&&innerWidth<=820;$('menu').classList.toggle('atl',tab==='atl'||p||MOB&&innerHeight<=520);$('menu').classList.toggle('mb',tab!=='atl');return p}
+const shOn=()=>MOB&&st==='menu'&&innerHeight>innerWidth&&innerWidth<=820;
+if(MOB)addEventListener('resize',sheet);
 const snap=()=>window.claude?.hot?.snapshot?.(()=>({sel}));
 const boot=d=>{if(d?.sel)Object.assign(sel,d.sel);if(!plateOK(sel.plate||''))sel.plate='';sel.radio=String(sel.radio??'1');misInit();hudCol();renderMenu();reset();setMute(false);requestAnimationFrame(t=>{loop(t);$('bootw').remove()});snap();checkDaily()};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
