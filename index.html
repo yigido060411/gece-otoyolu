@@ -229,20 +229,20 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 {
 const $=i=>document.getElementById(i);
 const CARS={
-  kartal:{name:'Toyota Corolla',brand:'TOYOTA',badge:'COROLLA',kind:'sedan',max:58,acc:15,steer:1,hp:3,d:'Sedan, dengeli'},
-  tilki:{name:'Volkswagen Golf 8 GTI',brand:'VOLKSWAGEN',kind:'golf',max:62,acc:18,steer:1.12,hp:3,d:'Hatchback, çevik'},
-  golf7:{name:'Volkswagen Golf 7',brand:'VOLKSWAGEN',kind:'golf7',max:58,acc:16,steer:1.1,hp:3,d:'Hatchback, rahat'},
-  m5:{name:'BMW M5',brand:'BMW',kind:'m5',max:72,acc:20,steer:.95,hp:3,d:'Süper sedan'},
-  simsek:{name:'Porsche 911',brand:'PORSCHE',kind:'p911',max:68,acc:18,steer:.85,hp:2,d:'Spor, çok hızlı'},
-  huracan:{name:'Lamborghini Huracán',brand:'LAMBORGHINI',kind:'huracan',max:80,acc:22,steer:.95,hp:2,d:'Süper spor'},
-  yildirim:{name:'Bugatti Chiron',brand:'BUGATTI',kind:'chiron',max:84,acc:23,steer:.85,hp:2,d:'Hiper araba'},
-  ruzgar:{name:'Honda S2000',brand:'HONDA',kind:'s2k',max:64,acc:17,steer:1.15,hp:3,d:'Üstü açık roadster'},
-  boga:{name:'Range Rover',brand:'LAND ROVER',kind:'rr',max:52,acc:12,steer:.95,hp:5,d:'SUV, sağlam'},
-  hummer:{name:'Hummer H2',brand:'HUMMER',kind:'hummer',max:48,acc:11,steer:.85,hp:6,d:'Dev arazi aracı'},
-  atmaca:{name:'Ford Ranger',brand:'FORD',kind:'ranger',max:54,acc:13,steer:.9,hp:4,d:'Pikap, güçlü'},
+  kartal:{name:'Toyota Corolla',brand:'TOYOTA',badge:'COROLLA',kind:'sedan',max:52.78,acc:15,steer:1,hp:3,d:'Sedan, dengeli'},
+  tilki:{name:'Volkswagen Golf 8 GTI',brand:'VOLKSWAGEN',kind:'golf',max:69.44,acc:18,steer:1.12,hp:3,d:'Hatchback, çevik'},
+  golf7:{name:'Volkswagen Golf 7',brand:'VOLKSWAGEN',kind:'golf7',max:60.0,acc:16,steer:1.1,hp:3,d:'Hatchback, rahat'},
+  m5:{name:'BMW M5',brand:'BMW',kind:'m5',max:84.72,acc:20,steer:.95,hp:3,d:'Süper sedan'},
+  simsek:{name:'Porsche 911',brand:'PORSCHE',kind:'p911',max:81.67,acc:18,steer:.85,hp:2,d:'Spor, çok hızlı'},
+  huracan:{name:'Lamborghini Huracán',brand:'LAMBORGHINI',kind:'huracan',max:90.28,acc:22,steer:.95,hp:2,d:'Süper spor'},
+  yildirim:{name:'Bugatti Chiron',brand:'BUGATTI',kind:'chiron',max:116.67,acc:23,steer:.85,hp:2,d:'Hiper araba'},
+  ruzgar:{name:'Honda S2000',brand:'HONDA',kind:'s2k',max:66.67,acc:17,steer:1.15,hp:3,d:'Üstü açık roadster'},
+  boga:{name:'Range Rover',brand:'LAND ROVER',kind:'rr',max:65.0,acc:12,steer:.95,hp:5,d:'SUV, sağlam'},
+  hummer:{name:'Hummer H2',brand:'HUMMER',kind:'hummer',max:43.89,acc:11,steer:.85,hp:6,d:'Dev arazi aracı'},
+  atmaca:{name:'Ford Ranger',brand:'FORD',kind:'ranger',max:50.0,acc:13,steer:.9,hp:4,d:'Pikap, güçlü'},
   cart:{name:'Golf Arabası',brand:'',kind:'cart',max:18,acc:7,steer:1.3,hp:3,d:'Elektrikli, yavaş ama tatlı'},
-  dogan:{name:'BMW S1000RR',brand:'BMW',kind:'bike',max:78,acc:22,steer:1.3,hp:1,d:'Süper motosiklet'},
-  duc899:{name:'Ducati 899 Panigale',brand:'DUCATI',kind:'bike',max:72,acc:22,steer:1.32,hp:1,d:'270 km/s · 0-100: 2.9 sn'}};
+  dogan:{name:'BMW S1000RR',brand:'BMW',kind:'bike',max:84.17,acc:22,steer:1.3,hp:1,d:'Süper motosiklet'},
+  duc899:{name:'Ducati 899 Panigale',brand:'DUCATI',kind:'bike',max:75.0,acc:22,steer:1.32,hp:1,d:'270 km/s · 0-100: 2.9 sn'}};
 const SW=['#ff7a1a','#e8283c','#2b6cff','#ffd23f','#22c38e','#f4f4f4','#1d1d22','#b14cff'];
 const MAPS={
   mercan:{name:'Mercan Körfezi',d:'Gökdelenler, uzun üst geçişler, köprü, sahil, villalar',night:0,grip:1,root:48},
@@ -255,7 +255,7 @@ const MODES={traffic:['Makas','Trafikte makas at, tek kaza biter'],chase:['Polis
 const QS={low:'Çok düşük',perf:'Performans',normal:'Normal',high:'Yüksek',ultra:'4K',auto:'Akıllı (DLSS gibi)'};
 const CAMS=['Uzak takip','Yakın takip','Kokpit','Kaput','Tampon','Yukarıdan'];
 // vites sayısı + tür: m düz, a otomatik, d çift kavrama, s robotize, c kademesiz (sanal kademe), e elektrikli tek oran
-const VTS=(o=>{const r={};for(const v in o)for(const k of o[v].split(' '))r[k]=[parseInt(v),v.at(-1)];return r})({'10c':'kartal corolla_h','7d':'tilki golf7 huracan yildirim i20 tucson polo passat jetta tiguan arteon caddy transporter beetle octavia superb kodiaq leon formentor sportage a3 a4 a6 q3 q5 r8 tt bmw1 x1 mbA200 mbA cla amggt macan gt3 f488 f8 f812 laferrari m720s p1 senna mini bclass tiggo8 veyron divo bolide agera fordgt','8a':'m5 boga astra p208 p3008 p508 c5ax touareg amarok rav4 supra stinger a8 rs6 q7 q8 bmw3 bmw5 bmw7 m3 m4 m8 x3 x5 x6 x7 z4 cayenne urus giulia db11 vantage bentayga phantom cullinan challenger charger wrangler cherokee xc90 s60 rx','8d':'simsek i30n panamera p911ts sf90 roma revuelto mc20 contgt corvette','6m':'ruzgar dogan duc899 egea egeacross doblo clio taliant kangoo megrs duster sandero stepway focus fiesta courier transit corsa insignia c3 civic typer yaris gr86 mazda3 mx5 z350 r34 l200 wrx cayman evora mini5 zonda viper','4a':'hummer','10a':'atmaca accord lc300 mustang f150 raptor camaro tahoe','1e':'cart togg seres3 fortwo f500e t10f lq model3 models modely modelx cybertruck ioniq5','5m':'f500 linea symbol favorit ae86 rx7 swift tdogan countach','6d':'megane scirocco gtr evo artegagt','6a':'elantra hilux i8 korando bx7','7c':'crv chr qashqai','7a':'patrol','4m':'sahin kartal131 murat131 anadol','9a':'mbC mbE mbS gclass gle gls vito sprinter s680','2e':'taycan etron','7s':'aventador huayra','6s':'mf5 apollo lfa','9d':'jesko'});
+const VTS=(o=>{const r={};for(const v in o)for(const k of o[v].split(' '))r[k]=[parseInt(v),v.at(-1)];return r})({'10c':'kartal corolla_h','7d':'tilki golf7 huracan yildirim megane i20 tucson polo passat jetta tiguan arteon caddy transporter beetle octavia superb kodiaq leon formentor sportage a3 a4 a6 q3 q5 r8 tt bmw1 x1 mbA200 mbA cla macan gt3 f488 f8 f812 laferrari m720s p1 senna mini mini5 bclass bolide tiggo8 veyron divo agera fordgt','8a':'m5 boga astra p208 p508 c5ax touareg supra stinger a8 rs6 q7 q8 bmw3 bmw5 bmw7 m3 m4 m8 x3 x5 x6 x7 z4 cayenne urus giulia db11 vantage bentayga phantom cullinan challenger charger wrangler cherokee xc90 s60 rx','8d':'simsek i30n panamera p911ts sf90 roma revuelto mc20 contgt corvette','6m':'ruzgar dogan duc899 egea egeacross doblo clio taliant kangoo megrs duster sandero focus fiesta courier transit corsa insignia c3 typer gr86 mazda3 mx5 z350 r34 l200 wrx cayman stepway evora zonda viper','4a':'hummer','10a':'atmaca amarok accord lc300 mustang f150 raptor camaro tahoe','1e':'cart togg seres3 fortwo f500e t10f lq model3 models modely modelx cybertruck ioniq5','5m':'f500 linea symbol favorit ae86 rx7 sahin tdogan kartal131 countach','6c':'elantra','6d':'p3008 scirocco gtr evo artegagt','7c':'civic crv yaris chr rav4 swift qashqai','6a':'hilux i8 korando bx7','9a':'patrol mbC mbE mbS gclass gle gls amggt vito sprinter s680','4m':'murat131 anadol','2e':'taycan etron','7s':'aventador mf5 huayra','6s':'apollo lfa','9d':'jesko'});
 const VTA={m:'düz',a:'otomatik',d:'çift kavramalı otomatik',s:'yarı otomatik',c:'kademesiz otomatik',e:'elektrikli'},vtOf=id=>VTS[id]||[6,'m'],vtN=()=>vtOf(sel.car)[0];
 const vtTxt=id=>{const[n,t]=vtOf(id);return n===1?'Tek vites':n+(t==='c'?' sanal kademe':' vites')};
 // g. vitesin çıktığı hız, azami hıza oranla (6 viteste eskisiyle aynı)
@@ -712,7 +712,10 @@ const KIND={
   chiron:{L:4.54,W:2.04,r:.36,belt:.8,roof:1.21,ws:[1.45,2.12,2.9,4.05],ax:[1.05,3.76],nose:.62,doors:2,hyper:1,horse:1,ccurve:1,fin:1,rcF:.5,rcR:.3,crown:-.03,face:'chiron',rearC:.5,rim:'m10'},
   m5:{L:4.97,W:1.9,r:.35,belt:.96,roof:1.47,ws:[1.62,2.45,3.62,4.25],ax:[.95,3.93],nose:.76,clr:.19,cp:.06,exh:4,cal:'#1f4fd1',face:'m5',rim:'y5'},
   huracan:{L:4.52,W:1.93,r:.34,belt:.8,cp:-.38,cpl:.55,roof:1.17,ws:[1.5,2.2,2.72,4.3],ax:[1.12,3.74],nose:.52,top:[[0,.52],[.08,.58],[.5,.68],[1.12,.79],[1.5,.8],[4.3,.82],[4.42,.8],[4.52,.66]],doors:2,rcF:.55,rcR:.3,tum:.42,crown:-.02,face:'lambo',exh:2,cal:'#e0b000',rim:'y5',rearC:.5},
-  hummer:{L:4.82,W:2.06,r:.45,belt:1.32,roof:2.0,ws:[1.42,1.98,4.55,4.72],ax:[.86,3.98],nose:1.2,clr:.42,rt:.05,rb:.04,tum:.06,rcF:.12,rcR:.1,arch:.1,blackPil:1,clad:1,bul:0,crown:0,face:'hummer',rim:'steel',rg:.05}
+  hummer:{L:4.82,W:2.06,r:.45,belt:1.32,roof:2.0,ws:[1.42,1.98,4.55,4.72],ax:[.86,3.98],nose:1.2,clr:.42,rt:.05,rb:.04,tum:.06,rcF:.12,rcR:.1,arch:.1,blackPil:1,clad:1,bul:0,crown:0,face:'hummer',rim:'steel',rg:.05},
+  bolide:{L:4.76,W:2.0,r:.35,belt:.76,roof:.99,ws:[1.6,2.25,3.0,3.75],ax:[1.08,3.83],nose:.42,clr:.1,doors:2,hyper:1,bolide:1,duo:1,exh:0,face:'bolide',rim:'m10',cal:'#1a5cd6',
+    rcF:.32,rcR:.2,crown:-.16,gin:.22,tum:.3,rg:.13,gdrop:.12,blackRoof:1,blackPil:1,rearC:.3,cfy:-.1,iW:1.2,itS:[-.08,0],
+    top:[[0,.42],[.1,.52],[.45,.68],[.85,.8],[1.08,.83],[1.4,.79],[1.8,.73],[2.6,.72],[3.4,.79],[3.83,.84],[4.3,.82],[4.6,.74],[4.76,.56]]}
 };
 KIND.golf7={...KIND.golf,face:'golf7',cal:null,exh:1,rim:'m10',nose:.78};
 KIND.police={...KIND.sedan,face:'police'};KIND.roadster=KIND.s2k;KIND.hyper=KIND.chiron;
@@ -750,11 +753,11 @@ function surf(k){if(k._S)return k._S;
   const fs=(x,y)=>scan(x,y,0,L*.45),bs=(x,y)=>scan(x,y,L,L*.55);
   const rearC=k.rearC??.55;
   const gT=mono(inc(k.gtop||[[sWb,belt],[sWb+(sWt-sWb)*.55,belt+(roof-belt)*.66],[sWt,roof-.03],[sWt+Math.min(.2,(sRt-sWt)*.3),roof],[sWt+(sRt-sWt)*.45,roof+.005],[sRt-Math.min(.15,(sRt-sWt)*.25),roof-.01-(k.rdrop||0)],[sRt,roof-.04-(k.rdrop||0)],[sRt+(sRb-sRt)*.5,belt+(roof-belt)*rearC],[sRb,belt]]));
-  const gring=s=>{const gb=top(s)-.004,gt=Math.max(gb,gT(s)),h=gt-gb,wB=Math.max(.05,hw(s)-gin),sl=Math.min(.03,h*.15),RG=Math.min(k.rg??.12,h*.5),xs=y=>wB-(y-gb)*tum,ya=gb+sl,y1=gt-RG;
+  const gd=k.gdrop||0,gring=s=>{const gb=top(s)-.004-gd,gt=Math.max(gb,gT(s)),h=gt-gb,wB=Math.max(.05,hw(s)-gin),sl=Math.min(.03,h*.15),RG=Math.min(k.rg??.12,h*.5),xs=y=>wB-(y-gb)*tum,ya=gb+sl,y1=gt-RG;
     const P=[[wB,gb],[xs(ya),ya]];for(const f of[1/3,2/3,1])P.push([xs(ya+(y1-ya)*f),ya+(y1-ya)*f]);
     const wT=xs(y1),c=.03*h/(roof-belt);for(let i=1;i<=5;i++){const a=i*Math.PI/10;P.push([wT-RG+RG*Math.cos(a),y1+RG*Math.sin(a)])}
     P.push([(wT-RG)*.8,gt+c*.4],[0,gt+c]);return P};
-  const grx=(s,y)=>{const gb=top(s)-.004,gt=Math.max(gb,gT(s)),h=gt-gb;if(y<gb||y>gt||h<.01)return-1;const wB=Math.max(.05,hw(s)-gin),RG=Math.min(k.rg??.12,h*.5),y1=gt-RG,xs=v=>wB-(v-gb)*tum;
+  const grx=(s,y)=>{const gb=top(s)-.004-gd,gt=Math.max(gb,gT(s)),h=gt-gb;if(y<gb||y>gt||h<.01)return-1;const wB=Math.max(.05,hw(s)-gin),RG=Math.min(k.rg??.12,h*.5),y1=gt-RG,xs=v=>wB-(v-gb)*tum;
     if(y<=y1)return xs(y);const d=y-y1;return xs(y1)-RG+Math.sqrt(Math.max(0,RG*RG-d*d))};
   const S=[],add=v=>S.push(Math.max(0,Math.min(L,v)));const N=84;for(let i=0;i<=N;i++){const u=i/N;add(L*(.5*u+.25*(1-Math.cos(Math.PI*u))))}
   for(let j=1;j<12;j++){add(rcF*(j/12)**2);add(L-rcR*(j/12)**2)}
@@ -805,7 +808,8 @@ const DM={head:headM,
   slat:new THREE.MeshStandardMaterial({map:slatT,roughness:.5,metalness:.3}),
   red:mat('#d0101c',{roughness:.35}),
   amber:new THREE.MeshStandardMaterial({color:'#7a4a00',emissive:'#ffa000',emissiveIntensity:1.6}),
-  pol:new THREE.MeshStandardMaterial({map:polT,roughness:.4})};
+  pol:new THREE.MeshStandardMaterial({map:polT,roughness:.4}),
+  xw:mat('#f4f6f9',{roughness:.3,metalness:.05})};
 const blackM=mat('#0c0d0f',{roughness:.7}),shutM=mat('#050506',{roughness:1});
 const convGlass=new THREE.MeshPhysicalMaterial({color:'#9fb4c4',metalness:0,roughness:.05,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false});
 geo('hl',()=>new THREE.BoxGeometry(.46,.11,.08));geo('tl',()=>new THREE.BoxGeometry(.5,.13,.08));geo('neon',()=>new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2));
@@ -899,6 +903,13 @@ const FACE={
     {f:'f',x:[.4,.84],a:[.3,.5],b:[.32,.56],m:'hc',o:.004},{f:'f',x:[-.3,.3],a:[.28,.38],m:'hc',ns:1,o:.004},
     {f:'b',x:[-.96,.96],a:[.73,.79],m:'tlens',ns:1,o:.004},{f:'b',x:[-.94,.94],a:[.752,.768],m:'tail',ns:1,o:.008},{f:'b',x:[-.82,.82],a:[.24,.46],m:'gloss',ns:1,o:.004},
     {f:'b',x:[-.26,.26],a:[.64,.69],m:'badge',ns:1,o:.01}],
+  bolide:k=>[
+    {f:'f',x:[.56,.93],a:[.3,.56],m:'gloss',o:.005},{f:'f',x:[.6,.88],a:[.34,.365],b:[.5,.525],m:'xw',o:.01},{f:'f',x:[.6,.88],a:[.5,.525],b:[.34,.365],m:'xw',o:.01},
+    {f:'f',x:[.3,.95],a:[.13,.26],b:[.13,.29],m:'hc',o:.005},{f:'f',x:[.23,-.23],a:[.12,.16],m:'hc',ns:1,o:.005},
+    {f:'s',z:[1.5,1.98],a:[.5,.535],b:[.69,.725],m:'xw',o:.008,n:[8,3]},{f:'s',z:[1.5,1.98],a:[.69,.725],b:[.5,.535],m:'xw',o:.008,n:[8,3]},
+    {f:'s',z:[2.78,3.45],a:[.36,.66],b:[.3,.7],m:'slat',o:.008,n:[10,6]},{f:'s',z:[2.7,2.78],a:[.34,.68],m:'paint',o:.01,n:[2,6]},
+    {f:'b',x:[.28,.86],a:[.45,.475],b:[.56,.585],m:'tail',o:.008},{f:'b',x:[.28,.86],a:[.41,.435],b:[.3,.325],m:'tail',o:.008},
+    {f:'b',x:[.26,.9],a:[.27,.6],m:'gloss',o:.004},{f:'b',x:[-.95,.95],a:[.1,.26],m:'hc',ns:1,o:.004}],
   m5:k=>[
     {f:'f',e:[.125,.67,.125,.085,4],m:'chrome',o:.004,n:[16,8]},{f:'f',e:[.125,.67,.11,.072,4],m:'gloss',o:.007,n:[16,8]},
     {f:'f',x:[.3,.85],a:[.64,.74],b:[.69,.78],m:'lens',o:.004},{f:'f',x:[.42,.6],a:[.69,.705],b:[.71,.725],m:'drl',o:.009},{f:'f',x:[.62,.8],a:[.715,.73],b:[.735,.75],m:'drl',o:.009},
@@ -927,10 +938,10 @@ function sideDecals(k){const S=surf(k),[sWb,sWt,sRt]=k.ws,[sF,sR]=k.ax,b=k.belt,
     o.push({f:'g',z:[s0,sC],lo,hi,m:'dlo',o:.007,n:[56,5]});
     const lo2=u=>S.top(u)+.01,hi2=u=>Math.max(lo2(u),Math.min(S.gT(u)-.03,yA(u)+.025,yC(u)+.025));o.push({f:'g',z:[s0-.03,sC+.025],lo:lo2,hi:hi2,m:'frame',o:.004,n:[56,4]});
     if(!two)o.push({f:'g',z:[sB-.04,sB+.04],lo:u=>S.top(u)+.01,hi:u=>S.gT(u)-.03,m:'gloss',o:.01,n:[3,8]})}
-  const hy=b-.1;o.push({f:'s',z:[sB-.3,sB-.15],a:[hy,hy+.03],m:'chrome',o:.007});if(!two)o.push({f:'s',z:[sB+.62,sB+.77],a:[hy,hy+.03],m:'chrome',o:.007});
+  const hy=b-.1;if(!k.bolide)o.push({f:'s',z:[sB-.3,sB-.15],a:[hy,hy+.03],m:'chrome',o:.007});if(!two)o.push({f:'s',z:[sB+.62,sB+.77],a:[hy,hy+.03],m:'chrome',o:.007});
   if(k.clad||k.face==='hummer')for(const a of[sF,sR])o.push({f:'s',z:[a-S.aR-.07,a+S.aR+.07],a:[S.r+.02,S.r+.05],b:[S.r+.02,S.r+.05],c:[S.aR-.04,S.aR+.03],m:'trim',o:.012,n:[18,3]});
   if(k.sill)o.push({f:'s',z:[sF+S.aR+.07,sR-S.aR-.07],a:[S.bot(sF+S.aR+.07)+.02,S.bot(sF+S.aR+.07)+k.sill],m:'trim',o:.01,n:[24,3]});
-  o.push({f:'s',z:[sF+S.aR+.08,sF+S.aR+.16],a:[b-.12,b-.09],m:'amber',o:.007});
+  if(!k.bolide)o.push({f:'s',z:[sF+S.aR+.08,sF+S.aR+.16],a:[b-.12,b-.09],m:'amber',o:.007});
   return o}
 const wheelG=(r,w=.13)=>geo('tire'+r+w,()=>{const p=[],rr=r;p.push(new THREE.Vector2(rr*.62,-w),new THREE.Vector2(rr*.9,-w-.01),new THREE.Vector2(rr-.03,-w+.01),new THREE.Vector2(rr,-w*.5),new THREE.Vector2(rr,w*.5),new THREE.Vector2(rr-.03,w-.01),new THREE.Vector2(rr*.9,w+.01),new THREE.Vector2(rr*.62,w));return new THREE.LatheGeometry(p,48).rotateZ(Math.PI/2)});
 const rimGeo=(r,st='m10')=>geo('rim'+st+r,()=>{const R=r*.68,parts=[];
@@ -3035,7 +3046,7 @@ const gLru=[];function gKeep(kind){const i=gLru.indexOf(kind);if(i>=0)gLru.splic
 function carParts(kind){const k=KIND[kind]||KIND.sedan;if(k._P)return k._P;if(k.own)return carParts2(kind,k);const S=surf(k),{L,W,belt,roof,ws}=k,[sWb,sWt,sRt,sRb]=ws,[sF,sR]=k.ax;
   const sB=k.doors===2?sRt+.05:sWt+(sRt-sWt)*.42,sC=sRt-(k.cp??.05),aR=S.aR;
   // body: 0 paint, 1 black; hood split out separately
-  const bod=loft(S.S,s=>dens(S.ring(s)),true,L,(s,i)=>{i=i>>1;if(i<=1)return 1;if(i<=4)return k.clad||!S.inArch(s)?1:0;if(k.conv&&i>=10&&s>sWb+.12&&s<sRb-.05)return null;if(i>=15&&s>.1&&s<sWb-.04&&!k.conv)return 'h';if(i>=10&&s>sWb+.06&&s<sRb-.08&&!k.conv)return 'c';return 0});
+  const bod=loft(S.S,s=>dens(S.ring(s)),true,L,(s,i)=>{i=i>>1;if(i<=1)return 1;if(k.duo&&(i<=3||s>L-.3||i<=5&&s>sF+.45||i<=9&&s>sF+.85))return 1;if(i<=4)return k.clad||!S.inArch(s)?1:0;if(k.conv&&i>=10&&s>sWb+.12&&s<sRb-.05)return null;if(i>=15&&s>.1&&s<sWb-.04&&!k.conv)return 'h';if(i>=10&&s>sWb+.06&&s<sRb-.08&&!k.conv)return 'c';return 0});
   const body=lgeo(bod.pos,[bod.B[0],[...(bod.B[1]||[])]]),bodyH=lgeo(bod.pos,[[...bod.B[0],...(bod.B.h||[]),...(bod.B.c||[])],bod.B[1]]),hood=lgeo(bod.pos,[bod.B.h]);
   // greenhouse: 0 glass, 1 paint, 2 black
   let gh=null;
@@ -3050,8 +3061,8 @@ function carParts(kind){const k=KIND[kind]||KIND.sedan;if(k._P)return k._P;if(k.
     const cross=s=>{const R=S.ring(s),P=[];for(let i=15;i<R.length;i++)P.push(pt(s,i,1));for(let i=R.length-2;i>=15;i--)P.push(pt(s,i,-1));return P};
     const along=(a,b,sd)=>{const P=[];for(let j=0;j<=14;j++)P.push(pt(a+(b-a)*j/14,15,sd));return P};
     const tube=P=>P.length>1&&shut.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P),P.length*3,.0035,4,false));
-    if(!k.conv){const h0=.16,h1=sWb-.04;tube(cross(h1));for(const sd of[-1,1])tube(along(h0+.02,h1,sd))}
-    if(!k.bed&&L-sRb>.55){const t0=sRb+.05,t1=L-.16;tube(cross(t0));for(const sd of[-1,1])tube(along(t0,t1,sd))}}
+    if(!k.conv&&!k.bolide){const h0=.16,h1=sWb-.04;tube(cross(h1));for(const sd of[-1,1])tube(along(h0+.02,h1,sd))}
+    if(!k.bed&&!k.bolide&&L-sRb>.55){const t0=sRb+.05,t1=L-.16;tube(cross(t0));for(const sd of[-1,1])tube(along(t0,t1,sd))}}
   const shutG=shut.length?mergeGeometries(shut.map(g=>g.toNonIndexed())):null;
   // decals grouped by material key
   const list=[...(FACE[k.face]||FACE.gen)(k),...sideDecals(k)],groups={};
@@ -3067,107 +3078,107 @@ const BADGE2={golf:'GTI',m5:'M5',p911:'911',huracan:'HURACÁN',hummer:'H2',s2k:'
 // id:[ad, marka, gövde tipi, L, W, H, son hız km/s, 0-100 sn, fiyat (bin $), kategori, ekstra]
 const CAR_DB={
  // --- Türkiye'nin sevdikleri / ekonomik
- egea:['Fiat Egea Sedan','FIAT','sedan',4.53,1.79,1.50,190,11.5,20,'e'],
- egeacross:['Fiat Egea Cross','FIAT','hatch',4.38,1.79,1.56,185,12,22,'e'],
- doblo:['Fiat Doblò','FIAT','van',4.40,1.85,1.85,165,14,22,'t'],
+ egea:['Fiat Egea Sedan','FIAT','sedan',4.53,1.79,1.50,186,11.5,20,'e'],
+ egeacross:['Fiat Egea Cross','FIAT','hatch',4.38,1.79,1.56,174,12,22,'e'],
+ doblo:['Fiat Doblò','FIAT','van',4.40,1.85,1.85,164,14,22,'t'],
  f500:['Fiat 500','FIAT','hatch',3.57,1.63,1.49,160,12.9,18,'e',{rcF:.5,rcR:.4}],
- linea:['Fiat Linea','FIAT','sedan',4.56,1.73,1.49,180,12,14,'e'],
- clio:['Renault Clio','RENAULT','hatch',4.05,1.80,1.44,190,10.5,19,'e'],
- megane:['Renault Megane Sedan','RENAULT','sedan',4.63,1.81,1.44,200,10.3,23,'e'],
- taliant:['Renault Taliant','RENAULT','sedan',4.40,1.75,1.47,180,11.6,16,'e'],
- symbol:['Renault Symbol','RENAULT','sedan',4.26,1.73,1.44,175,12,12,'e'],
- kangoo:['Renault Kangoo','RENAULT','van',4.49,1.92,1.84,170,13,25,'t'],
+ linea:['Fiat Linea','FIAT','sedan',4.56,1.73,1.49,170,12,14,'e'],
+ clio:['Renault Clio','RENAULT','hatch',4.05,1.80,1.44,180,10.5,19,'e'],
+ megane:['Renault Megane Sedan','RENAULT','sedan',4.63,1.81,1.44,205,10.3,23,'e'],
+ taliant:['Renault Taliant','RENAULT','sedan',4.40,1.75,1.47,179,11.6,16,'e'],
+ symbol:['Renault Symbol','RENAULT','sedan',4.26,1.73,1.44,173,12,12,'e'],
+ kangoo:['Renault Kangoo','RENAULT','van',4.49,1.92,1.84,164,13,25,'t'],
  megrs:['Renault Megane RS','RENAULT','golf',4.36,1.87,1.44,255,5.8,42,'p',{cal:'#d0101c',wing:0,exh:1}],
- duster:['Dacia Duster','DACIA','suv',4.34,1.80,1.69,175,11,20,'u'],
- sandero:['Dacia Sandero','DACIA','hatch',4.09,1.85,1.50,175,11.6,14,'e'],
+ duster:['Dacia Duster','DACIA','suv',4.34,1.80,1.69,180,11,20,'u'],
+ sandero:['Dacia Sandero','DACIA','hatch',4.09,1.85,1.50,178,11.6,14,'e'],
  i20:['Hyundai i20','HYUNDAI','i20',4.04,1.775,1.45,185,10.2,19,'e'],
- elantra:['Hyundai Elantra','HYUNDAI','sedan',4.68,1.83,1.42,200,9.5,22,'e'],
- tucson:['Hyundai Tucson','HYUNDAI','suv',4.50,1.87,1.65,190,9.5,30,'u'],
+ elantra:['Hyundai Elantra','HYUNDAI','sedan',4.68,1.83,1.42,197,9.5,22,'e'],
+ tucson:['Hyundai Tucson','HYUNDAI','suv',4.50,1.87,1.65,192,9.5,30,'u'],
  i30n:['Hyundai i30 N','HYUNDAI','golf',4.34,1.80,1.45,250,5.9,34,'p',{cal:'#e8283c',exh:2}],
- focus:['Ford Focus','FORD','golf',4.38,1.83,1.45,205,9,24,'e'],
+ focus:['Ford Focus','FORD','golf',4.38,1.83,1.45,200,9,24,'e'],
  fiesta:['Ford Fiesta','FORD','hatch',4.04,1.73,1.48,180,10.5,17,'e'],
- courier:['Ford Transit Courier','FORD','van',4.34,1.78,1.80,165,13,20,'t'],
- transit:['Ford Transit','FORD','van',5.53,2.06,2.55,160,15,38,'t'],
- corsa:['Opel Corsa','OPEL','hatch',4.06,1.77,1.43,190,9.9,19,'e'],
+ courier:['Ford Transit Courier','FORD','van',4.34,1.78,1.80,175,13,20,'t'],
+ transit:['Ford Transit','FORD','van',5.53,2.06,2.55,165,15,38,'t'],
+ corsa:['Opel Corsa','OPEL','hatch',4.06,1.77,1.43,194,9.9,19,'e'],
  astra:['Opel Astra','OPEL','golf',4.37,1.86,1.44,210,9,25,'e'],
- insignia:['Opel Insignia','OPEL','sedan',4.90,1.86,1.46,235,7.5,34,'s'],
- p208:['Peugeot 208','PEUGEOT','hatch',4.06,1.75,1.43,190,9.9,20,'e'],
- p3008:['Peugeot 3008','PEUGEOT','suv',4.45,1.84,1.62,200,9.5,33,'u'],
- p508:['Peugeot 508','PEUGEOT','sedan',4.75,1.86,1.40,230,8.1,36,'s',{rdrop:.04}],
- c3:['Citroën C3','CITROËN','hatch',3.99,1.75,1.47,180,11,18,'e'],
- c5ax:['Citroën C5 Aircross','CITROËN','suv',4.50,1.86,1.67,195,10.2,31,'u'],
- polo:['Volkswagen Polo','VOLKSWAGEN','golf7',4.07,1.75,1.45,200,9.5,21,'e'],
- passat:['Volkswagen Passat','VOLKSWAGEN','sedan',4.78,1.83,1.47,230,8.4,32,'s'],
- jetta:['Volkswagen Jetta','VOLKSWAGEN','sedan',4.70,1.80,1.46,210,8.5,24,'s'],
- tiguan:['Volkswagen Tiguan','VOLKSWAGEN','suv',4.51,1.84,1.66,205,8.5,33,'u'],
- touareg:['Volkswagen Touareg','VOLKSWAGEN','rr',4.88,1.98,1.72,235,6.1,60,'u'],
- arteon:['Volkswagen Arteon','VOLKSWAGEN','sedan',4.87,1.87,1.43,250,5.6,45,'s',{rdrop:.05}],
- caddy:['Volkswagen Caddy','VOLKSWAGEN','van',4.50,1.86,1.82,180,12,26,'t'],
- transporter:['Volkswagen Transporter','VOLKSWAGEN','van',4.90,1.90,1.99,175,13,40,'t'],
- amarok:['Volkswagen Amarok','VOLKSWAGEN','ranger',5.35,1.91,1.88,190,9,45,'t'],
- scirocco:['Volkswagen Scirocco','VOLKSWAGEN','hatch',4.26,1.81,1.40,240,6.5,30,'p',{cp:.32}],
- beetle:['Volkswagen Beetle','VOLKSWAGEN','hatch',4.28,1.81,1.49,200,9.5,22,'k',{rcF:.6,rcR:.6,crown:.07}],
- octavia:['Škoda Octavia','ŠKODA','sedan',4.69,1.83,1.47,230,8.5,26,'s'],
- superb:['Škoda Superb','ŠKODA','superb',4.87,1.86,1.47,240,7.7,36,'s'],
- kodiaq:['Škoda Kodiaq','ŠKODA','suv',4.70,1.88,1.68,205,8.7,38,'u'],
+ insignia:['Opel Insignia','OPEL','sedan',4.90,1.86,1.46,222,7.5,34,'s'],
+ p208:['Peugeot 208','PEUGEOT','hatch',4.06,1.75,1.43,188,9.9,20,'e'],
+ p3008:['Peugeot 3008','PEUGEOT','suv',4.45,1.84,1.62,201,9.5,33,'u'],
+ p508:['Peugeot 508','PEUGEOT','sedan',4.75,1.86,1.40,208,8.1,36,'s',{rdrop:.04}],
+ c3:['Citroën C3','CITROËN','hatch',3.99,1.75,1.47,183,11,18,'e'],
+ c5ax:['Citroën C5 Aircross','CITROËN','suv',4.50,1.86,1.67,189,10.2,31,'u'],
+ polo:['Volkswagen Polo','VOLKSWAGEN','golf7',4.07,1.75,1.45,187,9.5,21,'e'],
+ passat:['Volkswagen Passat','VOLKSWAGEN','sedan',4.78,1.83,1.47,222,8.4,32,'s'],
+ jetta:['Volkswagen Jetta','VOLKSWAGEN','sedan',4.70,1.80,1.46,220,8.5,24,'s'],
+ tiguan:['Volkswagen Tiguan','VOLKSWAGEN','suv',4.51,1.84,1.66,210,8.5,33,'u'],
+ touareg:['Volkswagen Touareg','VOLKSWAGEN','rr',4.88,1.98,1.72,236,6.1,60,'u'],
+ arteon:['Volkswagen Arteon','VOLKSWAGEN','sedan',4.87,1.87,1.43,220,5.6,45,'s',{rdrop:.05}],
+ caddy:['Volkswagen Caddy','VOLKSWAGEN','van',4.50,1.86,1.82,186,12,26,'t'],
+ transporter:['Volkswagen Transporter','VOLKSWAGEN','van',4.90,1.90,1.99,182,13,40,'t'],
+ amarok:['Volkswagen Amarok','VOLKSWAGEN','ranger',5.35,1.91,1.88,180,9,45,'t'],
+ scirocco:['Volkswagen Scirocco','VOLKSWAGEN','hatch',4.26,1.81,1.40,244,6.5,30,'p',{cp:.32}],
+ beetle:['Volkswagen Beetle','VOLKSWAGEN','hatch',4.28,1.81,1.49,203,9.5,22,'k',{rcF:.6,rcR:.6,crown:.07}],
+ octavia:['Škoda Octavia','ŠKODA','sedan',4.69,1.83,1.47,229,8.5,26,'s'],
+ superb:['Škoda Superb','ŠKODA','superb',4.87,1.86,1.47,225,7.7,36,'s'],
+ kodiaq:['Škoda Kodiaq','ŠKODA','suv',4.70,1.88,1.68,207,8.7,38,'u'],
  favorit:['Škoda Favorit','ŠKODA','hatch',3.82,1.62,1.42,150,16,5,'k'],
- leon:['Seat Leon','SEAT','golf',4.37,1.80,1.46,220,8,25,'e'],
- formentor:['Cupra Formentor','CUPRA','suv',4.45,1.84,1.51,250,4.9,45,'p',{cal:'#b87333'}],
- civic:['Honda Civic Sedan','HONDA','sedan',4.67,1.80,1.41,210,8.5,25,'s'],
+ leon:['Seat Leon','SEAT','golf',4.37,1.80,1.46,221,8,25,'e'],
+ formentor:['Cupra Formentor','CUPRA','suv',4.45,1.84,1.51,204,4.9,45,'p',{cal:'#b87333'}],
+ civic:['Honda Civic Sedan','HONDA','sedan',4.67,1.80,1.41,196,8.5,25,'s'],
  typer:['Honda Civic Type R','HONDA','golf',4.59,1.89,1.41,275,5.4,45,'p',{wing:1,cal:'#d0101c',exh:2}],
- crv:['Honda CR-V','HONDA','suv',4.70,1.87,1.69,195,9.5,33,'u'],
+ crv:['Honda CR-V','HONDA','suv',4.70,1.87,1.69,194,9.5,33,'u'],
  accord:['Honda Accord','HONDA','sedan',4.97,1.86,1.45,220,7.5,30,'s'],
  corolla_h:['Toyota Corolla Hatchback','TOYOTA','hatch',4.37,1.79,1.44,180,10.9,22,'e'],
  yaris:['Toyota Yaris','TOYOTA','hatch',3.94,1.75,1.50,175,9.7,19,'e'],
- chr:['Toyota C-HR','TOYOTA','suv',4.39,1.80,1.56,180,11,28,'u',{cp:.25}],
+ chr:['Toyota C-HR','TOYOTA','suv',4.39,1.80,1.56,170,11,28,'u',{cp:.25}],
  rav4:['Toyota RAV4','TOYOTA','suv',4.60,1.86,1.69,180,8.1,32,'u'],
  lc300:['Toyota Land Cruiser 300','TOYOTA','rr',4.99,1.98,1.93,210,6.7,90,'u'],
- hilux:['Toyota Hilux','TOYOTA','ranger',5.33,1.86,1.82,175,10.6,38,'t'],
+ hilux:['Toyota Hilux','TOYOTA','ranger',5.33,1.86,1.82,170,10.6,38,'t'],
  supra:['Toyota GR Supra','TOYOTA','sport',4.38,1.85,1.29,250,4.1,55,'p',{rdrop:.04,wing:0,cal:'#d0101c'}],
  gr86:['Toyota GR86','TOYOTA','sport',4.27,1.78,1.31,226,6.3,30,'p',{wing:0}],
- ae86:['Toyota AE86 Trueno','TOYOTA','hatch',4.20,1.63,1.34,190,8.5,25,'k',{cp:.3,clr:.16}],
+ ae86:['Toyota AE86 Trueno','TOYOTA','hatch',4.20,1.63,1.34,200,8.5,25,'k',{cp:.3,clr:.16}],
  mazda3:['Mazda 3','MAZDA','golf',4.46,1.80,1.44,210,8.4,25,'e'],
- mx5:['Mazda MX-5','MAZDA','s2k',3.92,1.74,1.23,220,6.5,30,'p'],
+ mx5:['Mazda MX-5','MAZDA','s2k',3.92,1.74,1.23,219,6.5,30,'p'],
  rx7:['Mazda RX-7','MAZDA','sport',4.29,1.76,1.23,250,5.2,40,'k',{wing:1}],
- sportage:['Kia Sportage','KIA','suv',4.52,1.87,1.65,195,9.5,30,'u'],
+ sportage:['Kia Sportage','KIA','suv',4.52,1.87,1.65,193,9.5,30,'u'],
  stinger:['Kia Stinger','KIA','sedan',4.83,1.87,1.40,270,4.9,45,'s',{rdrop:.06,exh:4}],
- swift:['Suzuki Swift','SUZUKI','hatch',3.86,1.74,1.50,180,10,17,'e'],
- qashqai:['Nissan Qashqai','NISSAN','suv',4.43,1.84,1.63,200,9.9,29,'u'],
+ swift:['Suzuki Swift','SUZUKI','hatch',3.86,1.74,1.50,170,10,17,'e'],
+ qashqai:['Nissan Qashqai','NISSAN','suv',4.43,1.84,1.63,199,9.9,29,'u'],
  patrol:['Nissan Patrol','NISSAN','rr',5.17,1.99,1.94,210,6.6,70,'u'],
  z350:['Nissan 350Z','NISSAN','sport',4.31,1.82,1.32,250,5.9,32,'k'],
  gtr:['Nissan GT-R','NISSAN','gtr',4.71,1.90,1.37,315,2.9,115,'p'],
  r34:['Nissan Skyline GT-R R34','NISSAN','sedan',4.60,1.79,1.36,250,4.9,150,'k',{wing:1,doors:2,exh:2}],
- evo:['Mitsubishi Lancer Evolution','MITSUBISHI','sedan',4.50,1.81,1.48,250,4.4,40,'p',{wing:1,exh:1}],
+ evo:['Mitsubishi Lancer Evolution','MITSUBISHI','sedan',4.50,1.81,1.48,242,4.4,40,'p',{wing:1,exh:1}],
  l200:['Mitsubishi L200','MITSUBISHI','ranger',5.30,1.82,1.78,175,10.4,35,'t'],
  wrx:['Subaru Impreza WRX STI','SUBARU','sedan',4.60,1.80,1.47,255,4.8,40,'p',{wing:1,exh:4}],
  // --- Türk klasikleri
- sahin:['Tofaş Şahin','TOFAŞ','sedan',4.25,1.65,1.40,160,15,8,'k',{rcF:.2,rcR:.2,crown:.0,tum:.12,rt:.04}],
+ sahin:['Tofaş Şahin','TOFAŞ','sedan',4.25,1.65,1.40,165,15,8,'k',{rcF:.2,rcR:.2,crown:.0,tum:.12,rt:.04}],
  tdogan:['Tofaş Doğan SLX','TOFAŞ','sedan',4.25,1.65,1.40,170,13,10,'k',{rcF:.2,rcR:.2,crown:0,tum:.12,rt:.04,cal:null}],
- kartal131:['Tofaş Kartal','TOFAŞ','suv',4.26,1.65,1.42,155,16,8,'k',{rcF:.2,rcR:.15,tum:.1,rt:.04,clr:.17}],
+ kartal131:['Tofaş Kartal','TOFAŞ','suv',4.26,1.65,1.42,160,16,8,'k',{rcF:.2,rcR:.15,tum:.1,rt:.04,clr:.17}],
  murat131:['Murat 131','TOFAŞ','sedan',4.26,1.65,1.38,150,17,6,'k',{rcF:.18,rcR:.18,crown:0,tum:.1,rt:.035}],
  anadol:['Anadol A1','ANADOL','sedan',4.10,1.60,1.42,135,20,7,'k',{rcF:.25,rcR:.25,crown:.03}],
  togg:['Togg T10X','TOGG','suv',4.60,1.89,1.68,185,7.4,45,'v'],
  // --- Alman lüks ve spor
- a3:['Audi A3 Sedan','AUDI','sedan',4.50,1.82,1.43,230,8.4,35,'s'],
- a4:['Audi A4','AUDI','sedan',4.76,1.85,1.43,240,7.3,42,'s'],
- a6:['Audi A6','AUDI','sedan',4.94,1.89,1.46,250,6.8,58,'l'],
+ a3:['Audi A3 Sedan','AUDI','sedan',4.50,1.82,1.43,231,8.4,35,'s'],
+ a4:['Audi A4','AUDI','sedan',4.76,1.85,1.43,210,7.3,42,'s'],
+ a6:['Audi A6','AUDI','sedan',4.94,1.89,1.46,244,6.8,58,'l'],
  a8:['Audi A8','AUDI','m5',5.17,1.95,1.47,250,5.6,90,'l'],
  rs6:['Audi RS6 Avant','AUDI','m5',5.00,1.95,1.46,305,3.6,120,'p',{rdrop:-.02,rearC:.85,exh:2,cal:'#d0101c'}],
- q3:['Audi Q3','AUDI','suv',4.48,1.85,1.62,220,7.7,38,'u'],
- q5:['Audi Q5','AUDI','suv',4.68,1.89,1.66,240,6.3,48,'u'],
+ q3:['Audi Q3','AUDI','suv',4.48,1.85,1.62,206,7.7,38,'u'],
+ q5:['Audi Q5','AUDI','suv',4.68,1.89,1.66,226,6.3,48,'u'],
  q7:['Audi Q7','AUDI','rr',5.06,1.97,1.74,250,5.9,62,'u'],
  q8:['Audi RS Q8','AUDI','suv',5.01,2.00,1.69,305,3.8,120,'u',{cp:.25,exh:2,cal:'#d0101c'}],
- r8:['Audi R8','AUDI','huracan',4.43,1.94,1.24,330,3.1,160,'h',{cal:'#d0101c'}],
+ r8:['Audi R8','AUDI','huracan',4.43,1.94,1.24,331,3.1,160,'h',{cal:'#d0101c'}],
  tt:['Audi TT','AUDI','sport',4.19,1.83,1.37,250,5.2,50,'p',{rcF:.5,rcR:.45}],
- bmw1:['BMW 1 Serisi','BMW','golf',4.36,1.80,1.43,235,7.1,33,'e'],
- bmw3:['BMW 3 Serisi','BMW','sedan',4.71,1.83,1.44,250,5.8,45,'s'],
- bmw5:['BMW 5 Serisi','BMW','m5',5.06,1.90,1.52,250,6.2,60,'l'],
+ bmw1:['BMW 1 Serisi','BMW','golf',4.36,1.80,1.43,226,7.1,33,'e'],
+ bmw3:['BMW 3 Serisi','BMW','sedan',4.71,1.83,1.44,228,5.8,45,'s'],
+ bmw5:['BMW 5 Serisi','BMW','m5',5.06,1.90,1.52,230,6.2,60,'l'],
  bmw7:['BMW 7 Serisi','BMW','m5',5.39,1.95,1.54,250,4.9,100,'l'],
  m3:['BMW M3','BMW','sedan',4.79,1.90,1.43,290,3.9,75,'p',{exh:4,cal:'#1f4fd1'}],
  m4:['BMW M4','BMW','sport',4.79,1.89,1.39,290,3.9,78,'p',{exh:4,cal:'#1f4fd1',wing:0}],
  m8:['BMW M8','BMW','sport',4.87,1.91,1.36,305,3.2,130,'p',{exh:4,cal:'#1f4fd1'}],
- x1:['BMW X1','BMW','suv',4.50,1.85,1.64,220,8.9,40,'u'],
- x3:['BMW X3','BMW','suv',4.71,1.89,1.68,240,6.3,48,'u'],
+ x1:['BMW X1','BMW','suv',4.50,1.85,1.64,208,8.9,40,'u'],
+ x3:['BMW X3','BMW','suv',4.71,1.89,1.68,215,6.3,48,'u'],
  x5:['BMW X5','BMW','rr',4.94,2.00,1.75,250,5.5,65,'u'],
  x6:['BMW X6 M','BMW','suv',4.94,2.02,1.70,290,3.9,110,'u',{cp:.3,exh:4}],
  x7:['BMW X7','BMW','rr',5.18,2.00,1.81,250,5.8,80,'l'],
@@ -3175,22 +3186,22 @@ const CAR_DB={
  i8:['BMW i8','BMW','huracan',4.69,1.94,1.29,250,4.4,150,'h',{cal:'#1f4fd1'}],
  mbA200:['Mercedes-Benz A 200 Sedan','MERCEDES-BENZ','a200',4.55,1.80,1.43,230,8.1,40,'s'],
  mbA:['Mercedes-Benz A Serisi','MERCEDES-BENZ','golf',4.42,1.80,1.44,230,8,35,'e'],
- mbC:['Mercedes-Benz C Serisi','MERCEDES-BENZ','sedan',4.75,1.82,1.44,250,7.1,47,'s'],
- mbE:['Mercedes-Benz E Serisi','MERCEDES-BENZ','m5',4.95,1.88,1.47,250,6.2,62,'l'],
+ mbC:['Mercedes-Benz C Serisi','MERCEDES-BENZ','sedan',4.75,1.82,1.44,246,7.1,47,'s'],
+ mbE:['Mercedes-Benz E Serisi','MERCEDES-BENZ','m5',4.95,1.88,1.47,240,6.2,62,'l'],
  mbS:['Mercedes-Benz S Serisi','MERCEDES-BENZ','m5',5.29,1.95,1.50,250,4.9,115,'l'],
- cla:['Mercedes-Benz CLA','MERCEDES-BENZ','sedan',4.69,1.83,1.44,250,6.3,40,'s',{rdrop:.05}],
+ cla:['Mercedes-Benz CLA','MERCEDES-BENZ','sedan',4.69,1.83,1.44,229,6.3,40,'s',{rdrop:.05}],
  gclass:['Mercedes-AMG G 63','MERCEDES-BENZ','hummer',4.87,1.98,1.97,240,4.5,180,'l',{blackPil:0}],
  gle:['Mercedes-Benz GLE','MERCEDES-BENZ','rr',4.92,2.02,1.77,250,5.7,65,'u'],
  gls:['Mercedes-Maybach GLS','MERCEDES-BENZ','rr',5.21,2.03,1.84,250,4.9,170,'l'],
- amggt:['Mercedes-AMG GT','MERCEDES-BENZ','p911',4.55,1.94,1.29,318,3.6,140,'h',{cal:'#e0b000'}],
- vito:['Mercedes-Benz Vito','MERCEDES-BENZ','van',5.14,1.93,1.91,190,11,45,'t'],
- sprinter:['Mercedes-Benz Sprinter','MERCEDES-BENZ','van',5.93,2.02,2.36,165,14,55,'t'],
- cayenne:['Porsche Cayenne','PORSCHE','suv',4.93,1.98,1.70,250,5.9,85,'u'],
- macan:['Porsche Macan','PORSCHE','suv',4.73,1.92,1.62,250,5.2,65,'u',{cp:.2}],
- panamera:['Porsche Panamera','PORSCHE','sedan',5.05,1.94,1.42,315,3.2,110,'l',{rdrop:.06,rearC:.45}],
- taycan:['Porsche Taycan','PORSCHE','sedan',4.96,1.97,1.38,260,2.8,105,'v',{rdrop:.06}],
- cayman:['Porsche 718 Cayman GT4','PORSCHE','p911',4.46,1.80,1.27,315,4.4,105,'p',{wing:1}],
- p911ts:['Porsche 911 Turbo S','PORSCHE','p911ts',4.51,1.88,1.30,318,3.1,190,'h'],
+ amggt:['Mercedes-AMG GT','MERCEDES-BENZ','p911',4.55,1.94,1.29,315,3.6,140,'h',{cal:'#e0b000'}],
+ vito:['Mercedes-Benz Vito','MERCEDES-BENZ','van',5.14,1.93,1.91,206,11,45,'t'],
+ sprinter:['Mercedes-Benz Sprinter','MERCEDES-BENZ','van',5.93,2.02,2.36,158,14,55,'t'],
+ cayenne:['Porsche Cayenne','PORSCHE','suv',4.93,1.98,1.70,248,5.9,85,'u'],
+ macan:['Porsche Macan','PORSCHE','suv',4.73,1.92,1.62,232,5.2,65,'u',{cp:.2}],
+ panamera:['Porsche Panamera','PORSCHE','sedan',5.05,1.94,1.42,272,3.2,110,'l',{rdrop:.06,rearC:.45}],
+ taycan:['Porsche Taycan','PORSCHE','sedan',4.96,1.97,1.38,230,2.8,105,'v',{rdrop:.06}],
+ cayman:['Porsche 718 Cayman GT4','PORSCHE','p911',4.46,1.80,1.27,304,4.4,105,'p',{wing:1}],
+ p911ts:['Porsche 911 Turbo S','PORSCHE','p911ts',4.51,1.88,1.30,322,3.1,190,'h'],
  gt3:['Porsche 911 GT3 RS','PORSCHE','p911',4.57,1.90,1.32,296,3.2,240,'h',{wing:1,cal:'#e0b000'}],
  // --- İtalyan, İngiliz ve süper arabalar
  f488:['Ferrari 488 GTB','FERRARI','huracan',4.57,1.95,1.21,330,3.0,260,'h',{cal:'#e0b000'}],
@@ -3209,37 +3220,37 @@ const CAR_DB={
  p1:['McLaren P1','McLAREN','chiron',4.59,1.95,1.19,350,2.8,1400,'h',{horse:0,ccurve:0,fin:0,wing:1}],
  senna:['McLaren Senna','McLAREN','huracan',4.74,1.96,1.23,335,2.8,1000,'h',{wing:1}],
  db11:['Aston Martin DB11','ASTON MARTIN','sport',4.74,1.94,1.28,322,3.7,220,'l'],
- vantage:['Aston Martin Vantage','ASTON MARTIN','sport',4.47,1.94,1.27,314,3.5,150,'p'],
- contgt:['Bentley Continental GT','BENTLEY','sport',4.85,1.95,1.41,333,3.6,250,'l',{exh:2}],
+ vantage:['Aston Martin Vantage','ASTON MARTIN','sport',4.47,1.94,1.27,325,3.5,150,'p'],
+ contgt:['Bentley Continental GT','BENTLEY','sport',4.85,1.95,1.41,335,3.6,250,'l',{exh:2}],
  bentayga:['Bentley Bentayga','BENTLEY','rr',5.14,2.00,1.74,290,4.5,200,'l'],
  phantom:['Rolls-Royce Phantom','ROLLS-ROYCE','m5',5.76,2.02,1.65,250,5.4,460,'l'],
  cullinan:['Rolls-Royce Cullinan','ROLLS-ROYCE','rr',5.34,2.00,1.84,250,5.2,340,'l'],
- evora:['Lotus Evora','LOTUS','p911',4.39,1.85,1.22,300,4.2,100,'p'],
- mini:['Mini Cooper S','MINI','hatch',3.88,1.73,1.43,235,6.7,32,'e',{blackRoof:1,rcF:.35}],
+ evora:['Lotus Evora','LOTUS','p911',4.39,1.85,1.22,303,4.2,100,'p'],
+ mini:['Mini Cooper S','MINI','hatch',3.88,1.73,1.43,242,6.7,32,'e',{blackRoof:1,rcF:.35}],
  // --- Yiğit'in istedikleri
- stepway:['Dacia Sandero Stepway','DACIA','hatch',4.10,1.85,1.59,175,11.6,16,'e',{clad:1}],
- mini5:['Mini Cooper 5 Kapı','MINI','hatch',3.98,1.73,1.43,210,8.2,26,'e',{blackRoof:1,rcF:.35}],
- bclass:['Mercedes-Benz B 180','MERCEDES-BENZ','golf',4.42,1.80,1.56,215,9.0,38,'e'],
- korando:['SsangYong Korando','SSANGYONG','korando',4.45,1.87,1.62,190,10.0,28,'u'],
+ stepway:['Dacia Sandero Stepway','DACIA','hatch',4.10,1.85,1.59,180,11.6,16,'e',{clad:1}],
+ mini5:['Mini Cooper 5 Kapı','MINI','hatch',3.98,1.73,1.43,225,8.2,26,'e',{blackRoof:1,rcF:.35}],
+ bclass:['Mercedes-Benz B 180','MERCEDES-BENZ','golf',4.42,1.80,1.56,212,9.0,38,'e'],
+ korando:['SsangYong Korando','SSANGYONG','korando',4.45,1.87,1.62,189,10.0,28,'u'],
  tiggo8:['Chery Tiggo 8 Pro','CHERY','suv',4.72,1.86,1.75,200,9.0,35,'u'],
- bx7:['Borgward BX7','BORGWARD','suv',4.71,1.91,1.69,200,9.0,40,'u'],
+ bx7:['Borgward BX7','BORGWARD','suv',4.71,1.91,1.69,206,9.0,40,'u'],
  seres3:['Dongfeng Seres 3','DONGFENG','suv',4.39,1.85,1.65,155,8.9,35,'v'],
  fortwo:['smart fortwo EQ','SMART','hatch',2.70,1.66,1.55,130,11.6,24,'v',{rcF:.45,rcR:.35}],
  f500e:['Fiat 500e','FIAT','hatch',3.63,1.68,1.53,150,9.0,30,'v',{rcF:.5,rcR:.4}],
- t10f:['Togg T10F','TOGG','sedan',4.83,1.88,1.48,200,7.2,50,'v',{rdrop:.05}],
+ t10f:['Togg T10F','TOGG','sedan',4.83,1.88,1.48,177,7.2,50,'v',{rdrop:.05}],
  lq:['Toyota LQ (konsept)','TOYOTA','golf',4.53,1.84,1.48,150,9.0,60,'v',{rdrop:.06}],
  s680:['Mercedes-Maybach S 680','MERCEDES-BENZ','sedan',5.47,1.92,1.51,250,4.5,230,'l'],
- mf5:['Wiesmann MF5','WIESMANN','s2k',4.06,1.86,1.19,310,3.9,200,'p'],
+ mf5:['Wiesmann MF5','WIESMANN','s2k',4.06,1.86,1.19,311,3.9,200,'p'],
  artegagt:['Artega GT','ARTEGA','p911',4.01,1.88,1.18,270,4.8,90,'p'],
  apollo:['Gumpert Apollo','GUMPERT','huracan',4.46,2.00,1.11,360,3.1,400,'h',{wing:1}],
  // --- hiper arabalar
  veyron:['Bugatti Veyron','BUGATTI','chiron',4.46,2.00,1.21,407,2.5,1900,'h'],
  divo:['Bugatti Divo','BUGATTI','chiron',4.64,2.02,1.21,380,2.4,5800,'h',{wing:1}],
- bolide:['Bugatti Bolide','BUGATTI','chiron',4.76,2.00,0.99,420,2.2,4700,'h',{wing:1,fin:1}],
- jesko:['Koenigsegg Jesko','KOENIGSEGG','huracan',4.61,2.03,1.21,420,2.5,3000,'h',{wing:1}],
+ bolide:['Bugatti Bolide','BUGATTI','bolide',4.76,2.00,0.99,380,2.2,4700,'h'],
+ jesko:['Koenigsegg Jesko','KOENIGSEGG','huracan',4.61,2.03,1.21,480,2.5,3000,'h',{wing:1}],
  agera:['Koenigsegg Agera RS','KOENIGSEGG','huracan',4.29,2.05,1.12,447,2.8,2500,'h',{wing:1}],
  huayra:['Pagani Huayra','PAGANI','chiron',4.61,2.04,1.17,383,2.8,2800,'h',{horse:0,ccurve:0,fin:0}],
- zonda:['Pagani Zonda','PAGANI','chiron',4.40,2.06,1.14,350,3.4,1800,'h',{horse:0,ccurve:0,fin:0,wing:1}],
+ zonda:['Pagani Zonda','PAGANI','chiron',4.40,2.06,1.14,345,3.4,1800,'h',{horse:0,ccurve:0,fin:0,wing:1}],
  fordgt:['Ford GT','FORD','huracan',4.76,2.00,1.11,348,3.0,500,'h',{wing:1}],
  // --- Amerikan
  mustang:['Ford Mustang GT','FORD','sport',4.81,1.92,1.38,250,4.3,45,'p',{exh:4}],
@@ -3249,18 +3260,18 @@ const CAR_DB={
  corvette:['Chevrolet Corvette C8','CHEVROLET','huracan',4.63,1.93,1.24,312,2.9,70,'h',{cal:'#d0101c'}],
  tahoe:['Chevrolet Tahoe','CHEVROLET','rr',5.35,2.06,1.93,180,7.5,60,'u'],
  challenger:['Dodge Challenger','DODGE','sport',5.02,1.92,1.45,327,3.6,60,'k',{exh:2,rcF:.25}],
- charger:['Dodge Charger','DODGE','sedan',5.10,1.91,1.48,320,3.7,50,'s',{exh:2}],
- viper:['Dodge Viper','DODGE','p911',4.46,1.94,1.25,330,3.5,120,'h',{wing:1}],
+ charger:['Dodge Charger','DODGE','sedan',5.10,1.91,1.48,315,3.7,50,'s',{exh:2}],
+ viper:['Dodge Viper','DODGE','p911',4.46,1.94,1.25,331,3.5,120,'h',{wing:1}],
  wrangler:['Jeep Wrangler','JEEP','hummer',4.88,1.89,1.85,180,7.5,45,'u'],
  cherokee:['Jeep Grand Cherokee','JEEP','rr',4.91,1.98,1.80,210,7.5,50,'u'],
  // --- elektrikli
- model3:['Tesla Model 3','TESLA','sedan',4.72,1.85,1.44,261,3.1,42,'v',{rdrop:.04}],
+ model3:['Tesla Model 3','TESLA','sedan',4.72,1.85,1.44,201,3.1,42,'v',{rdrop:.04}],
  models:['Tesla Model S Plaid','TESLA','sedan',5.02,1.96,1.43,322,2.1,90,'v',{rdrop:.05}],
- modely:['Tesla Model Y','TESLA','suv',4.75,1.92,1.62,250,3.7,48,'v',{cp:.28}],
+ modely:['Tesla Model Y','TESLA','suv',4.75,1.92,1.62,201,3.7,48,'v',{cp:.28}],
  modelx:['Tesla Model X','TESLA','suv',5.04,2.00,1.68,262,2.6,100,'v',{cp:.25}],
- cybertruck:['Tesla Cybertruck','TESLA','pickup',5.68,2.03,1.79,209,2.7,100,'v',{crown:0,rt:.01,rb:.01,tum:.4,rcF:.08,rcR:.06}],
+ cybertruck:['Tesla Cybertruck','TESLA','pickup',5.68,2.03,1.79,180,2.7,100,'v',{crown:0,rt:.01,rb:.01,tum:.4,rcF:.08,rcR:.06}],
  ioniq5:['Hyundai Ioniq 5','HYUNDAI','golf',4.64,1.89,1.61,185,5.1,45,'v'],
- etron:['Audi e-tron GT','AUDI','sedan',4.99,1.96,1.41,250,3.3,105,'v',{rdrop:.05}],
+ etron:['Audi e-tron GT','AUDI','sedan',4.99,1.96,1.41,245,3.3,105,'v',{rdrop:.05}],
  // --- İsveç / diğer
  xc90:['Volvo XC90','VOLVO','rr',4.95,1.92,1.78,180,6.9,60,'u'],
  s60:['Volvo S60','VOLVO','sedan',4.76,1.85,1.43,180,6.4,45,'s'],
@@ -3269,8 +3280,8 @@ const CAR_DB={
 };
 const CATS={all:'Hepsi',e:'Ekonomik',s:'Sedan',u:'SUV',p:'Spor',h:'Süper ve hiper',l:'Lüks',k:'Klasik',t:'Pikap ve ticari',v:'Elektrikli'};
 const CARCAT={kartal:'e',tilki:'p',golf7:'e',m5:'p',simsek:'p',huracan:'h',yildirim:'h',ruzgar:'p',boga:'l',hummer:'u',atmaca:'t',cart:'e',dogan:'p',duc899:'p'};
-(function addCars(){const BASE_R={sedan:.32,hatch:.31,suv:.36,sport:.34,pickup:.38,van:.34,golf:.33,golf7:.33,p911:.35,rr:.41,ranger:.4,s2k:.33,chiron:.36,m5:.35,huracan:.34,hummer:.45};
-  const STEER={sedan:1,hatch:1.1,golf:1.1,golf7:1.08,suv:.95,rr:.9,sport:.95,p911:.9,huracan:.95,gtr:.95,p911ts:.93,aventador:.94,chiron:.85,m5:.95,korando:.97,i20:1.12,mbA200:1.04,superb:.98,s2k:1.15,van:.85,pickup:.85,ranger:.88,hummer:.85};
+(function addCars(){const BASE_R={sedan:.32,hatch:.31,suv:.36,sport:.34,pickup:.38,van:.34,golf:.33,golf7:.33,p911:.35,rr:.41,ranger:.4,s2k:.33,chiron:.36,bolide:.35,m5:.35,huracan:.34,hummer:.45};
+  const STEER={sedan:1,hatch:1.1,golf:1.1,golf7:1.08,suv:.95,rr:.9,sport:.95,p911:.9,huracan:.95,gtr:.95,p911ts:.93,aventador:.94,chiron:.85,bolide:.82,m5:.95,korando:.97,i20:1.12,mbA200:1.04,superb:.98,s2k:1.15,van:.85,pickup:.85,ranger:.88,hummer:.85};
   const HP={e:3,s:3,u:5,p:2,h:2,l:4,k:3,t:4,v:3};
   for(const[id,row]of Object.entries(CAR_DB)){const[name,brand,base,L,W,H,top,t100,usd,cat,ex]=row,b=KIND[base];if(!b||CARS[id])continue;
     if(b.own){KIND['x_'+id]={...b,...(ex||{}),_S:undefined,_P:undefined}}else{
@@ -3283,13 +3294,41 @@ const CARCAT={kartal:'e',tilki:'p',golf7:'e',m5:'p',simsek:'p',huracan:'h',yildi
     if(ex&&ex.WS){k.ws=ex.WS;delete k.WS}
     const kid='x_'+id;KIND[kid]=k;k.gh=[L/2-k.ws[3],L/2-k.ws[2],L/2-k.ws[1],L/2-k.ws[0]];k.wb=[L/2-k.ax[0],L/2-k.ax[1]];k.hood=k.hood??.1;delete k._S;delete k._P}
     const kid='x_'+id;KBADGE[kid]=name.replace(/^(Mercedes-AMG|Mercedes-Benz|Mercedes-Maybach|Rolls-Royce|Aston Martin|Alfa Romeo|Land Rover)\s*/,'').replace(new RegExp('^'+brand.split(' ')[0]+'\\s*','i'),'').toUpperCase().slice(0,14)||brand;KBRAND[kid]=brand;
-    CARS[id]={name,brand,kind:kid,max:Math.round(30+top*.13),acc:Math.round((9+38/t100)*10)/10,steer:STEER[base]||1,hp:HP[cat]||3,d:`${top} km/s · 0-100: ${t100} sn`};
+    CARS[id]={name,brand,kind:kid,max:top/3.6,acc:Math.round((9+38/t100)*10)/10,steer:STEER[base]||1,hp:HP[cat]||3,d:`${top} km/s · 0-100: ${t100} sn`};
     PRICE[id]=Math.min(60000,Math.round(400*Math.pow(usd,.55)/50)*50);CARCAT[id]=cat}
 })();
 for(const id of['mbA','mbC','mbE','mbS','cla','bclass','gclass','gle','gls','amggt','vito','sprinter','s680'])KIND['x_'+id].cf='a200';
 KIND.x_gtr.cf='gtr';for(const id of['p911','x_p911ts','x_gt3','x_cayman','x_cayenne','x_macan','x_panamera','x_taycan'])KIND[id].cf='p9';
 for(const id of['huracan','x_aventador','x_revuelto','x_urus','x_countach'])KIND[id].cf='la';
 gBind();
+function bolideKit(g,k,S,p){const{L,W,roof}=k,[sWb,sWt,sRt,sRb]=k.ws,Z=s=>s-L/2,cy=s=>s>sWb+.05&&s<sRb-.05?Math.max(S.gT(s),S.top(s)+(k.crown||0)):S.top(s)+(k.crown||0),
+    car=mat('#0d0f12',{roughness:.35,metalness:.35}),side=(P,w,m,x=0,bev=.006)=>{const sh=new THREE.Shape();sh.moveTo(-Z(P[0][0]),P[0][1]);for(const q of P.slice(1))sh.lineTo(-Z(q[0]),q[1]);g.add(mesh(ext(sh,w,bev),m,x,0,0))};
+  // roof scoop in body colour, dark mouth
+  const r0=sWt+.04,r1=r0+.62,ry=S.gT(r0+.15);side([[r0,ry-.02],[r0,ry+.085],[r0+.1,ry+.1],[r1,ry+.01],[r1,ry-.03]],.22,p,0,.015);
+  g.add(mesh(boxG(.16,.06,.02),blackM,0,ry+.045,Z(r0)-.012,false));
+  // dorsal spine from the scoop to the wing
+  const wy=roof+.04,ws=L-.26,P=[];for(let i=0;i<=12;i++){const q=r1-.08+(ws-r1+.08)*i/12;P.push([q,cy(q)-.02])}
+  P.push([ws+.05,wy-.005],[ws-.12,wy+.01],[r1-.02,cy(r1-.02)+.06]);side(P,.035,p);
+  // hood: two big dark intakes, a dark centre line, horseshoe grille with red badge
+  const topY=(s,x)=>{for(let y=S.top(s)+.02;y>S.bot(s);y-=.003)if(S.rx(s,y)>=Math.abs(x))return y;return null};
+  const onTop=(s0,s1,xa,xb,m,o=.008,nu=12,nv=6)=>{const pos=[],idx=[];for(let i=0;i<=nu;i++){const s=s0+(s1-s0)*i/nu,t=i/nu,x0=xa[0]+(xb[0]-xa[0])*t,x1=xa[1]+(xb[1]-xa[1])*t;for(let j=0;j<=nv;j++){const x=x0+(x1-x0)*j/nv,y=topY(s,x);pos.push(x,(y??S.top(s))+o,Z(s))}}
+    for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=i*(nv+1)+j,b=a+nv+1;idx.push(a,a+1,b,a+1,b+1,b)}const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setIndex(idx);G.computeVertexNormals();
+    const M=m.clone?m:m;const me=mesh(G,M,0,0,0,false);me.material=me.material.clone();me.material.side=THREE.DoubleSide;g.add(me)};
+  for(const sx of[-1,1]){onTop(.3,1.12,[sx*.17,sx*.52],[sx*.22,sx*.5],DM.gloss);onTop(.62,1.0,[sx*.62,sx*.84],[sx*.66,sx*.86],DM.gloss)}
+  onTop(.12,1.45,[-.025,.025],[-.025,.025],blackM,.009,16,1);
+  const hs=S.fs(0,.27)??.05,hz=Z(hs)-.01;g.add(mesh(boxG(.26,.2,.06),DM.gloss,0,.27,hz+.02,false));
+  const hr=mesh(geo('bhs',()=>new THREE.TorusGeometry(.13,.022,8,24,Math.PI*1.25).rotateZ(-Math.PI*.125+Math.PI)),chromeM,0,.31,hz-.005,false);g.add(hr);
+  g.add(mesh(geo('beb',()=>new THREE.CylinderGeometry(.04,.04,.015,20).rotateX(Math.PI/2).scale(1.2,.65,1)),DM.red,0,.33,hz-.02,false));
+  // high rear wing with end plates and swan-neck pylons
+  const sh=new THREE.Shape();sh.moveTo(.24,0);sh.quadraticCurveTo(.05,.07,-.24,.05);sh.lineTo(-.25,.025);sh.quadraticCurveTo(.02,.02,.24,0);g.add(mesh(ext(sh,W-.08,.012),car,0,wy,Z(ws)));
+  for(const sx of[-1,1]){g.add(mesh(boxG(.025,.24,.5),car,sx*(W/2-.03),wy-.02,Z(ws)+.02));
+    const yb=S.top(ws-.25)+(k.crown||0)*.35;g.add(mesh(boxG(.04,wy-yb+.02,.16),car,sx*.3,(wy+yb)/2,Z(ws)+.06))}
+  const bt=mesh(new THREE.PlaneGeometry(1.25,.2),badgeM('BUGATTI'),0,wy+.06,Z(ws)+.06,false);bt.rotation.x=-Math.PI/2+.35;g.add(bt);
+  // twin central exhausts (pops come out of these)
+  const ey=.5,ez=L/2+.03;for(const sx of[-1,1]){const x=sx*.115;g.add(mesh(boxG(.2,.22,.34),car,x,ey,ez-.15),mesh(boxG(.15,.17,.02),mat('#050506',{roughness:1}),x,ey,ez+.025,false),mesh(geo('bexh',()=>new THREE.TorusGeometry(.075,.012,6,20)),mat('#7c8087',{metalness:1,roughness:.3}),x,ey,ez+.03,false));(g.userData.ex??=[]).push([x,ey,ez+.06])}
+  // front splitter, red tow hook, diffuser fins
+  g.add(mesh(boxG(W-.12,.025,.36),car,0,.085,Z(.16)));g.add(mesh(boxG(.03,.07,.06),DM.red,0,.15,Z(.06),false));
+  for(const x of[-.6,-.3,.3,.6])g.add(mesh(boxG(.018,.1,.36),car,x,.2,L/2-.16,false))}
 function makeCar(color,kind,o={}){
   const P=carParts(kind),k=P.k,S=P.S,g=new THREE.Group(),police=kind==='police',p=k.own?paintO(color,k):paint(police?'#f4f4f4':color);
   const{L,W,r,belt,roof,ws}=k,[sWb,sWt,sRt,sRb]=ws,brand=o.brand||KBRAND[kind]||BRANDS[(Math.random()*BRANDS.length)|0],md=o.mods||{};
@@ -3322,6 +3361,7 @@ function makeCar(color,kind,o={}){
     if(k.sunroof)g.add(mesh(boxG(wR*1.5,.012,(sRt-sWt)*.62),DM.gloss,0,roof+.002,mid-.05-L/2,false));
     if(k.shark){const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(.17,0);s.quadraticCurveTo(.06,.02,.02,.065);s.lineTo(0,0);g.add(mesh(geo('shark',()=>ext(s,.05,.01)),k.blackRoof?blackM:DM.gloss,0,roof-.01-(k.rdrop||0)*.6,sRt-.15-L/2,false))}}
   if(k.fin)g.add(mesh(boxG(.04,.08,1.4),p,0,roof-.01,.7)).children.at(-1).userData.dis=1;
+  if(k.bolide)bolideKit(g,k,S,p);
   if(k.bed){const z0=sRb+.04,z1=L-.1;g.add(mesh(boxG(W-.24,.04,z1-z0),blackM,0,belt+.005,(z0+z1)/2-L/2));g.add(mesh(boxG(W-.2,.05,.06),blackM,0,belt-.01,sRb+.02-L/2,false))}
   if(k.face==='hummer'){for(const x of[-.3,-.15,0,.15,.3])g.add(mesh(boxG(.07,.03,.05),DM.amber,x,roof+.02,sWt-L/2+.06,false));g.add(mesh(boxG(1.3,.04,1.8),blackM,0,roof+.03,(sWt+sRt)/2-L/2))}
   if(k.conv){g.add(mesh(geo('tub'+kind,()=>new THREE.BoxGeometry(W-.32,.5,sRb-sWb-.3)),mat('#1a1a1c',{roughness:.9,side:THREE.BackSide}),0,belt-.25,(sWb+.12+sRb-.05)/2-L/2,false));
@@ -3333,8 +3373,8 @@ function makeCar(color,kind,o={}){
   if(o.player){
     const ib=k.ib??belt,E=new THREE.Vector3(-.37,Math.min(ib+.33,roof-.2),Math.max(sWt+.42,sWb+1.14)-L/2);if(k.conv){E.z=Math.max(sWt+.55,sWb+1.14)-L/2;E.y=belt+.32}const low=roof-ib<.5&&!k.conv;if(low)E.y=ib+.26;if(k.eye)E.set(-.37,k.eye[1],k.eye[0]-L/2);
     if(!k.conv){const m1=(sWt+sRt)/2;k.hlB=Math.min(sRt-.05,Math.max(sWt+.5,E.z+L/2+.45));k.hlY=Math.min(S.gT(sWt+.1),S.gT(k.hlB))-.045;k.hlW=2*S.grx(m1,k.hlY)-.08;if(!k.eye&&!k.hyper)E.y=Math.min(E.y,Math.max(ib+.24,k.hlY-.175))}
-    const it=k.cock?COCK[k.cock](k,S,E,W):makeInterior(k.ib?{...k,belt:k.ib,gh:[...k.gh.slice(0,3),k.gh[3]+(k.dsh||0)]}:k,E,W);it.userData.lt=!k.cock&&lightIn(k);if(k.ib&&!k.cock)it.add(dashO(k,S,W),doorO(k,S));g.add(it);if(k.itS)it.position.set(0,k.itS[0],k.itS[1]);g.userData.interior=it;g.userData.eye=E;if(g.userData.cab)it.visible=false;if(k.cf&&!k.cock){const e=ckFitP(k.cf,k,S).eye;E.set(-.37,e[1],e[0]-L/2);const q=ckFit(k.cf,kind,k,S,E,W,p,sl,sr);q.visible=false;g.add(q);g.userData.itO=it;g.userData.interior=q}
-    if(!k.conv&&!k.own){const tu=k.tum??.3,a=Math.atan(tu),px=W/2-.13+belt*tu,pil=geo('ipil'+kind,()=>{const s=new THREE.Shape(),y=belt-.03;s.moveTo(-(sWt-L/2)+.02,roof-.04);s.lineTo(-(sWt-L/2)-.06,roof-.04);s.lineTo(-(sWb-L/2)-.1,y);s.lineTo(-(sWb-L/2)-.02,y);s.lineTo(-(sWt-L/2)+.02,roof-.04);return ext(s,.06,.015)});
+    const it=k.cock?COCK[k.cock](k,S,E,W):makeInterior(k.ib?{...k,belt:k.ib,gh:[...k.gh.slice(0,3),k.gh[3]+(k.dsh||0)]}:k,E,k.iW||W);it.userData.lt=!k.cock&&lightIn(k);if(k.ib&&!k.cock)it.add(dashO(k,S,W),doorO(k,S));g.add(it);if(k.itS)it.position.set(0,k.itS[0],k.itS[1]);g.userData.interior=it;g.userData.eye=E;if(g.userData.cab)it.visible=false;if(k.cf&&!k.cock){const e=ckFitP(k.cf,k,S).eye;E.set(-.37,e[1],e[0]-L/2);const q=ckFit(k.cf,kind,k,S,E,W,p,sl,sr);q.visible=false;g.add(q);g.userData.itO=it;g.userData.interior=q}
+    if(!k.conv&&!k.own&&!k.bolide){const tu=k.tum??.3,a=Math.atan(tu),px=W/2-.13+belt*tu,pil=geo('ipil'+kind,()=>{const s=new THREE.Shape(),y=belt-.03;s.moveTo(-(sWt-L/2)+.02,roof-.04);s.lineTo(-(sWt-L/2)-.06,roof-.04);s.lineTo(-(sWb-L/2)-.1,y);s.lineTo(-(sWb-L/2)-.02,y);s.lineTo(-(sWt-L/2)+.02,roof-.04);return ext(s,.06,.015)});
       for(const sx of[-1,1]){const pm=mesh(pil,blackM,sx*px,0,0,false);pm.rotation.z=sx*a;pm.scale.y=1/Math.cos(a);g.add(pm);(it.userData.ip=it.userData.ip||[]).push(pm);(g.userData.ipO=g.userData.ipO||[]).push(pm)}}
     const hinge=new THREE.Group(),hy=P.hz.y,hz=P.hz.s-L/2;hinge.position.set(0,hy,hz);hinge.userData.base=0;
     const hg=geo('hoodg'+kind,()=>P.hood.clone().translate(0,-hy,-hz));hinge.add(mesh(hg,p,0,0,0,false),mesh(hg,cabM,0,0,0,false));g.add(hinge);g.userData.hood=k.conv?null:hinge;
