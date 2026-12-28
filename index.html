@@ -3323,7 +3323,7 @@ function bolideKit(g,k,S,p){const{L,W,roof}=k,[sWb,sWt,sRt,sRb]=k.ws,Z=s=>s-L/2,
   const sh=new THREE.Shape();sh.moveTo(.24,0);sh.quadraticCurveTo(.05,.07,-.24,.05);sh.lineTo(-.25,.025);sh.quadraticCurveTo(.02,.02,.24,0);g.add(mesh(ext(sh,W-.08,.012),car,0,wy,Z(ws)));
   for(const sx of[-1,1]){g.add(mesh(boxG(.025,.24,.5),car,sx*(W/2-.03),wy-.02,Z(ws)+.02));
     const yb=S.top(ws-.25)+(k.crown||0)*.35;g.add(mesh(boxG(.04,wy-yb+.02,.16),car,sx*.3,(wy+yb)/2,Z(ws)+.06))}
-  const bt=mesh(new THREE.PlaneGeometry(1.25,.2),badgeM('BUGATTI'),0,wy+.06,Z(ws)+.06,false);bt.rotation.x=-Math.PI/2+.35;g.add(bt);
+  const bt=mesh(new THREE.PlaneGeometry(1.1,.18),badgeM('BUGATTI'),0,wy+.082,Z(ws)-.02,false);bt.rotation.x=-Math.PI/2-.06;g.add(bt);
   // twin central exhausts (pops come out of these)
   const ey=.5,ez=L/2+.03;for(const sx of[-1,1]){const x=sx*.115;g.add(mesh(boxG(.2,.22,.34),car,x,ey,ez-.15),mesh(boxG(.15,.17,.02),mat('#050506',{roughness:1}),x,ey,ez+.025,false),mesh(geo('bexh',()=>new THREE.TorusGeometry(.075,.012,6,20)),mat('#7c8087',{metalness:1,roughness:.3}),x,ey,ez+.03,false));(g.userData.ex??=[]).push([x,ey,ez+.06])}
   // front splitter, red tow hook, diffuser fins
