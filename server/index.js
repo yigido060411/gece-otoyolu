@@ -9,14 +9,15 @@ const PORT = process.env.PORT || 8080;
 const MAX_IN_ROOM = 8;
 const KEEP_EMPTY = 15 * 60e3; // boşalan oda bu süre boyunca silinmez: telefon arka plana geçince kod kaybolmasın
 const MAX_ROOMS = 500;
-const rooms = new Map(); // code -> Map(id -> client)
+const SURUM = 33; // ana sayfada yazar: Render'ın yeni kodu alıp almadığı buradan anlaşılır
+const rooms = new Map(); // code -> Map(id -> client), r.game: süren ortak oyun
 let nextId = 1;
 
 const server = http.createServer((req, res) => {
   if (yonetici.handle(req, res) || hesap.handle(req, res)) return;
   res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
   let n = 0; for (const r of rooms.values()) n += r.size;
-  res.end(`Gece Otoyolu sunucusu çalışıyor. Oda: ${rooms.size}, oyuncu: ${n}`);
+  res.end(`Gece Otoyolu sunucusu çalışıyor. Oda: ${rooms.size}, oyuncu: ${n}. Sürüm: ${SURUM}`);
 });
 const wss = new WebSocketServer({ server, maxPayload: 4096 });
 
@@ -24,7 +25,10 @@ const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').trim()
 const newCode = () => { const A = 'ABCDEFGHJKLMNPRSTUVYZ'; let c; do { c = Array.from({ length: 4 }, () => A[Math.floor(Math.random() * A.length)]).join(''); } while (rooms.has(c)); return c; };
 const send = (ws, m) => { if (ws.readyState === 1) ws.send(JSON.stringify(m)); };
 const toRoom = (code, m, except) => { const r = rooms.get(code); if (!r) return; const s = JSON.stringify(m); for (const c of r.values()) if (c !== except && c.ws.readyState === 1) c.ws.send(s); };
-const info = c => ({ id: c.id, nick: c.nick, car: c.car, color: c.color, map: c.map });
+const info = c => ({ id: c.id, nick: c.nick, car: c.car, color: c.color, map: c.map, z: Date.now() - c.last < 8000 ? c.z : null });
+// v33: ortak oyun. Trafik ve haritalar bu tohumdan ve oyunun başından beri geçen süreden (el, sn) hesaplanır
+const gameOf = r => (r && r.game ? { seed: r.game.seed, map: r.game.map, mode: r.game.mode, el: (Date.now() - r.game.at) / 1000 } : null);
+const num = v => (typeof v === 'number' && isFinite(v) ? Math.round(v * 100) / 100 : 0);
 
 function leave(c) {
   if (!c.room) return; const r = rooms.get(c.room); if (!r) return;
@@ -34,7 +38,7 @@ function leave(c) {
 }
 
 wss.on('connection', ws => {
-  const c = { ws, id: nextId++, nick: 'Oyuncu', car: 'kartal', color: '#ff7a1a', map: 'highway', room: null, host: false, last: 0, chatT: 0 };
+  const c = { ws, id: nextId++, nick: 'Oyuncu', car: 'kartal', color: '#ff7a1a', map: 'highway', room: null, host: false, last: 0, chatT: 0, z: 0, dT: 0, tmT: 0 };
   ws.isAlive = true; ws.on('pong', () => { ws.isAlive = true; });
   send(ws, { t: 'hello', id: c.id });
   ws.on('message', raw => {
@@ -56,18 +60,26 @@ wss.on('connection', ws => {
       if (c.host) for (const o of r.values()) o.host = false;
       r.set(c.id, c); c.room = code;
       const host = [...r.values()].find(x => x.host);
-      send(ws, { t: 'joined', room: code, id: c.id, host: host && host.id, players: [...r.values()].filter(x => x !== c).map(info), map: host ? host.map : c.map });
+      send(ws, { t: 'joined', room: code, id: c.id, host: host && host.id, players: [...r.values()].filter(x => x !== c).map(info), map: host ? host.map : c.map, game: gameOf(r) });
       toRoom(code, { t: 'joinP', p: info(c) }, c);
       if (c.host) toRoom(code, { t: 'host', id: c.id }, c);
     } else if (m.t === 'leave') leave(c);
     else if (m.t === 's' && c.room) {
-      const now = Date.now(); if (now - c.last < 40) return; c.last = now;
-      const n = v => (typeof v === 'number' && isFinite(v) ? Math.round(v * 100) / 100 : 0);
+      const now = Date.now(); if (now - c.last < 40) return; c.last = now; const n = num; c.z = n(m.z);
       toRoom(c.room, { t: 's', id: c.id, x: n(m.x), z: n(m.z), v: n(m.v), y: n(m.y), s: n(m.s) }, c);
     } else if (m.t === 'chat' && c.room) {
       const now = Date.now(); if (now - c.chatT < 800) return; c.chatT = now;
       const text = clean(m.text, 120); if (text) toRoom(c.room, { t: 'chat', id: c.id, nick: c.nick, text });
-    } else if (m.t === 'go' && c.room && c.host) toRoom(c.room, { t: 'go', map: clean(m.map, 12), mode: clean(m.mode, 10), dir: clean(m.dir, 4), seed: Math.floor(Math.random() * 1e9) });
+    } else if (m.t === 'd' && c.room && Array.isArray(m.a)) { // çarpılan ya da yolu kesilen trafik arabaları
+      const now = Date.now(); if (now - c.dT < 60) return; c.dT = now;
+      toRoom(c.room, { t: 'd', id: c.id, g: num(m.g), a: m.a.slice(0, 160).map(num) }, c);
+    } else if (m.t === 'tm' && c.room) { // saat eşitleme
+      const now = Date.now(); if (now - c.tmT < 100) return; c.tmT = now;
+      const g = gameOf(rooms.get(c.room)); if (g) send(ws, { t: 'tm', c: num(m.c), el: g.el, seed: g.seed });
+    } else if (m.t === 'go' && c.room && c.host) {
+      const r = rooms.get(c.room), g = r.game = { seed: Math.floor(Math.random() * 1e9), at: Date.now(), map: clean(m.map, 12), mode: clean(m.mode, 10) };
+      toRoom(c.room, { t: 'go', map: g.map, mode: g.mode, dir: clean(m.dir, 4), seed: g.seed, el: 0 });
+    }
   });
   ws.on('close', () => leave(c));
   ws.on('error', () => {});
