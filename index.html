@@ -179,6 +179,7 @@ body.foto #hud,body.foto #mini,body.foto #gauge,body.foto #tools,body.foto #pad,
 @media (pointer:coarse) and (orientation:landscape) and (max-height:340px){#mini{width:78px;height:78px;top:calc(66px + var(--st))}#gauge{width:92px;height:92px;top:calc(58px + var(--st))}#pad #bg{height:138px}#pad #bb{height:98px}#pad .st{width:70px;height:70px}#pad .rnd{width:54px;height:54px}#whl{width:136px;height:136px}}
 @media (pointer:coarse) and (orientation:portrait) and (max-height:600px){#mini,#gauge{width:82px;height:82px}#tools{gap:4px!important}#tools button{width:38px!important;min-height:38px!important}}
 @media (pointer:coarse){#end:not(.hide)~#tools,#end:not(.hide)~#pad{display:none!important}}
+#opts .seg:has([data-gv]){grid-template-columns:1fr 1.45fr .75fr}#opts .seg [data-gv]{padding:5px 2px}
 </style>
 </head>
 <body>
@@ -264,13 +265,24 @@ const CARS={
   cart:{name:'Golf Arabası',brand:'',kind:'cart',max:18,acc:7,steer:1.3,hp:3,d:'Elektrikli, yavaş ama tatlı'},
   dogan:{name:'BMW S1000RR',brand:'BMW',kind:'bike',max:84.17,acc:22,steer:1.3,hp:1,d:'Süper motosiklet'},
   duc899:{name:'Ducati 899 Panigale',brand:'DUCATI',kind:'bike',max:75.0,acc:22,steer:1.32,hp:1,d:'270 km/s · 0-100: 2.9 sn'},
-  mp44:{name:'McLaren MP4/4',brand:'MCLAREN',kind:'f1',max:92.5,acc:24.5,steer:1.18,hp:2,d:'333 km/s · 1988 Formula 1 aracı'},
+  mp44:{name:'McLaren MP4/4',brand:'McLAREN',kind:'f1',max:92.5,acc:24.5,steer:1.18,hp:2,d:'333 km/s · 1988 Formula 1 aracı'},
   f2004:{name:'Ferrari F2004',brand:'FERRARI',kind:'f1',max:100.0,acc:26,steer:1.18,hp:2,d:'360 km/s · 2004 Formula 1 aracı'},
-  mp420:{name:'McLaren MP4-20',brand:'MCLAREN',kind:'f1',max:103.5,acc:26,steer:1.18,hp:2,d:'372.6 km/s · 2005 Formula 1 aracı'},
+  mp420:{name:'McLaren MP4-20',brand:'McLAREN',kind:'f1',max:103.5,acc:26,steer:1.18,hp:2,d:'372.6 km/s · 2005 Formula 1 aracı'},
   w11:{name:'Mercedes-AMG W11',brand:'MERCEDES-BENZ',kind:'f1',max:100.22,acc:26.5,steer:1.18,hp:2,d:'360.8 km/s · 2020 Formula 1 aracı'},
   rb19:{name:'Red Bull RB19',brand:'RED BULL',kind:'f1',max:98.42,acc:26.5,steer:1.18,hp:2,d:'354.3 km/s · 2023 Formula 1 aracı'},
   sf25:{name:'Ferrari SF-25',brand:'FERRARI',kind:'f1',max:100.92,acc:26.5,steer:1.18,hp:2,d:'363.3 km/s · 2025 Formula 1 aracı'},
-  mcl39:{name:'McLaren MCL39',brand:'MCLAREN',kind:'f1',max:98.08,acc:26.5,steer:1.18,hp:2,d:'353.1 km/s · 2025 Formula 1 aracı'}};
+  mcl39:{name:'McLaren MCL39',brand:'McLAREN',kind:'f1',max:98.08,acc:26.5,steer:1.18,hp:2,d:'353.1 km/s · 2025 Formula 1 aracı'},
+  mcl40:{name:'McLaren MCL40',brand:'McLAREN',kind:'f1',max:98,acc:26.5,steer:1.2,hp:2,d:'Formula 1 · 2026 sezonu · Mercedes motoru'},
+  w17:{name:'Mercedes-AMG W17',brand:'MERCEDES-BENZ',kind:'f1',max:98,acc:26.5,steer:1.2,hp:2,d:'Formula 1 · 2026 sezonu · Mercedes motoru'},
+  rb22:{name:'Red Bull RB22',brand:'RED BULL',kind:'f1',max:98,acc:26.5,steer:1.2,hp:2,d:'Formula 1 · 2026 sezonu · Red Bull Ford motoru'},
+  sf26:{name:'Ferrari SF-26',brand:'FERRARI',kind:'f1',max:98,acc:26.5,steer:1.2,hp:2,d:'Formula 1 · 2026 sezonu · Ferrari motoru'},
+  fw48:{name:'Williams FW48',brand:'WILLIAMS',kind:'f1',max:98,acc:26.5,steer:1.2,hp:2,d:'Formula 1 · 2026 sezonu · Mercedes motoru'},
+  vcarb03:{name:'Racing Bulls VCARB 03',brand:'RACING BULLS',kind:'f1',max:98,acc:26.5,steer:1.2,hp:2,d:'Formula 1 · 2026 sezonu · Red Bull Ford motoru'},
+  amr26:{name:'Aston Martin AMR26',brand:'ASTON MARTIN',kind:'f1',max:98,acc:26.5,steer:1.2,hp:2,d:'Formula 1 · 2026 sezonu · Honda motoru'},
+  vf26:{name:'Haas VF-26',brand:'HAAS',kind:'f1',max:98,acc:26.5,steer:1.2,hp:2,d:'Formula 1 · 2026 sezonu · Ferrari motoru'},
+  r26:{name:'Audi R26',brand:'AUDI',kind:'f1',max:98,acc:26.5,steer:1.2,hp:2,d:'Formula 1 · 2026 sezonu · Audi motoru'},
+  a526:{name:'Alpine A526',brand:'ALPINE',kind:'f1',max:98,acc:26.5,steer:1.2,hp:2,d:'Formula 1 · 2026 sezonu · Mercedes motoru'},
+  mac26:{name:'Cadillac MAC-26',brand:'CADILLAC',kind:'f1',max:98,acc:26.5,steer:1.2,hp:2,d:'Formula 1 · 2026 sezonu · Ferrari motoru'}};
 const SW=['#ff7a1a','#e8283c','#2b6cff','#ffd23f','#22c38e','#f4f4f4','#1d1d22','#b14cff'];
 const MAPS={
   mercan:{name:'Mercan Körfezi',d:'Gökdelenler, uzun üst geçişler, köprü, sahil, villalar',night:0,grip:1,root:48},
@@ -283,7 +295,7 @@ const MODES={traffic:['Makas','Trafikte makas at, tek kaza biter'],chase:['Polis
 const QS={low:'Çok düşük',perf:'Performans',normal:'Normal',high:'Yüksek',ultra:'4K',auto:'Akıllı (DLSS gibi)'};
 const CAMS=['Uzak takip','Yakın takip','Kokpit','Kaput','Tampon','Yukarıdan'];
 // vites sayısı + tür: m düz, a otomatik, d çift kavrama, s robotize, c kademesiz (sanal kademe), e elektrikli tek oran
-const VTS=(o=>{const r={};for(const v in o)for(const k of o[v].split(' '))r[k]=[parseInt(v),v.at(-1)];return r})({'8s':'w11 rb19 sf25 mcl39','10c':'kartal corolla_h','7d':'tilki golf7 huracan yildirim megane i20 tucson polo passat jetta tiguan arteon caddy transporter beetle octavia superb kodiaq leon formentor sportage a3 a4 a6 q3 q5 r8 tt bmw1 x1 mbA200 mbA cla macan gt3 f488 f8 f812 laferrari m720s p1 senna mini mini5 bclass bolide tiggo8 veyron divo agera fordgt','8a':'m5 boga astra p208 p508 c5ax touareg supra stinger a8 rs6 q7 q8 bmw3 bmw5 bmw7 m3 m4 m8 x3 x5 x6 x7 z4 cayenne urus giulia db11 vantage bentayga phantom cullinan challenger charger wrangler cherokee xc90 s60 rx','8d':'simsek i30n panamera p911ts sf90 roma revuelto mc20 contgt corvette','6m':'mp44 ruzgar dogan duc899 egea egeacross doblo clio taliant kangoo megrs duster sandero focus fiesta courier transit corsa insignia c3 typer gr86 mazda3 mx5 z350 r34 l200 wrx cayman stepway evora zonda viper','4a':'hummer','10a':'atmaca amarok accord lc300 mustang f150 raptor camaro tahoe','1e':'cart togg seres3 fortwo f500e t10f lq model3 models modely modelx cybertruck ioniq5','5m':'f500 linea symbol favorit ae86 rx7 sahin tdogan kartal131 countach','6c':'elantra','6d':'p3008 scirocco gtr evo artegagt','7c':'civic crv yaris chr rav4 swift qashqai','6a':'hilux i8 korando bx7','9a':'patrol mbC mbE mbS gclass gle gls amggt vito sprinter s680','4m':'murat131 anadol','2e':'taycan etron','7s':'f2004 mp420 aventador mf5 huayra','6s':'apollo lfa','9d':'jesko'});
+const VTS=(o=>{const r={};for(const v in o)for(const k of o[v].split(' '))r[k]=[parseInt(v),v.at(-1)];return r})({'8s':'w11 rb19 sf25 mcl39 mcl40 w17 rb22 sf26 fw48 vcarb03 amr26 vf26 r26 a526 mac26','10c':'kartal corolla_h','7d':'tilki golf7 huracan yildirim megane i20 tucson polo passat jetta tiguan arteon caddy transporter beetle octavia superb kodiaq leon formentor sportage a3 a4 a6 q3 q5 r8 tt bmw1 x1 mbA200 mbA cla macan gt3 f488 f8 f812 laferrari m720s p1 senna mini mini5 bclass bolide tiggo8 veyron divo agera fordgt','8a':'m5 boga astra p208 p508 c5ax touareg supra stinger a8 rs6 q7 q8 bmw3 bmw5 bmw7 m3 m4 m8 x3 x5 x6 x7 z4 cayenne urus giulia db11 vantage bentayga phantom cullinan challenger charger wrangler cherokee xc90 s60 rx','8d':'simsek i30n panamera p911ts sf90 roma revuelto mc20 contgt corvette','6m':'mp44 ruzgar dogan duc899 egea egeacross doblo clio taliant kangoo megrs duster sandero focus fiesta courier transit corsa insignia c3 typer gr86 mazda3 mx5 z350 r34 l200 wrx cayman stepway evora zonda viper','4a':'hummer','10a':'atmaca amarok accord lc300 mustang f150 raptor camaro tahoe','1e':'cart togg seres3 fortwo f500e t10f lq model3 models modely modelx cybertruck ioniq5','5m':'f500 linea symbol favorit ae86 rx7 sahin tdogan kartal131 countach','6c':'elantra','6d':'p3008 scirocco gtr evo artegagt','7c':'civic crv yaris chr rav4 swift qashqai','6a':'hilux i8 korando bx7','9a':'patrol mbC mbE mbS gclass gle gls amggt vito sprinter s680','4m':'murat131 anadol','2e':'taycan etron','7s':'f2004 mp420 aventador mf5 huayra','6s':'apollo lfa','9d':'jesko'});
 const VTA={m:'düz',a:'otomatik',d:'çift kavramalı otomatik',s:'yarı otomatik',c:'kademesiz otomatik',e:'elektrikli'},vtOf=id=>VTS[id]||[6,'m'],vtN=()=>vtOf(sel.car)[0];
 const vtTxt=id=>{const[n,t]=vtOf(id);return n===1?'Tek vites':n+(t==='c'?' sanal kademe':' vites')};
 // g. vitesin çıktığı hız, azami hıza oranla (6 viteste eskisiyle aynı)
@@ -299,7 +311,7 @@ const MOB=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches
 if(!sel.v17)Object.assign(sel,{v17:1,map:'mercan',wx:'auto',tod:'auto',sea:'auto',dir:'one'});if(!MAPS[sel.map])sel.map='mercan';sel.dir='one';
 const save=()=>{try{localStorage.setItem('go3sel2',JSON.stringify(sel));localStorage.setItem('go3best',JSON.stringify(best))}catch(e){}};
 // ---------- para, garaj, kayıt
-const PRICE={kartal:0,cart:500,golf7:2000,atmaca:3500,ruzgar:4000,tilki:4500,boga:6000,hummer:7000,m5:9000,dogan:10000,duc899:8000,simsek:12000,huracan:18000,yildirim:25000,mp44:45000,f2004:54000,mp420:52000,w11:60000,rb19:60000,sf25:60000,mcl39:60000};
+const PRICE={kartal:0,cart:500,golf7:2000,atmaca:3500,ruzgar:4000,tilki:4500,boga:6000,hummer:7000,m5:9000,dogan:10000,duc899:8000,simsek:12000,huracan:18000,yildirim:25000,mp44:45000,f2004:54000,mp420:52000,w11:60000,rb19:60000,sf25:60000,mcl39:60000,mcl40:60000,w17:60000,rb22:60000,sf26:60000,fw48:60000,vcarb03:60000,amr26:60000,vf26:60000,r26:60000,a526:60000,mac26:60000};
 // ---------- atölye: her arabaya ayrı görünüm. değer: [ad, fiyat, ek]
 const RIMS={silver:['Gümüş','#c9ced6'],black:['Siyah','#1a1a1c'],beyaz:['Beyaz','#eceff1'],red:['Kırmızı','#c4161c'],mavi:['Mavi','#1f56d8'],bronz:['Bronz','#8a5a2c'],gold:['Altın','#c9a227'],krom:['Krom','#f4f6fa'],govde:['Gövde rengi','']};
 const NEONS={none:['Yok',''],blue:['Mavi','#2a7bff'],pink:['Pembe','#ff2aa8'],green:['Yeşil','#2aff8a'],kirmizi:['Kırmızı','#ff2a2a'],mor:['Mor','#9a3cff'],turkuaz:['Turkuaz','#1fe8ff'],turuncu:['Turuncu','#ff7a1a'],beyaz:['Beyaz','#dfe8ff'],rgb:['Renk değiştiren','#ff2aa8']};
@@ -3397,7 +3409,7 @@ const CAR_DB={
  rx:['Lexus RX','LEXUS','suv',4.89,1.92,1.70,200,7.5,55,'l']
 };
 const CATS={all:'Hepsi',e:'Ekonomik',s:'Sedan',u:'SUV',p:'Spor',h:'Süper ve hiper',f:'Formula 1',l:'Lüks',k:'Klasik',t:'Pikap ve ticari',v:'Elektrikli'};
-const CARCAT={kartal:'e',tilki:'p',golf7:'e',m5:'p',simsek:'p',huracan:'h',yildirim:'h',ruzgar:'p',boga:'l',hummer:'u',atmaca:'t',cart:'e',dogan:'p',duc899:'p',mp44:'f',f2004:'f',mp420:'f',w11:'f',rb19:'f',sf25:'f',mcl39:'f'};
+const CARCAT={kartal:'e',tilki:'p',golf7:'e',m5:'p',simsek:'p',huracan:'h',yildirim:'h',ruzgar:'p',boga:'l',hummer:'u',atmaca:'t',cart:'e',dogan:'p',duc899:'p',mp44:'f',f2004:'f',mp420:'f',w11:'f',rb19:'f',sf25:'f',mcl39:'f',mcl40:'f',w17:'f',rb22:'f',sf26:'f',fw48:'f',vcarb03:'f',amr26:'f',vf26:'f',r26:'f',a526:'f',mac26:'f'};
 (function addCars(){const BASE_R={sedan:.32,hatch:.31,suv:.36,sport:.34,pickup:.38,van:.34,golf:.33,golf7:.33,p911:.35,rr:.41,ranger:.4,s2k:.33,chiron:.36,bolide:.35,m5:.35,huracan:.34,hummer:.45};
   const STEER={sedan:1,hatch:1.1,golf:1.1,golf7:1.08,suv:.95,rr:.9,sport:.95,p911:.9,huracan:.95,gtr:.95,p911ts:.93,aventador:.94,chiron:.85,bolide:.82,m5:.95,korando:.97,i20:1.12,mbA200:1.04,superb:.98,s2k:1.15,van:.85,pickup:.85,ranger:.88,hummer:.85};
   const HP={e:3,s:3,u:5,p:2,h:2,l:4,k:3,t:4,v:3};
@@ -3622,6 +3634,21 @@ const F1C=(()=>{
 // boya dağılımı: p gövde rengi, a ve b araca özel ikinci renkler, c karbon
 const F1P={mp44:{spi:'a',fw:'pa',rw:'aa',ep:'p',tip:'a'},f2004:{spi:'p',fw:'paa',rw:'pa',ep:'p',tip:'p'},mp420:{spi:'p',fw:'aap',rw:'ap',ep:'a',tip:'a',eng:'a'},w11:{spi:'p',fw:'cppa',rw:'pa',ep:'p',tip:'a',fin:'a'},rb19:{spi:'p',fw:'cppa',rw:'ap',ep:'p',tip:'b',fin:'p'},sf25:{spi:'p',fw:'cppa',rw:'pb',ep:'p',tip:'p',fin:'a'},mcl39:{spi:'p',fw:'cppa',rw:'ap',ep:'p',tip:'p',eng:'a',fin:'p'}};
 const F1T={mp44:'MP4/4',f2004:'F2004',mp420:'MP4-20',w11:'W11',rb19:'RB19',sf25:'SF-25',mcl39:'MCL39'};
+// ---- 2026 sezonu: 11 takım. Daha kısa ve dar gövde, dar lastik, yere yakın düz taban; yazılar düz ad, logo yok
+{const B=F1C.rb19,sq=(T,s0,k,xk)=>T.map(r=>{const q=[...r];if(q[0]>s0)q[0]=+(s0+(q[0]-s0)*k).toFixed(3);if(xk)q[2]=+(q[2]*xk).toFixed(3);return q}),pd={a:F1C.rb19.pod,b:F1C.sf25.pod,c:F1C.mcl39.pod};
+  for(const[id,n,ac,ac2,hel,v,nz,o,d]of[
+    ['mcl40','MCL40','#15171a','#e9ebec','#c8f02a','c',2,{},{spi:'p',fw:'cppa',rw:'ap',ep:'p',tip:'p',eng:'a',fin:'a'}],
+    ['w17','W17','#101114','#17b8a6','#e8d21c','a',1,{},{spi:'a',fw:'cabb',rw:'ab',ep:'a',tip:'p',eng:'a',fin:'a'}],
+    ['rb22','RB22','#e8b81a','#d3202a','#e8b400','a',1,{},{spi:'p',fw:'cppa',rw:'pb',ep:'p',tip:'a',fin:'p'}],
+    ['sf26','SF-26','#f2f2ee','#101114','#f3f3f0','b',0,{},{spi:'a',fw:'cppa',rw:'pb',ep:'p',tip:'p',eng:'p',fin:'a'}],
+    ['fw48','FW48','#eef1f4','#58b4f2','#d6202a','c',1,{},{spi:'a',fw:'caab',rw:'aa',ep:'p',tip:'p',eng:'a',fin:'a',pd:'b'}],
+    ['vcarb03','VCARB 03','#1f49c8','#d3202a','#1d2a55','a',0,{},{spi:'p',fw:'capa',rw:'aa',ep:'p',tip:'a',eng:'p',fin:'a'}],
+    ['amr26','AMR26','#c6e21a','#8fd0ee','#1c5fc4','c',1,{},{spi:'p',fw:'cppa',rw:'pb',ep:'p',tip:'p',eng:'p',fin:'p'}],
+    ['vf26','VF-26','#d61f26','#17181b','#d61f26','b',2,{},{spi:'b',fw:'cbpa',rw:'ba',ep:'p',tip:'a',eng:'b',fin:'b'}],
+    ['r26','R26','#e8351c','#17181b','#e8351c','b',1,{},{spi:'b',fw:'cbpa',rw:'ba',ep:'p',tip:'p',eng:'a',fin:'a'}],
+    ['a526','A526','#f58ac0','#101114','#f58ac0','a',2,{},{spi:'a',fw:'cpaa',rw:'aa',ep:'p',tip:'a',eng:'p',fin:'a'}],
+    ['mac26','MAC-26','#8d9196','#121316','#e9ebed','c',0,{hf:'b'},{spi:'p',fw:'cppa',rw:'pp',ep:'p',tip:'p',eng:'p',fin:'p'}]]){
+    F1C[id]={...B,L:5.36,W:1.9,f:1.04,a:4.42,r:[.3525,.355],tw:[.14,.1875],rol:2.72,y26:1,ac,ac2,hel,rim:'#101114',nz,eng:sq(B.eng,2.95,.885),spi:sq(B.spi,2.95,.885),pod:sq(pd[v],2.4,.88,.935),...o};F1P[id]=d;F1T[id]=n}}
 const f1C=mat('#17181b',{roughness:.38,metalness:.35}),f1D=mat('#08090a',{roughness:.95}),f1Mt=mat('#9ba0a7',{metalness:.9,roughness:.3}),f1Pd=mat('#1d1e22',{roughness:.95}),f1Bk=new THREE.MeshStandardMaterial({color:'#0f1012',roughness:.6,metalness:.4,side:THREE.DoubleSide}),f1Gl=new THREE.MeshPhysicalMaterial({color:'#9fb4c4',transparent:true,opacity:.32,roughness:.05,metalness:0,depthWrite:false,side:THREE.DoubleSide});
 // gövde halkası; ow: üstteki kokpit ağzının yarı eni
 const f1Ring=([s,yb,yt,w,yw,eT,eB],ow=0,n=44,cx=0)=>{const a0=ow?Math.asin(Math.min(1,(ow/w)**(eT/2))):0;return Array.from({length:n+1},(_,j)=>{let a=2*Math.PI*j/n;const am=1.3;if(a<am)a=a0+(am-a0)*a/am;else if(a>2*Math.PI-am)a=2*Math.PI-a0-(am-a0)*(2*Math.PI-a)/am;const S=j===n&&!ow||!j&&!ow?0:Math.sin(a),C=Math.cos(a),e=C>=0?eT:eB;return[cx+w*f1Pw(S,e),yw+(C>=0?yt-yw:yw-yb)*f1Pw(C,e),s]})};
@@ -3647,13 +3674,13 @@ function f1Parts(id){const F=F1C[id],D=F1P[id],{L,W,f,a,era,ck,r,tw,e}=F,B={},hy
     if(era!==-12)add(D.spi,f1Skin([R[0],f1Sc(R[0],1.02,-.012),f1Sc(R[0],.90,-.014),f1Sc(R[0],.86,0)],{op:1,dir:[0,0,-1]})),add('h',f1Skin([f1Sc(R[0],.87,-.006),f1Sc(R[0],.74,.10),f1Sc(R[0],.001,.11)],{op:1,dir:[0,0,-1]}));
     else add('h',f1Skin([f1Sc(R[0],1,0),f1Sc(R[0],.001,-.01)],{op:1})),add('m',f1Tube(f1Cur([[-.17,.60,c1+.08],[-.14,.84,c1+.09],[-.06,.93,c1+.10],[.06,.93,c1+.10],[.14,.84,c1+.09],[.17,.60,c1+.08]],6),.019)),add('m',f1Tube([[0,.92,c1+.10],[0,.68,c1+.46]],.015))}
   if(era!==-12)add('k',f1Box(0,F.spi[1][2]+.03,F.rol+.17,.035,.045,.11));
-  if(hy){const tp=s=>at(F.spi,s)[2]-.012,s0=ge?3.35:3.15,s1=ge?4.5:4.98,N=10,b=Array.from({length:N+1},(_,i)=>s1-(s1-s0)*i/N).map(s=>[s,tp(s)]),y1=ge?tp(s1)+.13:.80;add(D.fin,f1Slab([[s0,tp(s0)+.014],[s0+(s1-s0)*.35,tp(s0)-(ge?.03:.005)],[s1-.12,y1+.012],[s1,y1],...b],0,.009))}
+  if(hy){const tp=s=>at(F.spi,s)[2]-.012,s0=ge?3.35:3.15,s1=F.y26?4.2:ge?4.5:4.98,N=10,b=Array.from({length:N+1},(_,i)=>s1-(s1-s0)*i/N).map(s=>[s,tp(s)]),y1=ge?tp(s1)+.13:.80;add(D.fin,f1Slab([[s0,tp(s0)+.014],[s0+(s1-s0)*.35,tp(s0)-(ge?.03:.005)],[s1-.12,y1+.012],[s1,y1],...b],0,.009))}
   // yan gövdeler
   {const Q=F1Q(F.pod.map(([s,xi,xo,yb,yt,yw,eT,eB])=>[s,xi,xo,yb,yt,yw,eT,eB]),30),rg=([s,xi,xo,yb,yt,yw,eT,eB])=>f1Ring([s,yb,yt,(xo-xi)/2,yw,eT,eB],0,36,(xi+xo)/2).slice(0,-1);
-    two('p',()=>f1Skin(Q.map(rg),{cap:0}));const R0=rg(Q[0]),Rn=rg(Q.at(-1));two('p',()=>f1Skin([R0,f1Sc(R0,1.015,-.014),f1Sc(R0,.93,-.016),f1Sc(R0,.9,0)],{cap:0,dir:[0,0,-1]}));two('h',()=>f1Skin([f1Sc(R0,.905,-.006),f1Sc(R0,.8,.16),f1Sc(R0,.001,.17)],{cap:0,dir:[0,0,-1]}));two('c',()=>f1Skin([Rn,f1Sc(Rn,.001,.02)],{cap:0,dir:[0,0,1]}));
+    two(D.pd||'p',()=>f1Skin(Q.map(rg),{cap:0}));const R0=rg(Q[0]),Rn=rg(Q.at(-1));two('p',()=>f1Skin([R0,f1Sc(R0,1.015,-.014),f1Sc(R0,.93,-.016),f1Sc(R0,.9,0)],{cap:0,dir:[0,0,-1]}));two('h',()=>f1Skin([f1Sc(R0,.905,-.006),f1Sc(R0,.8,.16),f1Sc(R0,.001,.17)],{cap:0,dir:[0,0,-1]}));two('c',()=>f1Skin([Rn,f1Sc(Rn,.001,.02)],{cap:0,dir:[0,0,1]}));
     X.pod=Q}
   // taban ve difüzör
-  {const o=era===-12?[[1.05,.24],[1.75,.34],[1.98,.93],[3.1,.94],[3.32,.60],[4.0,.50]]:era<20?[[1.35,.2],[1.75,.42],[1.95,.68],[3.35,.69],[3.6,.5],[4.1,.48]]:era===20?[[1.7,.22],[2.02,.70],[2.3,.79],[4.3,.79],[4.5,.60],[5.05,.50]]:[[1.62,.30],[1.80,.62],[2.2,.77],[4.0,.79],[4.22,.76],[4.45,.56],[4.75,.52]],y=era===-12?.055:.05,P=[...o.map(([s,x])=>[s,x]),...o.slice().reverse().map(([s,x])=>[s,-x])];add('c',f1Slab(P,y,.022,0,1));
+  {const o=era===-12?[[1.05,.24],[1.75,.34],[1.98,.93],[3.1,.94],[3.32,.60],[4.0,.50]]:era<20?[[1.35,.2],[1.75,.42],[1.95,.68],[3.35,.69],[3.6,.5],[4.1,.48]]:era===20?[[1.7,.22],[2.02,.70],[2.3,.79],[4.3,.79],[4.5,.60],[5.05,.50]]:F.y26?[[1.60,.30],[1.78,.58],[2.15,.71],[3.75,.73],[3.95,.68],[4.08,.50],[4.60,.47]]:[[1.62,.30],[1.80,.62],[2.2,.77],[4.0,.79],[4.22,.76],[4.45,.56],[4.75,.52]],y=era===-12?.055:.05,P=[...o.map(([s,x])=>[s,x]),...o.slice().reverse().map(([s,x])=>[s,-x])];add('c',f1Slab(P,y,.022,0,1));
     const s0=o.at(-1)[0]-.35,s1=era===-12?L-.12:era<20?L-.18:era===20?L-.22:L-.24,h=era===-12?.20:era<20?.19:era===20?.20:.27,wd=o.at(-1)[1],R=Array.from({length:11},(_,i)=>{const t=i/10,yb=.05+(h)*t**1.7,q=wd+(ge?.03:0)*t;return[[-q,yb,s0+(s1-s0)*t],[q,yb,s0+(s1-s0)*t],[q,yb+.014,s0+(s1-s0)*t],[-q,yb+.014,s0+(s1-s0)*t]]});add('c',f1Skin(R).toNonIndexed());
     for(const x of era===-12?[.18,.36]:[.14,.28,.41])two('c',()=>f1Slab([[s0+.05,.05],[s1-.02,.05+(ge?.02:0)],[s1,.05+h],[s0+(s1-s0)*.5,.05+h*.35]],x,.008));two('c',()=>f1Slab([[s0+.1,.045],[s1-.02,.045],[s1+.01,.06+h],[s0+(s1-s0)*.55,.08+h*.4]],wd,.01));
     if(ge)for(let i=0;i<3;i++)two('c',()=>f1Slab([[1.60+i*.03,.06],[2.02,.06],[1.98,.20-i*.02],[1.72+i*.02,.25-i*.03],[1.62+i*.03,.22-i*.03]],.36+i*.11,.008,.06));
@@ -3661,7 +3688,7 @@ function f1Parts(id){const F=F1C[id],D=F1P[id],{L,W,f,a,era,ck,r,tw,e}=F,B={},hy
     if(era===4||era===5)two(era===5?'a':'c',()=>f1Slab([[1.28,.10],[1.78,.07],[1.80,.30],[1.52,.46],[1.30,.42]],.36,.01,.03)),two('c',()=>f1Slab([[1.86,.08],[2.02,.08],[2.03,.40],[1.95,.42]],.66,.008,-.02));
     if(era===5||era===20||era===4)two('p',()=>f1Sweep([0,.5,1].map(t=>({x:(era===20?.30:.28)+t*(era===20?.42:.34),y:era===20?.60-.1*t:.47-.06*t,s:(era===20?2.12:3.05)+.12*t,c:.13-.04*t,a:.18,t:.012}))))}
   // ön kanat
-  {const hw=era===-12?.75:era<20?.70:1,E=era===-12?[[.34,.08],[.17,.42]]:era<20?[[.24,.05],[.15,.28],[.12,.45]]:[[.17,.04],[.13,.20],[.115,.34],[.10,.46]],y0=era===-12?.10:era===4?.10:era===5?.12:era===20?.085:.095,sw=era===-12?.05:era<20?.10:era===20?.26:.30,s0=era===-12?.10:era<20?.05:.02,N=14;
+  {const hw=era===-12?.75:era<20?.70:W/2,E=era===-12?[[.34,.08],[.17,.42]]:era<20?[[.24,.05],[.15,.28],[.12,.45]]:[[.17,.04],[.13,.20],[.115,.34],[.10,.46]],y0=era===-12?.10:era===4?.10:era===5?.12:era===20?.085:.095,sw=era===-12?.05:era<20?.10:era===20?.26:.30,s0=era===-12?.10:era<20?.05:.02,N=14;
     let ps=x=>0,py=x=>0;E.forEach(([c,an],i)=>{const xi=i&&era===20?.24:i&&era!==-12?.05:0,pS=ps,pY=py,C=t=>c*(1-.22*t),A=t=>an*(1-(ge?.45:.25)*t),st=x=>{const t=Math.abs(x)/hw,sp=era===4?-.03*Math.cos(Math.min(1,t*1.7)*Math.PI/2):era===5?.025*Math.sin(Math.min(1,t*1.3)*Math.PI):0;return{x,s:s0+sw*t**1.7+pS(t),y:y0+sp+pY(t),c:C(t),a:A(t),t:i?.011:.017,k:.045}};
       if(xi)two(D.fw[i],()=>f1Sweep(Array.from({length:N+1},(_,j)=>{const q=st(xi+(hw-xi)*j/N);if(era===20&&j<3){const u=1-j/3;q.y-=.045*u*u*(1+i*.6);q.a*=1-.6*u}return q})));else add(D.fw[i],f1Sweep(Array.from({length:2*N+1},(_,j)=>st(-hw+hw*j/N))));
       ps=t=>pS(t)+C(t)*.93;py=t=>pY(t)+C(t)*Math.sin(A(t))+.014});
@@ -3673,7 +3700,7 @@ function f1Parts(id){const F=F1C[id],D=F1P[id],{L,W,f,a,era,ck,r,tw,e}=F,B={},hy
   // arka kanat
   {const s1=L-.01;if(ge){const y=.90,h=.50,pth=(ds,dy,c,an,t0)=>{const P=[];for(let i=0;i<=6;i++)P.push([-h-.0,.52+(y-.12-.52)*i/6,-1,0]);for(let i=1;i<=6;i++){const q=i/6*Math.PI/2;P.push([-h+.12*(1-Math.cos(q)),y-.12+.12*Math.sin(q),-Math.cos(q),Math.sin(q)])}const m=P.map(p=>[-p[0],p[1],-p[2],p[3]]).reverse();return[...P,[-.19,y,0,1],[0,y,0,1],[.19,y,0,1],...m].map(([x,yy,nx,ny])=>{const v=Math.max(0,ny),dn=1-Math.min(1,(yy-.52)/(y-.52));return{x,y:yy-.03-.055*v+dy*v,s:s1-.60+ds*v+.02*dn,c:.34+(1-v)*.20-.16*dn,a:.13*v,t:.014,k:.05*v,n:[-nx*(yy<y-.119?1:1),ny]}})};
       add(D.rw[0],f1Sweep(pth(0,0)));add(D.rw[1],f1Sweep(Array.from({length:13},(_,i)=>{const x=-.46+.92*i/12;return{x,y:y-.012,s:s1-.245,c:.215,a:.52,t:.012,k:.04}})));two(D.ep,()=>f1Slab([[s1-.50,.52],[s1-.26,.50],[s1-.12,.34],[s1-.42,.30]],h,.012,0));
-      for(const[y2,s2,aa]of[[.40,s1-.55,.2],[.47,s1-.44,.34]])add('c',f1Sweep(Array.from({length:9},(_,i)=>{const x=-h+h*i/4;return{x,y:y2-.05*(1-(x/h)**2),s:s2,c:.15,a:aa,t:.012,k:.05}})));two('c',()=>f1Tube(f1Cur([[.045,.36,s1-.60],[.045,.62,s1-.72],[.045,.90,s1-.62],[.045,.89,s1-.46]],6),.008,.03,8));add('c',f1Ell(0,.93,s1-.28,.025,.022,.09));X.wy=[.62,s1-.158];X.sg=[.76,s1-.108]}
+      if(!F.y26)for(const[y2,s2,aa]of[[.40,s1-.55,.2],[.47,s1-.44,.34]])add('c',f1Sweep(Array.from({length:9},(_,i)=>{const x=-h+h*i/4;return{x,y:y2-.05*(1-(x/h)**2),s:s2,c:.15,a:aa,t:.012,k:.05}})));two('c',()=>f1Tube(f1Cur([[.045,.36,s1-.60],[.045,.62,s1-.72],[.045,.90,s1-.62],[.045,.89,s1-.46]],6),.008,.03,8));add('c',f1Ell(0,.93,s1-.28,.025,.022,.09));X.wy=[.62,s1-.158];X.sg=[.76,s1-.108]}
     else{const h=era===20?.525:.5,y=era===-12?.98:era===20?.87:.95,s0=s1-(era===-12?.60:.60),E=era===-12?[[.36,.10,-.16,0],[.19,.42,-.085,.32]]:era<20?[[.33,.12,-.15,.02],[.17,.50,-.075,.32]]:[[.31,.10,-.125,.03],[.21,.55,-.085,.32]];
       E.forEach(([c,an,dy,ds],i)=>add(D.rw[i],f1Sweep(Array.from({length:13},(_,j)=>{const x=-h+h*j/6,q=1-(x/h)**2;return{x,y:y+dy-(era===20?.02*q:0),s:s0+.03+ds,c,a:an,t:.016-.004*i,k:.05}}))));
       if(era!==20)add('c',f1Sweep(Array.from({length:7},(_,j)=>({x:-h+h*j/3,y:era===-12?.44:.42,s:s0+.02,c:.20,a:.22,t:.014,k:.05}))));
@@ -3694,6 +3721,7 @@ function f1Parts(id){const F=F1C[id],D=F1P[id],{L,W,f,a,era,ck,r,tw,e}=F,B={},hy
   // egzoz
   {const T=(x,y,s,q,up=0)=>{const R=(k,z)=>Array.from({length:18},(_,j)=>{const t=j/18*2*Math.PI;return[x+Math.cos(t)*k,y+Math.sin(t)*k+up*z,s+z]});add('m',f1Skin([R(q,-.16),R(q,0),R(q*.88,0),R(q*.86,-.05)],{cap:0}));add('h',f1Skin([R(q*.88,-.03),R(.001,-.03)],{cap:0,dir:[0,0,1]}))};
     if(era===-12){for(const x of[-.17,.17])T(x,.24,3.98,.034);X.ex=[[-.17,.24,4.02],[.17,.24,4.02]]}else if(era<20){for(const x of[-1,1])T(x*.20,.53,3.42,.036,.25);X.ex=[[-.20,.54,3.46],[.20,.54,3.46]]}else{T(0,F.eng.at(-1)[2]+.055,F.spi.at(-1)[0]+.10,.052);T(-.075,F.eng.at(-1)[2]+.03,F.spi.at(-1)[0]+.04,.018);T(.075,F.eng.at(-1)[2]+.03,F.spi.at(-1)[0]+.04,.018);X.ex=[[0,F.eng.at(-1)[2]+.055,F.spi.at(-1)[0]+.14]]}}
+  if(F.hf){const g=mgG(B.p),l=[[],[]],A=g.attributes;for(let i=0;i<A.position.count;i+=3)l[A.position.getX(i)+A.position.getX(i+1)+A.position.getX(i+2)>1e-5?1:0].push(i,i+1,i+2);const Q=l.map(x=>{const o=new THREE.BufferGeometry();for(const n of['position','normal','uv']){const a=A[n],d=a.itemSize,t=new Float32Array(x.length*d);x.forEach((v,i)=>{for(let j=0;j<d;j++)t[i*d+j]=a.array[v*d+j]});o.setAttribute(n,new THREE.BufferAttribute(t,d))}return o});B.p=[Q[0]];(B[F.hf]=B[F.hf]||[]).push(Q[1])}
   const O={};for(const k in B)O[k]=geo('f1p'+id+k,()=>mgG(B[k]).translate(0,0,-L/2));if(X.ws)X.ws=geo('f1p'+id+'ws',()=>X.ws.translate(0,0,-L/2));return{G:O,X}}
 const f1Ac=c=>MC['f1'+c]||(MC['f1'+c]=new THREE.MeshPhysicalMaterial({color:c,metalness:.3,roughness:.36,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.2}));
 // lastik ve jant: i 0 ön, 1 arka; sd dış yüzün yönü
@@ -5781,7 +5809,7 @@ const ENGOF=(()=>{const m={};for(const[t,l]of Object.entries({
   v10:'huracan r8 mf5',v10v:'viper',v10h:'lfa',v12:'f812 laferrari aventador revuelto countach db11 huayra zonda',v12q:'phantom cullinan s680 contgt',w16:'yildirim veyron divo bolide',
   i4s:'tilki megrs i30n arteon scirocco formentor typer evo tt mini',i4h:'ruzgar mx5 ae86',b4:'wrx gr86',rot:'rx7',i3:'clio taliant sandero stepway fiesta corsa astra p208 c3 polo yaris mini5 i8',
   d4:'atmaca egea doblo linea megane symbol kangoo courier transit p3008 c5ax passat caddy transporter hilux l200 vito sprinter',d6:'touareg amarok',old4:'favorit sahin tdogan kartal131 murat131 anadol',
-  ev:'cart togg t10f taycan seres3 fortwo f500e lq model3 models modely modelx cybertruck ioniq5 etron',bk4:'dogan',duc:'duc899',f1v10:'f2004 mp420',f1h:'w11 rb19 sf25 mcl39',f1t:'mp44'}))for(const c of l.split(' '))m[c]=t;return m})();
+  ev:'cart togg t10f taycan seres3 fortwo f500e lq model3 models modely modelx cybertruck ioniq5 etron',bk4:'dogan',duc:'duc899',f1v10:'f2004 mp420',f1h:'w11 rb19 sf25 mcl39 mcl40 w17 rb22 sf26 fw48 vcarb03 amr26 vf26 r26 a526 mac26',f1t:'mp44'}))for(const c of l.split(' '))m[c]=t;return m})();
 const engOf=id=>ENGOF[id]||'i4';
 // elektrikli: dişli ve sürücü tınısı, egzozu yoktur
 function*engEv(rp,ld,sd){const l=new Float32Array(ES.SN),q=new Float32Array(ES.SN),nC=Math.max(4,Math.round(ES.SN/ES.SR*rp/60)),O=[[6,.5,0],[12,.34,.3],[23,.3,.7],[24,.22,.1],[46,.12,.5],[72,.05,.2]],r=nC*ES.SR/ES.SN*60;for(const[o,a,p]of O){const w=2*Math.PI*o*nC/ES.SN,f=o*r/60;if(f>9000)continue;const g=a*(.35+.65*ld)/(1+(f/3800)**2),v=2*Math.PI*3/ES.SN;for(let i=0;i<ES.SN;i++){const x=Math.sin(w*i+.35*Math.sin(v*i+p*6))*g;l[i]+=x;q[i]+=x*(1-.25*p)}yield}
@@ -6372,7 +6400,7 @@ let gV='',gB=-1,gQ='',gC='all',gA=false;
 const brOf=k=>GB.findIndex(x=>x.l.includes(k)),canBuy=k=>!owns(k)&&(PRICE[k]||0)<=prog.money;
 const inCls=(k,c)=>c==='all'||(c==='a'?canBuy(k):(CARCAT[k]||'e')===c);
 const kmh=k=>Math.round(CARS[k].max*(1+.04*lvl(k,'motor'))*3.6)+' km/s';
-const carB=(k,my)=>`<button data-k="car" data-v="${k}" class="${sel.car===k?'on':''}${owns(k)&&!my?' own':''}">${my?CARS[k].name:mdl(k)}<small>${my?CATS[CARCAT[k]||'e']:owns(k)?'✓ Senin':`<span class="lk">🔒 </span><span${canBuy(k)?' class="cash"':''}>${fmt(PRICE[k])}</span>`} · ${kmh(k)}</small></button>`;
+const carB=(k,my)=>`<button data-k="car" data-v="${k}" class="${sel.car===k?'on':''}${owns(k)&&my!==1?' own':''}">${my?CARS[k].name:mdl(k)}<small>${my===1?CATS[CARCAT[k]||'e']:owns(k)?'✓ Senin':`<span class="lk">🔒 </span><span${canBuy(k)?' class="cash"':''}>${fmt(PRICE[k])}</span>`} · ${kmh(k)}</small></button>`;
 const statL=()=>{const S=stats();return `<div class="stat"><span class="rl"><b>${S.name}</b> <span>${S.d.replace(/^(?=\d)/,'Gerçeği ').replace(/(\d)\.(\d)/,'$1,$2')}</span></span><span>Azami hız <b>${Math.round(S.max*3.6)} km/s</b></span><span>Şanzıman <b>${vtTxt(sel.car)}</b> ${VTA[vtOf(sel.car)[1]]}</span><span>Hızlanma${sbar(S.acc/26)}</span><span>Yol tutuş${sbar(S.steer*S.grip/1.7)}</span></div>`};
 const garBr=l=>`<div class="row cars">${l.map(k=>carB(k)).join('')}</div>${l.includes(sel.car)?statL():''}`;
 function garAll(){
@@ -6384,8 +6412,9 @@ function garAll(){
   return hd+`<div class="brg">${L.map(([x,i,l])=>`<button data-br="${i}" class="${gB===i?'op':''}${c===i?' cur':''}" aria-expanded="${gB===i}"><span>${x.n}</span><small>${l.length} ${gB===i?'▴':'▾'}</small></button>${gB===i?`<div class="brp">${garBr(l)}</div>`:''}`).join('')}</div>`}
 function garUI(){
   const N=Object.keys(CARS),my=N.filter(owns);if(!gV){gV=owns(sel.car)?'mine':'all';if(gV==='all')gB=brOf(sel.car)}
-  let o=`<div class="seg">${[['mine','Arabalarım',my.length+' araba'],['all','Bütün arabalar',GB.filter(x=>x.b).length+' marka, '+N.length+' araba']].map(([v,a,b])=>`<button data-gv="${v}" class="${gV===v?'on':''}" aria-pressed="${gV===v}">${a}<small>${b}</small></button>`).join('')}</div>`;
+  let o=`<div class="seg">${[['mine','Arabalarım',my.length+' araba'],['all','Bütün arabalar',GB.filter(x=>x.b).length+' marka, '+N.length+' araba'],['f1','F1',Object.keys(F1C).length+' araba']].map(([v,a,b])=>`<button data-gv="${v}" class="${gV===v?'on':''}" aria-pressed="${gV===v}">${a}<small>${b}</small></button>`).join('')}</div>`;
   if(gV==='mine')return o+`<div class="row cars">${my.sort((a,b)=>CLT.compare(CARS[a].name,CARS[b].name)).map(k=>carB(k,1)).join('')}${my.length<N.length?'<button data-gv="all" class="add">+ Yeni araba al<small>Bütün arabalara bak</small></button>':''}</div>`;
+  if(gV==='f1')return o+[['2026 sezonu',1],['Önceki sezonlar',0]].map(([t,e])=>{const l=Object.keys(F1C).filter(k=>!!F1C[k].y26===!!e);return `<div class="brs"><h3>${t}<small>${l.length} araba</small></h3><div class="row cars">${l.map(k=>carB(k,2)).join('')}</div>${l.includes(sel.car)?statL():''}</div>`}).join('');
   const op=[['all','Hepsi'],['a','Paramın yettikleri'],...Object.entries(CATS).filter(x=>x[0]!=='all')];
   return o+`<div class="gtl"><input id="carq" type="search" value="${gQ.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')}" placeholder="Marka, model ara" aria-label="Araba ara" autocomplete="off" spellcheck="false" enterkeyhint="search"><select id="ccls" aria-label="Araba sınıfı">${op.map(([k,v])=>`<option value="${k}"${gC===k?' selected':''}>${v}${k==='a'?'':` (${N.filter(x=>inCls(x,k)).length})`}</option>`).join('')}</select></div><div id="clist">${garAll()}</div>`}
 // a öğesini (ve altındaki z öğesini) kartın üstü ile alttaki Başla çubuğu arasında görünür yapar
@@ -6406,7 +6435,7 @@ $('opts').addEventListener('keydown',e=>{if(e.target.id==='carq'&&e.key==='Enter
 const engUI=()=>engOf(sel.car)==='ev'?'<p class="sub" style="margin:8px 2px">Elektrikli araba: egzozu yok, motoru sessizdir.</p>':`<div class="row"><button data-eng="1" style="flex:1">🔊 Egzozu dinle<small>${matchMedia('(pointer:coarse)').matches?'Yolda ARA GAZ düğmesiyle de gaz verebilirsin':'R tuşunu basılı tutarak da gaz verebilirsin'}</small></button></div>`;
 $('opts').addEventListener('click',e=>{if(e.target.closest('[data-eng]'))engDemo()});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.tab;gView();renderMenu()});
-const FCOL={i20:'#f2f4f3',korando:'#0b0c0d',mbA200:'#f1f3f4',superb:'#f3f5f6',gtr:'#55656c',p911ts:'#43474d',aventador:'#46e00f',duc899:'#b8040b',mp44:'#f2f2ee',f2004:'#d0121b',mp420:'#c3c7cc',w11:'#1a1c20',rb19:'#1b2a52',sf25:'#c40f18',mcl39:'#ff7a00'};
+const FCOL={i20:'#f2f4f3',korando:'#0b0c0d',mbA200:'#f1f3f4',superb:'#f3f5f6',gtr:'#55656c',p911ts:'#43474d',aventador:'#46e00f',duc899:'#b8040b',mp44:'#f2f2ee',f2004:'#d0121b',mp420:'#c3c7cc',w11:'#1a1c20',rb19:'#1b2a52',sf25:'#c40f18',mcl39:'#ff7a00',mcl40:'#ff7a00',w17:'#b9bfc4',rb22:'#16275c',sf26:'#d00d14',fw48:'#0b3aa6',vcarb03:'#f1f3f5',amr26:'#04604f',vf26:'#f0f1f2',r26:'#a9adb1',a526:'#0a5bc4',mac26:'#e4e6e8'};
 function cuSw(a,b){const m=sel.cu||(sel.cu={});if(owns(a)){const c=cuGet();for(const k in c)if(k!=='col2'&&!ownsMod(k,c[k]))delete c[k];if(JSON.stringify(m[a])!==JSON.stringify(c))delete m[a];m[a]=c}else delete m[a];cuPut(b)}
 function carCol(a,b){cuSw(a,b);const m=sel.cols||(sel.cols={});m[a]=sel.color;if(!FCOL[a])sel.base=sel.color;sel.color=m[b]||FCOL[b]||sel.base||sel.color}
 $('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(atClick(b))return;if(b.dataset.net){netClick(b);return}if(b.dataset.acc){accClick(b.dataset.acc);return}if(b.dataset.up){buyUp(b.dataset.up);return}
