@@ -10,9 +10,11 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gece Otoyolu"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 <meta name="claude:search" content="Tarayıcıda oynanan 3D bir araba oyunu. Oyuncu garajda 203 arabadan birini seçer (Mercedes A 200, SsangYong Korando ve Hyundai i20 videolardan ölçülerek çizilmiştir) ve hayalî sahil şehri Mercan Körfezi'nde sürer: gökdelenler arasından geçen uzun üst geçişler, asma köprü, marina, plaj, renkli oteller, dükkânlar, tünel ve villalar. Karşı yön solda, bariyerin arkasında akar. Hava, mevsim ve saat rastgele başlar, sürerken yavaş yavaş değişir: güneş, bulut, yağmur, kar, dört mevsim, gün batımı ve gece. Hızlandıkça görüntü akar, arabanın arkasında rüzgâr izi, nitroda mavi alev çıkar; bariyere çarpınca araba seker. Kır haritaları: Anadolu otoyolu, Kapadokya, karlı dağ geçidi. Modlar: makas, polis kaçışı, 3 km yarış, yolculuk, parkur, drift. HGS gişeleri, dinlenme tesisi, benzin, radar, polis çevirmesi, yol çalışması, radyo, modifiye, görevler, liderlik tablosu, çevrimiçi oda ve arkadaş listesi vardır. Telefonda ekrandaki tuşlarla oynanır.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:Rubik;font-weight:300 900;font-display:swap;src:url(lib/rubik-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+20,U+A0,U+100-130,U+132-151,U+154-161,U+164-17F,U+192,U+1FC-1FF,U+218-21B,U+237,U+2BC,U+2C7,U+2DD,U+300-301,U+303-304,U+308,U+1E80-1E85,U+1E9E,U+1EF2-1EF3,U+2020,U+20AA,U+20AE,U+20B4,U+20B8-20B9,U+20BD}
+@font-face{font-family:Rubik;font-weight:300 900;font-display:swap;src:url(lib/rubik-latin-wght-normal.woff2) format('woff2');unicode-range:U+20-7E,U+A0-FF,U+131,U+152-153,U+2BC,U+2C6,U+2DA,U+2DC,U+300-301,U+303-304,U+308,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2212,U+2215}
+@font-face{font-family:Bungee;font-weight:400;font-display:swap;src:url(lib/bungee-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+20,U+A0,U+100-130,U+132-151,U+154-17E,U+18F,U+192,U+1A0-1A1,U+1AF-1B0,U+1CD-1DC,U+1E6-1E7,U+218-21B,U+237,U+251,U+259,U+261,U+2BC,U+2BE-2BF,U+2C7-2CC,U+2DD,U+300-301,U+303-304,U+308-309,U+323,U+1E0C-1E0F,U+1E20-1E21,U+1E24-1E25,U+1E2A-1E2B,U+1E36-1E3B,U+1E42-1E49,U+1E5A-1E63,U+1E6C-1E6F,U+1E80-1E85,U+1E8E-1E8F,U+1E92-1E93,U+1E97,U+1E9E,U+1EF2-1EF9,U+2020,U+20A1,U+20A4,U+20A6-20A7,U+20AB,U+20B1-20B2,U+20B5,U+20B9-20BA,U+20BD,U+2113}
+@font-face{font-family:Bungee;font-weight:400;font-display:swap;src:url(lib/bungee-latin-400-normal.woff2) format('woff2');unicode-range:U+20-7E,U+A0-AC,U+AE-FF,U+131,U+152-153,U+1D5-1D8,U+1DB-1DC,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+300-304,U+308-309,U+323,U+1EA0-1EA1,U+1EA4-1EAD,U+1EB8-1EB9,U+1EBE-1EC7,U+1ECC-1ECD,U+1ED0-1ED9,U+2002,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
 :root{color-scheme:dark;--bg:#14121f;--ink:#f4efe6;--acc:#ff7a1a;--sup:#2f2a4a;--card:#14121fe8}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
@@ -178,7 +180,6 @@ body.foto #hud,body.foto #mini,body.foto #gauge,body.foto #tools,body.foto #pad,
 @media (pointer:coarse) and (orientation:portrait) and (max-height:600px){#mini,#gauge{width:82px;height:82px}#tools{gap:4px!important}#tools button{width:38px!important;min-height:38px!important}}
 @media (pointer:coarse){#end:not(.hide)~#tools,#end:not(.hide)~#pad{display:none!important}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
 <canvas id="c"></canvas><div id="netcv"></div><div id="fx"></div><div id="bootw">Garaj hazırlanıyor…</div>
@@ -221,14 +222,29 @@ body.foto #hud,body.foto #mini,body.foto #gauge,body.foto #tools,body.foto #pad,
   <div class="pl"><div id="whl" aria-label="Direksiyon"><i></i><b></b></div><button id="bl" class="st" aria-label="Sola">◀</button><button id="br" class="st" aria-label="Sağa">▶</button><button id="bk" class="rnd" aria-label="Korna">KORNA</button><button id="brv" class="rnd" aria-label="Ara gaz">ARA<br>GAZ</button><button id="gdn" class="rnd ge" aria-label="Vites düşür">VİTES<b>−</b></button><button id="gup" class="rnd ge" aria-label="Vites yükselt">VİTES<b>+</b></button></div>
   <div class="pr"><button id="bn" class="rnd">NİTRO</button><button id="bhb" class="rnd">EL<br>FRENİ</button><button id="bb" class="ped" aria-label="Fren">FREN</button><button id="bg" class="ped" aria-label="Gaz">GAZ</button></div>
 </div>
-<script type="module">
-import * as THREE from 'three';
-import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
-import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
-import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+<script>
+// açılış bekçisi: oyun açılamazsa "Garaj hazırlanıyor…" yazısında sessizce kalmaz, nedenini yazar
+(function(){
+  var ok=false,bad=false;
+  function el(){return document.getElementById('bootw')}
+  function fail(why){if(ok||bad||!el())return;bad=true;var d=document.createElement('div');d.id='bootx';d.className='ov';d.style.zIndex=98;
+    d.innerHTML='<div class="card"><h2>Oyun açılamadı</h2><p id="bootm"></p><p class="sub" id="boote" style="word-break:break-word"></p><button class="big" id="bootr">Tekrar dene</button></div>';
+    document.body.appendChild(d);el().style.display='none';document.getElementById('menu').style.visibility='hidden';
+    document.getElementById('bootm').textContent=why==='dosya'?'Oyun dosyası inmedi. İnternetini kontrol edip tekrar dene.':'Olmazsa bu ekranın görüntüsünü gönder:';
+    document.getElementById('boote').textContent=why==='dosya'?'':String(why).slice(0,300)+' · '+navigator.userAgent.slice(0,160);
+    document.getElementById('bootr').onclick=function(){location.reload()}}
+  window.bootFail=fail;window.bootOK=function(){ok=true;var d=document.getElementById('bootx');if(d){d.parentNode.removeChild(d);document.getElementById('menu').style.visibility=''}};
+  window.addEventListener('error',function(e){if(e.message)fail(e.message+(e.lineno?' ('+e.lineno+')':''))});
+  setTimeout(function(){if(!ok&&!bad&&el())el().textContent='İnternet yavaş, oyun hâlâ iniyor…'},15000);
+  // eski telefon tarayıcılarında olmayan küçük işlevler
+  if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Array.isArray(r)?r[0]:r||0;if(w<0){x+=w;w=-w}if(h<0){y+=h;h=-h}r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
+  [Array,String].forEach(function(C){if(!C.prototype.at)Object.defineProperty(C.prototype,'at',{configurable:true,writable:true,value:function(i){i=Math.trunc(i)||0;return this[i<0?this.length+i:i]}})});
+})();
+</script>
+<script type="module" onerror="bootFail('dosya')">
+// 3D kütüphanesi oyunun kendi klasöründe (three 0.170.0 + eklentiler): başka siteye bağlı kalmaz
+import * as THREE from './lib/three-0.170.0.js';
+import {RoomEnvironment,mergeGeometries,EffectComposer,RenderPass,OutputPass,ShaderPass} from './lib/three-0.170.0.js';
 {
 // v33: oyunun kendi Math'i; çevrimiçi yol kurulurken random herkeste aynı tohumdan gelir (sd/sdOff)
 const Math=Object.create(globalThis.Math,{random:{value:globalThis.Math.random,writable:true}});
@@ -6467,7 +6483,7 @@ function sheet(){const p=MOB&&innerHeight>innerWidth&&innerWidth<=820;$('menu').
 const shOn=()=>MOB&&st==='menu'&&innerHeight>innerWidth&&innerWidth<=820;
 if(MOB)addEventListener('resize',sheet);
 const snap=()=>window.claude?.hot?.snapshot?.(()=>({sel}));
-const boot=d=>{if(d?.sel)Object.assign(sel,d.sel);if(!plateOK(sel.plate||''))sel.plate='';sel.radio=String(sel.radio??'1');misInit();hudCol();renderMenu();reset();setMute(false);requestAnimationFrame(t=>{loop(t);$('bootw').remove()});snap();checkDaily();netWarm();accInit();try{const o=(new URLSearchParams(location.search).get('oda')||'').toUpperCase();if(/^[A-Z]{4}$/.test(o)){tab='net';netJoin(o,1);history.replaceState(null,'',location.pathname)}}catch(e){}};
+const boot=d=>{if(d?.sel)Object.assign(sel,d.sel);if(!plateOK(sel.plate||''))sel.plate='';sel.radio=String(sel.radio??'1');misInit();hudCol();renderMenu();reset();setMute(false);requestAnimationFrame(t=>{loop(t);window.bootOK?.();$('bootw')?.remove()});snap();checkDaily();netWarm();accInit();try{const o=(new URLSearchParams(location.search).get('oda')||'').toUpperCase();if(/^[A-Z]{4}$/.test(o)){tab='net';netJoin(o,1);history.replaceState(null,'',location.pathname)}}catch(e){}};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>
