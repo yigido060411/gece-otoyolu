@@ -1,5 +1,5 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Oda denemesi</title>
-<style>body{font:14px monospace;background:#111;color:#ddd}iframe{width:480px;height:270px;border:1px solid #555}</style></head><body>
+<style>pre{white-space:pre-wrap}body{font:14px monospace;background:#111;color:#ddd}iframe{width:480px;height:270px;border:1px solid #555}</style></head><body>
 <div>Geçici deneme sayfası: iki oyuncu, çizim kapalı, gerçek sunucu.</div><div id="fr"></div><pre id="log"></pre>
 <script src="cizimsiz.js"></script>
 <script>
@@ -28,7 +28,7 @@ function olcer(){const r={n:0,normal:0,et:0,etMax:0,model:0,kn:0,kf:0,on:0,of:0,
 const hal=C=>C.ad+' '+C.ev("[st,'harita',sel.map,'z',P.z|0,'hız',P.v.toFixed(1),'can',$('hp').textContent,'çarpma',CTX.cr,'para',P.cash|0,'kare',CTX.fr,'gecikme',Math.round(NET.rtt)+'ms'].join(' ')");
 async function sure(A,B,sn,O,f){const t0=performance.now();let i=0;while(performance.now()-t0<sn*1000){sur(A,i,38);sur(B,i,36);if(i%3===0)O.bak(A,B);f?.(i,(performance.now()-t0)/1000);i++;await bek(100)}}
 (async()=>{try{H=await(await fetch('../index.html',{cache:'no-store'})).text();
-  const A=await ac('BİLGİSAYAR',0),B=await ac('TELEFON',1);
+  const A=await ac('BİLGİSAYAR',0),B=await ac('TELEFON',1);if(Q.get('qa'))A.ev(`sel.mq='man';sel.q='${Q.get('qa')}'`);if(Q.get('qb'))B.ev(`sel.mq='man';sel.q='${Q.get('qb')}'`);log('kalite',A.ev('sel.q'),B.ev('sel.q'));
   A.ev("netJoin('')");let t=await ol(()=>A.ev('NET.room'),150000,'oda kurma');const kod=A.ev('NET.room');log('oda kuruldu',kod,t+' ms');
   B.ev(`netJoin('${kod}')`);t=await ol(()=>B.ev('NET.room')===kod&&A.ev('NET.players.size')===1,20000,'katılma');log('katıldı',t+' ms');
   A.ev(`sel.map='${MAP}';netGo()`);await ol(()=>A.ev('st')==='play'&&B.ev('st')==='play',40000,'birlikte başlama');log('ikisi de sürüyor',A.ev('gt().toFixed(1)'),B.ev('gt().toFixed(1)'));
