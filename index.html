@@ -205,7 +205,7 @@ body.lite #gauge{filter:none}body.lite #fx{display:none}
   <div class="tabs" id="tabs"><button data-tab="garaj">Garaj</button><button data-tab="atl">Atölye</button><button data-tab="yol">Yol ve mod</button><button data-tab="gorev">Görevler</button><button data-tab="ark">Arkadaş</button><button data-tab="net">Çevrimiçi</button><button data-tab="hesap">Hesap</button><button data-tab="ayar">Ayarlar</button></div>
   <div id="opts"></div>
   <div id="lb"><h3 id="lbt">Liderlik tablosu</h3><label style="font-size:13px;opacity:.8">Oyuncu adın <input id="nick" maxlength="16" autocomplete="off"></label><ol id="lbl"></ol><p class="keys" id="lbn"></p></div>
-  <p class="keys">← → direksiyon · ↑ gaz · ↓ fren · R ara gaz · Shift nitro · K korna · P duraklat · C kamera · E/Q vites · Boşluk el freni (drift) · Z/X sinyal · F in/bin · H kaput · M ses</p>
+  <p class="keys">← → direksiyon · ↑ gaz · ↓ fren · R ara gaz · Shift nitro · K korna · P duraklat · C kamera · E/Q vites · G debriyaj (bir kez vur, drift başlar) · Boşluk el freni · Z/X sinyal · F in/bin · H kaput · M ses</p>
   <p class="keys" id="res"></p>
   <div class="foot"><p id="buyinfo" class="hide"></p><div class="gorow"><button class="big" id="go">Başla</button><button id="undo" class="hide">Vazgeç</button></div></div>
 </div></div>
@@ -225,7 +225,7 @@ body.lite #gauge{filter:none}body.lite #fx{display:none}
 <button id="phb" class="hide">📷 Fotoğraf çek</button><div id="phw" class="hide"></div>
 <div id="pad">
   <div class="pl"><div id="whl" aria-label="Direksiyon"><i></i><b></b></div><button id="bl" class="st" aria-label="Sola">◀</button><button id="br" class="st" aria-label="Sağa">▶</button><button id="bk" class="rnd" aria-label="Korna">KORNA</button><button id="brv" class="rnd" aria-label="Ara gaz">ARA<br>GAZ</button><button id="gdn" class="rnd ge" aria-label="Vites düşür">VİTES<b>−</b></button><button id="gup" class="rnd ge" aria-label="Vites yükselt">VİTES<b>+</b></button></div>
-  <div class="pr"><button id="bn" class="rnd">NİTRO</button><button id="bhb" class="rnd">EL<br>FRENİ</button><button id="bb" class="ped" aria-label="Fren">FREN</button><button id="bg" class="ped" aria-label="Gaz">GAZ</button></div>
+  <div class="pr"><button id="bn" class="rnd">NİTRO</button><button id="bhb" class="rnd">DRİFT</button><button id="bb" class="ped" aria-label="Fren">FREN</button><button id="bg" class="ped" aria-label="Gaz">GAZ</button></div>
 </div>
 <script>
 // açılış bekçisi: oyun açılamazsa "Garaj hazırlanıyor…" yazısında sessizce kalmaz, nedenini yazar
@@ -5671,7 +5671,7 @@ function nitroTick(dt){const on=!!P.N&&st==='play'||GC2.fl>0&&st==='menu';flK+=(
 // ---- bariyere çarpınca sekme: burun içeri döner, araba yan şeride doğru kayar
 function wallHit(dt){P.wc=Math.max(0,(P.wc||0)-dt);P.bT=Math.max(0,(P.bT||0)-dt);const w=9.5,c=5.6;P.ykv=(P.ykv||0)+(-w*w*(P.yk||0)-c*(P.ykv||0))*dt;P.yk=(P.yk||0)+P.ykv*dt;P.rkv=(P.rkv||0)+(-160*(P.rk||0)-9*(P.rkv||0))*dt;P.rk=(P.rk||0)+P.rkv*dt;
   const lim=Math.max(5.6,7.33-P.w/2);if(Math.abs(P.x)<=lim)return;const s=Math.sign(P.x),vh=Math.max(0,P.vx*s);P.x=s*lim;if(s>0&&RESTS.some(r=>(P.z<r.z+3&&P.z>r.z-41)||(P.z<r.z-163&&P.z>r.z-207))){P.vx=Math.min(0,P.vx);return}if(P.wc>0){P.vx=-s*Math.max(2.2,Math.abs(P.vx)*.5);return}
-  const f=Math.min(1,P.v/22);P.vx=-s*(1.2+f*(5.4+P.v*.045)+vh*.3);P.bT=.55*f;P.wc=.32;P.ykv+=s*(1.1+Math.min(1.5,P.v*.022)+vh*.05)*f;P.rkv-=s*(1.1+vh*.12)*f;P.v*=1-.07*f-Math.min(.09,vh*.010);P.drift=false;shake=Math.max(shake,.10+.20*f);
+  const f=Math.min(1,P.v/22);P.vx=-s*(1.2+f*(5.4+P.v*.045)+vh*.3);P.bT=.55*f;P.wc=.32;P.ykv+=s*(1.1+Math.min(1.5,P.v*.022)+vh*.05)*f;P.rkv-=s*(1.1+vh*.12)*f;P.v*=1-.07*f-Math.min(.09,vh*.010);P.drift=false;P.dk=0;shake=Math.max(shake,.10+.20*f);
   const n=6+(f*14|0);for(let i=0;i<2;i++)burst(P.x+s*P.w/2,.45+i*.25,P.z-P.l*.38+i*P.l*.5,i?'#ffd98a':'#ffb347',n);if(AC){const g=.25+.35*f;noiseHit(g,.22,AC.currentTime,sfxG,300);tone(92,'sine',g*.9,.22,AC.currentTime,sfxG,44);tone(430+Math.random()*90,'triangle',g*.35,.35,AC.currentTime,sfxG,190);tone(1150+Math.random()*300,'square',g*.06,.18)}}
 // ---- kamera: hız arttıkça geniş açı, alçalma, hafif titreme; virajda içeri bakış
 let cKv=0,cSh=0;const gearK={n:0};
@@ -6187,9 +6187,9 @@ function pUpdate(dt){const Q=PQ,q=PST,c=P.c,F=q.F;elapsed+=dt;q.t+=dt;
   q.pit=pInPit(q.s)&&q.e>Q.hw[q.pi]+3.1;if(q.pit&&P.v>22.2)P.v=Math.max(22.2,P.v-40*dt);
   if(N)P.nitro=Math.max(0,P.nitro-c.nd*.45*dt);if(P.nitro<=0&&!P.nlock){P.nlock=1;popup('BATARYA BİTTİ')}P.nitro=Math.min(100,P.nitro+(Bk&&V>20?9:1.4)*dt);if(P.nlock&&P.nitro>=30)P.nlock=0;
   // yön: direksiyon eğriliği, tutunma sınırı, kayma
-  const sa=SA(),km=Math.min(CARS[sel.car].kind==='f1'?1/9:1/6.5,F.lat(V)*wet*1.10/Math.max(1,V*V)),kt=sa*km*(HB?1.7:1);P.k=(P.k||0)+(kt-(P.k||0))*Math.min(1,dt*(Math.abs(kt)>Math.abs(P.k||0)?5.2:9));
-  P.th+=P.v*P.k*dt;let b=Math.atan2(Math.sin(P.th-P.ph),Math.cos(P.th-P.ph));const mr=lat/Math.max(3,V),ch=Math.max(-mr*dt,Math.min(mr*dt,b));P.ph+=V<3?b:ch;b-=V<3?b:ch;const bl=.42;if(Math.abs(b)>bl){P.th-=Math.sign(b)*(Math.abs(b)-bl);b=Math.sign(b)*bl}if(!sa||Math.sign(sa)!==Math.sign(b))P.th-=b*Math.min(1,dt*2.6);
-  if(V>8)P.v-=Math.sign(P.v)*Math.abs(b)*lat*.75*dt;P.bt=b;P.yaw=Math.abs(b)>.10?-b*2.4:0;P.drift=Math.abs(b)>.16;
+  const sa=SA(),km=Math.min(CARS[sel.car].kind==='f1'?1/9:1/6.5,F.lat(V)*wet*1.10/Math.max(1,V*V)),kt=sa*km*(HB?1.7:1),dk=sf===3?(P.dk=0):driftTick(dt,V,sa,G||N,Bk,9);P.k=(P.k||0)+(kt-(P.k||0))*Math.min(1,dt*(Math.abs(kt)>Math.abs(P.k||0)?5.2:9));
+  if(!dk)P.th+=P.v*P.k*dt;let b=Math.atan2(Math.sin(P.th-P.ph),Math.cos(P.th-P.ph));if(dk){const pr=sa*Math.min(lat*.92/Math.max(3,V),V/8.5);P.ph+=pr*dt;P.th=P.ph+b+((sa?sa*.52:dk*.26)-b)*Math.min(1,dt*3.4);b=Math.atan2(Math.sin(P.th-P.ph),Math.cos(P.th-P.ph));P.k=pr/Math.max(3,V)}else{const mr=lat/Math.max(3,V),ch=Math.max(-mr*dt,Math.min(mr*dt,b));P.ph+=V<3?b:ch;b-=V<3?b:ch;const bl=.42;if(Math.abs(b)>bl){P.th-=Math.sign(b)*(Math.abs(b)-bl);b=Math.sign(b)*bl}if(!sa||Math.sign(sa)!==Math.sign(b))P.th-=b*Math.min(1,dt*2.6)}
+  if(V>8)P.v-=Math.sign(P.v)*Math.abs(b)*lat*(dk?.22:.75)*dt;P.bt=b;P.yaw=Math.abs(b)>.10?-b*2.4:0;P.drift=Math.abs(b)>.16;
   P.vx=Math.max(-9,Math.min(9,sa*2+P.k*V*V*.12));P.x+=Math.cos(P.ph)*P.v*dt;P.z+=Math.sin(P.ph)*P.v*dt;
   if(Math.abs(b)>.16&&V>14||sf>1&&sf<4&&V>12){P.smk+=dt;if(P.smk>.045){P.smk=0;const o=P.l*.36,w=.75;for(const u of[-1,1])smoke(P.x-Math.cos(P.th)*o-Math.sin(P.th)*w*u,P.z-Math.sin(P.th)*o+Math.cos(P.th)*w*u)}}
   if(AC)scrG.gain.setTargetAtTime(sf<2&&V>10?Math.min(.16,Math.max(0,Math.abs(b)-.05)*1.1+(Bk&&V>40?.03:0)):0,AC.currentTime,.05);if(sf===1||sf===3)shake=Math.max(shake,Math.min(.10,V*.0016));
@@ -6210,7 +6210,7 @@ function pPos(){const m=pMe();return 1+PST.cars.filter(c=>c.fin||pProg(c)>m).len
 function pWall(dt){const Q=PQ,q=PST,i=q.pi,m=P.w/2+.25;let hi=Q.bL[i]-m,lo=-(Q.bR[i]-m);const run=PRUN.some(r=>{let d=q.s-r[0];if(d>Q.L/2)d-=Q.L;return d>-r[3]*.55&&d<r[4]*.6&&(r[1]>0?q.e>0:q.e<0)});if(run){hi-=1.3;lo+=1.3}
   if(pInPit(q.s)){const w=Q.hw[i]+3.1;if(q.e>w)lo=w+m;else hi=w-m}
   if(q.e<=hi&&q.e>=lo)return;const sd=q.e>hi?1:-1,e=sd>0?hi:lo;P.x=Q.x[i]+Q.tz[i]*e+Q.tx[i]*(q.s-i*Q.ds>Q.L/2?0:Math.max(-2,Math.min(2,q.s-i*Q.ds)));P.z=Q.z[i]-Q.tx[i]*e+Q.tz[i]*(q.s-i*Q.ds>Q.L/2?0:Math.max(-2,Math.min(2,q.s-i*Q.ds)));q.e=e;
-  const d=Math.atan2(Math.sin(P.ph-Q.th[i]),Math.cos(P.ph-Q.th[i])),vn=-Math.sin(d)*P.v*sd;if(vn<=0)return;const f=Math.min(1,vn/28);const nd=d*-.18;if(Math.abs(d)<1.57){P.ph=Q.th[i]+nd;P.th=Q.th[i]+nd*.6}else P.ph=P.th=Q.th[i]+Math.PI;P.v*=Math.max(.12,1-f*1.05-.03);P.k=0;
+  const d=Math.atan2(Math.sin(P.ph-Q.th[i]),Math.cos(P.ph-Q.th[i])),vn=-Math.sin(d)*P.v*sd;if(vn<=0)return;P.dk=0;const f=Math.min(1,vn/28);const nd=d*-.18;if(Math.abs(d)<1.57){P.ph=Q.th[i]+nd;P.th=Q.th[i]+nd*.6}else P.ph=P.th=Q.th[i]+Math.PI;P.v*=Math.max(.12,1-f*1.05-.03);P.k=0;
   if((P.wc||0)<clock){P.wc=clock+.25;shake=Math.max(shake,.08+.45*f);burst(P.x,.5,P.z,'#ffd98a',6+(f*22|0));if(AC){noiseHit(.2+.5*f,.25,AC.currentTime,sfxG,300);tone(92,'sine',.2+.5*f,.24,AC.currentTime,sfxG,44)}if(f>.45)popup('BARİYER!')}}
 function pAI(r,dt){const Q=PQ,q=PST,n=Q.N,at=s=>pm(Math.round(s/Q.ds),n),i=at(r.s);if(r.rt>0){r.rt-=dt;return}
   const df=pm(q.s-r.s+Q.L/2,Q.L)-Q.L/2,gap=pMe()-pProg(r);let vt=Q.f1v[i]*r.sk*(1-.16*W.wet)*(1+Math.max(-.05,Math.min(.05,gap/9000)));if(r.fin)vt*=.6;
@@ -6385,6 +6385,11 @@ function over(msg,win){
 }
 function pause(){if(st==='play'){st='pause';$('warn').textContent='Duraklatıldı · P ile devam';$('bp').innerHTML='<i>▶</i><span>Devam</span>';if(AC)engG.gain.value=0}else if(st==='pause'){st='play';$('warn').textContent='';$('bp').innerHTML='<i>⏸</i><span>Duraklat</span>';if(NG())P.inv=Math.max(P.inv,2)}$('nexit').classList.toggle('hide',!(st==='pause'&&NG()))}
 
+// Debriyaja bir vuruş drifti başlatır, gaz ya da direksiyon sürdükçe devam eder. dk: yön (-1 sol, 1 sağ), 0 yok
+let dTap=0;
+function driftTick(dt,V,sa,G,B,v0){const t=dTap;dTap=0;if(P.foot){P.dk=0;return 0}
+  if(t&&V>v0&&(sa||G)){if(!P.dk){P.dk=sa?Math.sign(sa):P.yaw>0?-1:1;P.dT=0;P.shiftT=Math.max(P.shiftT,.10);P.rpm=1;if(AC)noiseHit(.12,.16,AC.currentTime,sfxG,900)}else P.dT=0}
+  if(P.dk){if(sa){P.dk=Math.sign(sa);P.dT=0}else P.dT+=dt*(G?1:3.5);if(V<v0*.6||B||P.dT>2.6)P.dk=0}return P.dk||0}
 function update(dt){
   if(PSM())return pUpdate(dt);
   const c=P.c,m=MAPS[sel.map];
@@ -6409,9 +6414,9 @@ function update(dt){
   if(P.v>max)P.v=Math.max(max,P.v-25*dt);P.v=Math.max(0,P.v);
   const ss=(6.5+P.v*.11)*c.steer,tgt=P.foot?0:SA()*ss*Math.min(1,P.v/6);
   const HB=K('hb')&&!P.foot&&P.v>12,stv=SA();
-  P.drift=HB||(P.drift&&Math.abs(P.yaw)>.12&&stv!==0&&P.v>12);
+  const dk=driftTick(dt,P.v,stv,G||N,B,12);P.drift=HB||!!dk||(!B&&P.drift&&Math.abs(P.yaw)>.12&&stv!==0&&P.v>12);
   P.vx+=(tgt*(P.bT>0?.4:1)-P.vx)*Math.min(1,dt*9*m.grip*(1-.17*W.wet-.24*W.cover)*c.grip*(P.drift?.2:1)*(P.bT>0?.24:1));
-  P.yaw+=((P.drift?-stv*.6-P.vx*.015:0)-P.yaw)*Math.min(1,dt*(P.drift?2.6:5));
+  P.yaw+=((P.drift?(dk&&!stv?-dk*.34:-stv*.6)-P.vx*.015:0)-P.yaw)*Math.min(1,dt*(P.drift?2.6:5));
   if(HB)P.v-=7*dt;
   if(Math.abs(P.yaw)>.17&&P.v>12){P.dpts+=P.v*Math.abs(P.yaw)*dt*4;P.smk+=dt;if(P.smk>.04){P.smk=0;smoke(P.x-.8,P.z+P.l/2-.6);smoke(P.x+.8,P.z+P.l/2-.6)}}
   else if(P.dpts>0){const pts=Math.round(P.dpts);if(pts>15&&sel.mode!=='race'){P.bonus+=pts;popup('DRIFT +'+pts);earn(Math.round(pts/6));misAdd('drift',pts)}P.dpts=0}
@@ -6570,7 +6575,7 @@ function frame(dt){
     P.mesh.visible=!(P.inv>0&&(clock*14|0)%2);
     if(P.handT>0)P.handT-=dt;
     poseInterior(P.mesh,Math.max(-1,Math.min(1,P.vx/9)),P.gear,P.handT>0,dt);
-    {const wr=P.mesh.userData.k?.r||.33;for(const c of P.mesh.children)if(c.userData.wheel){c.rotation.x-=P.v*dt/wr;if(c.userData.front)c.rotation.y=Math.max(-.45,Math.min(.45,P.vx*.05))}}
+    {const wr=P.mesh.userData.k?.r||.33,wt=st==='play'||st==='count'?-SA()*(P.foot?0:1)*(.52-.30*Math.min(1,Math.abs(P.v)/60)):0;P.wst=(P.wst||0)+(wt-(P.wst||0))*Math.min(1,dt*9);for(const c of P.mesh.children)if(c.userData.wheel){c.rotation.x-=P.v*dt/wr;if(c.userData.front)c.rotation.y=P.wst}}
     const hd=P.mesh.userData.hood;if(hd){P.hoodA+=((P.hoodOpen?1.05:0)-P.hoodA)*Math.min(1,dt*4);hd.rotation.x=hd.userData.base+P.hoodA;P.mesh.userData.eng.visible=P.hoodA>.05}
     cockpitTick(dt);if(LITE&&st!=='menu')mobBake(P.mesh);realTick(dt);engTick(dt);if(PSM())pPose(dt);
     if(PSM()){for(const m of[...flames,...RB,nglow,pglow])m.visible=false}else if(st!=='menu'){nitroTick(dt);ribTick(dt)}else if((popK>.05||GC2.fl>0||flK>.03)&&!P.foot)nitroTick(dt);else for(const m of[...flames,...RB,nglow,pglow])m.visible=false
@@ -6859,13 +6864,13 @@ $('go').onclick=()=>locked().length?buy():netGo();$('nexit').onclick=toMenu;$('u
 $('again').onclick=start;$('tomenu').onclick=toMenu;
 $('bp').onclick=pause;$('bc').onclick=()=>{camMode=(camMode+1)%6;popup(CAMS[camMode])};$('bf').onclick=toggleFoot;$('bh').onclick=toggleHood;$('bm').onclick=()=>{initAudio();setMute(!muted)};
 
-const KM={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'g',w:'g',ArrowDown:'b',s:'b',' ':'hb',Shift:'n',Control:'hb',r:'rv'};
+const KM={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'g',w:'g',ArrowDown:'b',s:'b',' ':'hb',Shift:'n',Control:'hb',r:'rv',g:'db'};
 $('opts').addEventListener('keydown',e=>{if(e.target.id==='netmsg'&&e.key==='Enter')netClick({dataset:{net:'say'}});if(e.target.id==='netcode'&&e.key==='Enter')netClick({dataset:{net:'join'}})});
 $('chatin').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){const t=e.target.value.trim();if(t)nsend({t:'chat',text:t});e.target.value='';e.target.blur();e.target.classList.add('hide')}else if(e.key==='Escape'){e.target.blur();e.target.classList.add('hide')}});
 addEventListener('keydown',e=>{if(PH.on){if(e.key==='Escape')phClose();return}if(/^(INPUT|SELECT)$/.test(e.target?.tagName))return;if(e.key==='Enter'&&NET.room&&st==='play'){const c=$('chatin');c.classList.remove('hide');c.focus();e.preventDefault();return}const k=e.key.length===1?e.key.toLowerCase():e.key;
   if(st==='mola'){if(k==='Escape'||k==='t'||k==='Enter')closeMola();return}
   if(k==='t')openMola();if(k==='v')radioNext(1);if(k==='-')setVol((sel.vol??7)-1);if(k==='+'||k==='=')setVol((sel.vol??7)+1);
-  if(KM[k]){if(st==='play'||st==='count')e.preventDefault();keys[KM[k]]=true}
+  if(KM[k]){if(st==='play'||st==='count')e.preventDefault();if(!e.repeat&&st==='play'&&(KM[k]==='hb'||KM[k]==='db'))dTap=1;keys[KM[k]]=true}
   if(k==='p'||k==='Escape')pause();
   if(k==='m'){initAudio();setMute(!muted)}
   if(k==='c'){camMode=(camMode+1)%6;popup(CAMS[camMode])}
@@ -6884,7 +6889,7 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(st==='play')pa
   const up=()=>{a0=null;const back=()=>{if(a0!=null)return;set(ang*.7);if(Math.abs(ang)>.02)requestAnimationFrame(back);else set(0)};back()};w.addEventListener('pointerup',up);w.addEventListener('pointercancel',up);w.addEventListener('lostpointercapture',up)}
 $('bk').addEventListener('pointerdown',e=>{e.preventDefault();initAudio();horn();$('bk').classList.add('on');setTimeout(()=>$('bk').classList.remove('on'),200)});
 for(const[id,k]of[['bl','l'],['br','r'],['bg','g'],['bb','b'],['bn','n'],['bhb','hb'],['brv','rv']]){
-  const b=$(id),on=e=>{e.preventDefault();initAudio();keys[k]=true;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}},off=()=>{keys[k]=false;b.classList.remove('on')};
+  const b=$(id),on=e=>{e.preventDefault();initAudio();keys[k]=true;if(k==='hb'&&st==='play')dTap=1;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}},off=()=>{keys[k]=false;b.classList.remove('on')};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);b.addEventListener('contextmenu',e=>e.preventDefault());
 }
 // ---------- telefon: tam ekran, kalite ayarı, eğerek sürme, düz vites düğmeleri, arka plan
