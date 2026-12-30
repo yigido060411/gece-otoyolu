@@ -398,7 +398,7 @@ async function loadProg(d){if(ACC.tk)return;const doc=d.doc('data/users/'+UID+'/
 // ---------- v29: oyuncu hesabı (sunucu: server/hesap.js). Para, arabalar ve ayarlar hesaba kaydolur.
 // Şifre sadece sunucuya gönderilir, bu cihazda saklanmaz; cihazda yalnızca giriş anahtarı (go3acc) durur.
 const accAPI=()=>SERVER_URL.replace(/^wss/,'https')+'/api/';
-const ACC={ad:'',tk:'',st:'',busy:0,f:''};
+const ACC={ad:'',tk:'',st:'',busy:0,f:'',kur:0,kod:'',kv:null}; // v40: kur: şifre yenileme ekranı açık, kod: az önce verilen kurtarma kodu (cihaza yazılmaz), kv: hesabın kodu var mı
 try{const a=JSON.parse(localStorage.getItem('go3acc')||'null');if(a&&typeof a.tk==='string'){ACC.ad=String(a.ad||'').slice(0,16);ACC.tk=a.tk}}catch(e){}
 const accKeep=()=>{try{ACC.tk?localStorage.setItem('go3acc',JSON.stringify({ad:ACC.ad,tk:ACC.tk})):localStorage.removeItem('go3acc')}catch(e){}};
 async function accReq(m,p,b){const c=new AbortController(),tm=setTimeout(()=>c.abort(),75000);
@@ -418,7 +418,7 @@ async function accSync(kind){const giris=kind==='giris';if(!ACC.tk)return;ACC.bu
   if(r.s===401){accOut('Oturumun bitti. Tekrar giriş yap.');return}
   if(r.s!==200){accSay(r.j.hata||'Hesabındaki kayıt okunamadı. Biraz sonra tekrar dene.');return}
   if(r.j.ad)ACC.ad=String(r.j.ad).slice(0,16);accKeep();accNick();
-  const v=r.j.v;progDB=accDB;
+  if(typeof r.j.kod==='boolean')ACC.kv=r.j.kod;const v=r.j.v;progDB=accDB;
   if(v&&(giris||(+v.t||0)>(prog.t||0))){applyRemote(v);ACC.st=giris?'Hesabındaki para ve arabalar yüklendi.':'Hesabın eşitlendi.'}
   else if(!v){saveProg();ACC.st=kind?'Bu cihazdaki para ve arabalar hesabına kaydedildi.':'Hesabın eşitlendi.'}
   else{if((prog.t||0)>(+v.t||0))pushProg();ACC.st='Hesabın eşitlendi.'}
@@ -427,20 +427,41 @@ async function accAuth(kind){if(ACC.busy)return;const ad=($('accad')?.value||'')
   if(!ad||!pw){accSay('Kullanıcı adını ve şifreni yaz.');return}
   ACC.busy=1;accSay(kind==='kayit'?'Hesap açılıyor…':'Giriş yapılıyor…');
   const w=setTimeout(()=>accSay(ACC.st+' Sunucu uyuyorsa uyanması 1 dakika kadar sürer, bu ekranda bekle.'),6000);
-  const r=await accReq('POST',kind,{ad,sifre:pw});clearTimeout(w);ACC.busy=0;
-  if(r.s===200&&r.j.token){ACC.tk=r.j.token;ACC.ad=String(r.j.ad||ad).slice(0,16);ACC.f='';ACC.st='';accKeep();renderMenu();popup(kind==='kayit'?'Hesabın açıldı':'Giriş yapıldı');accSync(kind)}
+  const r=await accReq('POST',kind,{ad,sifre:pw,...(kind==='kayit'?{kod:1}:{})});clearTimeout(w);ACC.busy=0;
+  if(r.s===200&&r.j.token)accGir(r.j,ad,kind,kind==='kayit'?'Hesabın açıldı':'Giriş yapıldı');
   else accSay(r.j.hata||'Olmadı, tekrar dene.')}
-function accOut(msg){ACC.tk='';ACC.ad='';ACC.busy=0;accKeep();if(progDB===accDB)progDB=null;ACC.st=msg;if(DB&&UID)loadProg(DB);accRedraw();accSay(msg)}
-function accClick(k){if(k==='kayit'||k==='giris')accAuth(k);else if(k==='sync')accSync(0);
+function accGir(j,ad,kind,t){ACC.tk=j.token;ACC.ad=String(j.ad||ad).slice(0,16);ACC.f='';ACC.st='';ACC.kur=0;ACC.kod=String(j.kod||'');ACC.kv=null;accKeep();renderMenu();popup(t);accSync(kind)}
+// v40: şifre kurtarma. Kod yalnızca bir kez, alındığı anda gösterilir; sunucuda özeti durur.
+const accEski=r=>r.s===404?'Sunucu henüz yeni sürüme geçmemiş. Biraz sonra tekrar dene.':r.j.hata||'Olmadı, tekrar dene.';
+async function accKod(){if(ACC.busy||!ACC.tk)return;ACC.busy=1;accSay('Kurtarma kodu alınıyor…');
+  const r=await accReq('POST','kod');ACC.busy=0;
+  if(r.s===401){accOut('Oturumun bitti. Tekrar giriş yap.');return}
+  if(r.s===200&&r.j.kod){ACC.kod=String(r.j.kod);ACC.kv=true;ACC.st='';accRedraw()}else accSay(accEski(r))}
+async function accKur(){if(ACC.busy)return;const ad=($('accad')?.value||'').trim(),kod=($('acckod')?.value||'').trim(),pw=$('accpw')?.value||'';ACC.f=ad;
+  if(!ad||!kod||!pw){accSay('Kullanıcı adını, kurtarma kodunu ve yeni şifreni yaz.');return}
+  ACC.busy=1;accSay('Şifren yenileniyor…');const w=setTimeout(()=>accSay(ACC.st+' Sunucu uyuyorsa uyanması 1 dakika kadar sürer, bu ekranda bekle.'),6000);
+  const r=await accReq('POST','kurtar',{ad,kod,sifre:pw});clearTimeout(w);ACC.busy=0;
+  if(r.s===200&&r.j.token)accGir(r.j,ad,'giris','Şifren yenilendi');
+  else accSay(accEski(r)+(r.s?'':' Şifren yenilenmiş olabilir, yeni şifrenle giriş yapmayı da dene.'))}
+async function accCopy(){try{await navigator.clipboard.writeText(ACC.kod);popup('Kod kopyalandı')}catch(e){popup('Kodu elle seçip kopyala')}}
+function accOut(msg){ACC.tk='';ACC.ad='';ACC.kod='';ACC.kv=null;ACC.busy=0;accKeep();if(progDB===accDB)progDB=null;ACC.st=msg;if(DB&&UID)loadProg(DB);accRedraw();accSay(msg)}
+function accClick(k){if(k==='kayit'||k==='giris')accAuth(k);else if(k==='sync')accSync(0);else if(k==='kod')accKod();else if(k==='kur')accKur();else if(k==='copy')accCopy();
+  else if(k==='kodok'){ACC.kod='';renderMenu()}else if(k==='unut'||k==='geri'){ACC.kur=k==='unut'?1:0;ACC.st='';renderMenu()}
   else if(k==='out'){if(ACC.tk)accReq('POST','cikis');accOut('Çıkış yaptın. Para ve arabaların bu cihazda da duruyor.')}}
 function accInit(){if(ACC.tk)accSync(0)}
 const accIn='flex:1;min-width:0;font:15px Rubik,sans-serif;padding:9px;border-radius:10px;border:2px solid #3a3360;background:#0d0b18;color:#fff';
 function accMenu(){const s=`<p class="sub" id="accst" style="margin:8px 2px">${escH(ACC.st)}</p>`;
-  if(ACC.tk)return `<div class="grp"><b>Hesabın: ${escH(ACC.ad)}</b><p class="sub" style="margin:6px 2px">Paran, arabaların ve ayarların hesabına kaydediliyor. Telefonda ya da bilgisayarda bu adla girince hepsi aynı olur.</p><div class="row"><button data-acc="sync">Şimdi eşitle</button><button data-acc="out">Çıkış yap</button></div>${s}</div>`;
+  if(ACC.tk&&ACC.kod)return `<div class="grp"><b>Kurtarma kodun</b><p class="sub" style="margin:6px 2px">Şifreni unutursan bu kodla yeni şifre koyarsın. Şimdi bir yere yaz, bir daha gösterilmez. Kimseyle paylaşma.</p>
+  <div id="acckg" style="font:700 clamp(17px,5.2vw,24px)/1.5 ui-monospace,Menlo,Consolas,monospace;text-align:center;letter-spacing:.04em;padding:10px 6px;margin:8px 0;border-radius:10px;border:2px dashed #ffc23d;background:#0d0b18;color:#fff;white-space:nowrap;user-select:all;-webkit-user-select:all">${escH(ACC.kod)}</div>
+  <div class="row"><button data-acc="copy">Kopyala</button><button data-acc="kodok">Yazdım, kapat</button></div>${s}</div>`;
+  if(ACC.tk)return `<div class="grp"><b>Hesabın: ${escH(ACC.ad)}</b><p class="sub" style="margin:6px 2px">Paran, arabaların ve ayarların hesabına kaydediliyor. Telefonda ya da bilgisayarda bu adla girince hepsi aynı olur.</p><div class="row"><button data-acc="sync">Şimdi eşitle</button><button data-acc="out">Çıkış yap</button></div>${s}</div><div class="grp"><b>Şifre kurtarma</b><p class="sub" style="margin:6px 2px">${ACC.kv===false?'Kurtarma kodun yok. Bir kod al ve sakla, yoksa şifreni unutunca hesabına giremezsin.':'Şifreni unutursan kurtarma kodunla yeni şifre koyarsın. Kodunu kaybettiysen yenisini al, eskisi geçersiz olur.'}</p><div class="row"><button data-acc="kod">${ACC.kv===false?'Kurtarma kodu al':'Yeni kurtarma kodu al'}</button></div></div>`;
+  if(ACC.kur)return `<div class="grp"><b>Yeni şifre koy</b><p class="sub" style="margin:6px 2px">Sakladığın kurtarma kodunu ve yeni şifreni yaz. Öbür cihazlardaki girişler kapanır.</p>
+  <form id="accf" onsubmit="return false" style="display:flex;flex-direction:column;gap:8px"><input id="accad" maxlength="16" placeholder="Kullanıcı adı" autocomplete="username" autocapitalize="off" spellcheck="false" value="${escH(ACC.f)}" style="${accIn}"><input id="acckod" maxlength="40" placeholder="Kurtarma kodu" autocomplete="off" autocapitalize="characters" spellcheck="false" style="${accIn}"><input id="accpw" type="password" maxlength="72" placeholder="Yeni şifre (en az 6 karakter)" autocomplete="new-password" style="${accIn}"></form>
+  <div class="row"><button data-acc="kur">Şifremi yenile</button><button data-acc="geri">Geri</button></div>${s}<p class="keys">Kodun yoksa hesabının açık olduğu bir cihazdaki Hesap sekmesinden yeni kod alabilirsin.</p></div>`;
   return `<div class="grp"><b>Hesap aç ya da giriş yap</b><p class="sub" style="margin:6px 2px">Hesap açarsan paran ve arabaların hesabına kaydolur. Telefonda ve bilgisayarda aynı adla girince hepsi aynı kalır.</p>
   <form id="accf" onsubmit="return false" style="display:flex;flex-direction:column;gap:8px"><input id="accad" maxlength="16" placeholder="Kullanıcı adı" autocomplete="username" autocapitalize="off" spellcheck="false" value="${escH(ACC.f)}" style="${accIn}"><input id="accpw" type="password" maxlength="72" placeholder="Şifre (en az 6 karakter)" autocomplete="current-password" style="${accIn}"></form>
-  <div class="row"><button data-acc="giris">Giriş yap</button><button data-acc="kayit">Hesap aç</button></div>${s}<p class="keys">Şifreni kimseyle paylaşma ve bir yere not et. Unutursan şimdilik geri alınamıyor.</p></div>`}
-$('opts').addEventListener('keydown',e=>{if((e.target.id==='accad'||e.target.id==='accpw')&&e.key==='Enter'){e.preventDefault();accAuth(ACC.tk?'':'giris')}});
+  <div class="row"><button data-acc="giris">Giriş yap</button><button data-acc="kayit">Hesap aç</button><button data-acc="unut">Şifremi unuttum</button></div>${s}<p class="keys">Şifreni kimseyle paylaşma. Hesap açınca verilen kurtarma kodunu sakla, şifreni unutursan onunla yenilersin.</p></div>`}
+$('opts').addEventListener('keydown',e=>{if((e.target.id==='accad'||e.target.id==='accpw'||e.target.id==='acckod')&&e.key==='Enter'){e.preventDefault();if(ACC.kur)accKur();else accAuth(ACC.tk?'':'giris')}});
 $('opts').addEventListener('input',e=>{if(e.target.id==='accad')ACC.f=e.target.value});
 
 

@@ -1,6 +1,8 @@
 // Gece Otoyolu 3D - oyuncu hesapları (v29)
 // Hesap aç, giriş yap, para ve arabaları hesaba kaydet. Şifreler düz metin saklanmaz:
 // her şifre rastgele tuzla scrypt ile özetlenir. Giriş anahtarı (token) da yalnızca sha256 özetiyle saklanır.
+// v40: kurtarma kodu. Oyuncu kodu bir kez görür, burada yalnızca özeti (u.kk) durur. Kodla yeni şifre konunca
+// kod yenilenir ve oturum sayısı (u.o) artar; eski sayıyla açılmış girişlerin hepsi biter.
 // Kayıt yeri: UPSTASH_REDIS_REST_URL ve UPSTASH_REDIS_REST_TOKEN varsa Upstash Redis (kalıcı),
 // yoksa sunucudaki bir JSON dosyası (Render ücretsiz planda sunucu yeniden başlayınca SİLİNİR).
 const crypto = require('crypto');
@@ -57,8 +59,23 @@ async function checkPw(pw, u) { const k = await scrypt(pw, Buffer.from(u.salt, '
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 const key = ad => ad.toLocaleLowerCase('tr-TR');
 let DUMMY = null; // olmayan hesapta da aynı süre geçsin, hangi adların var olduğu anlaşılmasın
-async function newToken(k) { const tk = crypto.randomBytes(32).toString('base64url'); await db.set('tk:' + sha(tk), k, { ex: TOKEN_DAYS * 86400 }); return tk; }
-async function whoIs(req) { const m = /^Bearer\s+([\w-]{20,100})$/.exec(req.headers.authorization || ''); if (!m) return null; return db.get('tk:' + sha(m[1])); }
+// anahtarın karşılığı: hesap adı, şifre yenilendiyse yanında oturum sayısı ("ad|2")
+async function newToken(k, o) { const tk = crypto.randomBytes(32).toString('base64url'); await db.set('tk:' + sha(tk), o ? k + '|' + o : k, { ex: TOKEN_DAYS * 86400 }); return tk; }
+async function whoIs(req) {
+  const m = /^Bearer\s+([\w-]{20,100})$/.exec(req.headers.authorization || ''), t = m && await db.get('tk:' + sha(m[1])); if (!t) return null;
+  const [k, o] = String(t).split('|'), [u, d] = (await db.mget(['u:' + k, 'd:' + k])).map(x => JSON.parse(x || 'null'));
+  return u && (u.o || 0) === +(o || 0) ? { k, u, d } : null;
+}
+
+// ---------- kurtarma kodu: 16 karakter, karışan harfler (0 O 1 I L) yok
+const KOD_HARF = '23456789ABCDEFGHJKMNPQRSTUVWXYZ', KOD_RE = new RegExp('^[' + KOD_HARF + ']{16}$');
+const newKod = () => Array.from({ length: 16 }, () => KOD_HARF[crypto.randomInt(KOD_HARF.length)]).join('');
+const yazKod = c => c.match(/.{4}/g).join('-');
+const okuKod = v => String(v ?? '').slice(0, 64).toUpperCase().replace(/[^A-Z0-9]/g, '');
+const pwOk = pw => pw.length >= 6 && pw.length <= 72, PW_HATA = 'Şifre en az 6, en çok 72 karakter olsun.';
+// aynı hesabın kaydını değiştiren işler sırayla yapılır, biri ötekinin yazdığını ezmesin
+const sira = new Map();
+function tekTek(k, f) { const p = (sira.get(k) || Promise.resolve()).then(f), q = p.catch(() => {}); sira.set(k, q); q.then(() => { if (sira.get(k) === q) sira.delete(k); }); return p; }
 
 // ---------- sınırlar (bellekte; sunucu yeniden başlayınca sıfırlanır)
 const hits = new Map();
@@ -91,10 +108,11 @@ const routes = {
     if (limit('k:' + ipOf(req), 5, 3600e3)) return out(res, 429, { hata: 'Çok fazla hesap açıldı. Biraz sonra tekrar dene.' });
     const b = await body(req), ad = String(b.ad ?? '').trim(), pw = String(b.sifre ?? '');
     if (!AD_RE.test(ad)) return out(res, 400, { hata: 'Kullanıcı adı 3 ile 16 harf olsun; harf, rakam ve _ kullanabilirsin.' });
-    if (pw.length < 6 || pw.length > 72) return out(res, 400, { hata: 'Şifre en az 6, en çok 72 karakter olsun.' });
-    const k = key(ad), u = { ad, ...(await hashPw(pw)), t: Date.now() };
+    if (!pwOk(pw)) return out(res, 400, { hata: PW_HATA });
+    const kod = b.kod ? newKod() : null; // eski sürüm oyun kodu gösteremez, o yüzden yalnızca isteyene verilir
+    const k = key(ad), u = { ad, ...(await hashPw(pw)), t: Date.now(), ...(kod ? { kk: await hashPw(kod) } : {}) };
     if (!(await db.set('u:' + k, JSON.stringify(u), { nx: true }))) return out(res, 409, { hata: 'Bu kullanıcı adı alınmış. Başka bir ad dene.' });
-    out(res, 200, { ad, token: await newToken(k) });
+    out(res, 200, { ad, token: await newToken(k), ...(kod ? { kod: yazKod(kod) } : {}) });
   },
   async 'POST /api/giris'(req, res) {
     const ip = ipOf(req);
@@ -106,18 +124,50 @@ const routes = {
     if (!u) { DUMMY ||= await hashPw('x'); await checkPw(pw || 'x', DUMMY); }
     if (!u || pw.length > 200 || !(await checkPw(pw, u))) { if (k) limit('f:' + k, 10, 900e3); return out(res, 401, { hata: 'Kullanıcı adı ya da şifre yanlış.' }); }
     hits.delete('f:' + k);
-    out(res, 200, { ad: u.ad, token: await newToken(k) });
+    out(res, 200, { ad: u.ad, token: await newToken(k, u.o) });
+  },
+  // v40: girişli oyuncuya yeni kurtarma kodu; önceki kod geçersiz olur
+  async 'POST /api/kod'(req, res) {
+    const w = await whoIs(req); if (!w) return out(res, 401, { hata: 'Oturum bitti. Tekrar giriş yap.' });
+    if (limit('ky:' + w.k, 10, 3600e3)) return out(res, 429, { hata: 'Çok sık kod alındı. Bir saat sonra tekrar dene.' });
+    const kod = newKod(), kk = await hashPw(kod);
+    const ok = await tekTek(w.k, async () => {
+      const u = JSON.parse(await db.get('u:' + w.k) || 'null'); if (!u || (u.o || 0) !== (w.u.o || 0)) return false; // bu arada şifre yenilendi
+      return db.set('u:' + w.k, JSON.stringify({ ...u, kk }));
+    });
+    if (!ok) return out(res, 401, { hata: 'Oturum bitti. Tekrar giriş yap.' });
+    out(res, 200, { kod: yazKod(kod) });
+  },
+  // v40: şifresini unutan, kurtarma koduyla yeni şifre koyar
+  async 'POST /api/kurtar'(req, res) {
+    if (limit('ki:' + ipOf(req), 20, 900e3)) return out(res, 429, { hata: 'Çok fazla deneme. 15 dakika sonra tekrar dene.' });
+    const b = await body(req), ad = String(b.ad ?? '').trim(), kod = okuKod(b.kod), pw = String(b.sifre ?? '');
+    if (!pwOk(pw)) return out(res, 400, { hata: PW_HATA });
+    if (!AD_RE.test(ad)) return out(res, 400, { hata: 'Kullanıcı adını hesabı açtığın gibi yaz.' });
+    if (!KOD_RE.test(kod)) return out(res, 400, { hata: 'Kurtarma kodu 16 harf ve rakamdan oluşur. İçinde 0, O, 1, I ve L yoktur.' });
+    const k = key(ad);
+    if (limit('kf:' + k, 10, 900e3)) return out(res, 429, { hata: 'Bu hesap için çok fazla deneme yapıldı. 15 dakika sonra tekrar dene.' });
+    const r = await tekTek(k, async () => {
+      const u = JSON.parse(await db.get('u:' + k) || 'null');
+      if (!u?.kk) { DUMMY ||= await hashPw('x'); await checkPw(kod, DUMMY); return null; }
+      if (!(await checkPw(kod, u.kk))) return null;
+      const yeni = newKod(), n = { ...u, ...(await hashPw(pw)), kk: await hashPw(yeni), o: (u.o || 0) + 1 };
+      await db.set('u:' + k, JSON.stringify(n));
+      return { ad: u.ad, o: n.o, kod: yazKod(yeni) };
+    });
+    if (!r) return out(res, 401, { hata: 'Kullanıcı adı ya da kurtarma kodu yanlış.' });
+    hits.delete('kf:' + k); hits.delete('f:' + k);
+    out(res, 200, { ad: r.ad, token: await newToken(k, r.o), kod: r.kod });
   },
   async 'GET /api/yukle'(req, res) {
-    const k = await whoIs(req); if (!k) return out(res, 401, { hata: 'Oturum bitti. Tekrar giriş yap.' });
-    const u = JSON.parse(await db.get('u:' + k) || 'null'), v = await db.get('d:' + k);
-    out(res, 200, { ad: u?.ad || k, v: v ? JSON.parse(v) : null });
+    const w = await whoIs(req); if (!w) return out(res, 401, { hata: 'Oturum bitti. Tekrar giriş yap.' });
+    out(res, 200, { ad: w.u.ad || w.k, v: w.d, kod: !!w.u.kk }); // kod: kurtarma kodu var mı
   },
   async 'POST /api/kaydet'(req, res) {
-    const k = await whoIs(req); if (!k) return out(res, 401, { hata: 'Oturum bitti. Tekrar giriş yap.' });
+    const b = await body(req), w = await whoIs(req), k = w?.k; if (!w) return out(res, 401, { hata: 'Oturum bitti. Tekrar giriş yap.' });
     if (limit('s:' + k, 120, 600e3)) return out(res, 429, { hata: 'Çok sık kaydediliyor.' });
-    const v = checkData(await body(req)); if (!v) return out(res, 400, { hata: 'Kayıt bozuk.' });
-    const old = JSON.parse(await db.get('d:' + k) || 'null');
+    const v = checkData(b); if (!v) return out(res, 400, { hata: 'Kayıt bozuk.' });
+    const old = w.d;
     if (old && +old.t > v.t) return out(res, 409, { v: old }); // başka cihazda daha yeni kayıt var
     await db.set('d:' + k, JSON.stringify(v));
     out(res, 200, { ok: 1, t: v.t });

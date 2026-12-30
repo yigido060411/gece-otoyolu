@@ -9,7 +9,7 @@ const PORT = process.env.PORT || 8080;
 const MAX_IN_ROOM = 8;
 const KEEP_EMPTY = 15 * 60e3; // boşalan oda bu süre boyunca silinmez: telefon arka plana geçince kod kaybolmasın
 const MAX_ROOMS = 500;
-const SURUM = 33; // ana sayfada yazar: Render'ın yeni kodu alıp almadığı buradan anlaşılır
+const SURUM = 40; // ana sayfada yazar: Render'ın yeni kodu alıp almadığı buradan anlaşılır
 const rooms = new Map(); // code -> Map(id -> client), r.game: süren ortak oyun
 let nextId = 1;
 
