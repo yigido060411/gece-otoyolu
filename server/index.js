@@ -9,7 +9,7 @@ const PORT = process.env.PORT || 8080;
 const MAX_IN_ROOM = 8;
 const KEEP_EMPTY = 15 * 60e3; // boşalan oda bu süre boyunca silinmez: telefon arka plana geçince kod kaybolmasın
 const MAX_ROOMS = 500;
-const SURUM = 40; // ana sayfada yazar: Render'ın yeni kodu alıp almadığı buradan anlaşılır
+const SURUM = 41; // ana sayfada yazar: Render'ın yeni kodu alıp almadığı buradan anlaşılır
 const rooms = new Map(); // code -> Map(id -> client), r.game: süren ortak oyun
 let nextId = 1;
 
@@ -38,7 +38,7 @@ function leave(c) {
 }
 
 wss.on('connection', ws => {
-  const c = { ws, id: nextId++, nick: 'Oyuncu', car: 'kartal', color: '#ff7a1a', map: 'highway', room: null, host: false, last: 0, chatT: 0, z: 0, dT: 0, tmT: 0 };
+  const c = { ws, id: nextId++, nick: 'Oyuncu', car: 'kartal', color: '#ff7a1a', map: 'highway', room: null, host: false, last: 0, chatT: 0, z: 0, dT: 0, tmT: 0, carT: 0 };
   ws.isAlive = true; ws.on('pong', () => { ws.isAlive = true; });
   send(ws, { t: 'hello', id: c.id });
   ws.on('message', raw => {
@@ -67,6 +67,10 @@ wss.on('connection', ws => {
     else if (m.t === 's' && c.room) {
       const now = Date.now(); if (now - c.last < 40) return; c.last = now; const n = num; c.z = n(m.z);
       toRoom(c.room, { t: 's', id: c.id, x: n(m.x), z: n(m.z), v: n(m.v), y: n(m.y), s: n(m.s) }, c);
+    } else if (m.t === 'car' && c.room) { // v41: odadayken arabasını ya da rengini değiştirdi
+      const now = Date.now(); if (now - c.carT < 300) return; c.carT = now;
+      c.car = clean(m.car, 20) || c.car; if (/^#[0-9a-f]{6}$/i.test(m.color)) c.color = m.color;
+      toRoom(c.room, { t: 'car', id: c.id, car: c.car, color: c.color }, c);
     } else if (m.t === 'chat' && c.room) {
       const now = Date.now(); if (now - c.chatT < 800) return; c.chatT = now;
       const text = clean(m.text, 120); if (text) toRoom(c.room, { t: 'chat', id: c.id, nick: c.nick, text });

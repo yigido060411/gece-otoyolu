@@ -4900,7 +4900,7 @@ document.addEventListener('securitypolicyviolation',e=>{if(String(e.blockedURI).
 function netStat(){const s=NET.csp?'Oyun Claude içinde açıkken sunucuya bağlanamıyor. Çevrimiçi oynamak için şu adresten aç: '+SITE_URL:NET.want?'Sunucuya bağlanılıyor… '+Math.round((Date.now()-NET.t0)/1000)+' sn. Uyuyorsa uyanması yaklaşık 1 dakika sürer, bu ekranda bekle.':NET.status;const e=$('netst');if(e){e.textContent=s;e.classList.toggle('hide',!s)}return s}
 setInterval(()=>{if(NET.want)netStat()},1000);
 setInterval(()=>{if(NET.room&&!document.hidden)nsend({t:'p'})},240000);
-function netSend(){const w=NET.want;if(w)nsend({t:'join',room:w.code,re:w.re,key:NKEY,nick:netNick(),car:sel.car,color:sel.color,map:sel.map})}
+function netSend(){const w=NET.want;if(w)NET.cr=sel.car+sel.color,nsend({t:'join',room:w.code,re:w.re,key:NKEY,nick:netNick(),car:sel.car,color:sel.color,map:sel.map})}
 function netOpen(){
   clearTimeout(NET.tm);if(NET.csp){NET.want=null;netStat();return}
   if(NET.ws){if(NET.ws.readyState===1)netSend();return}
@@ -4930,6 +4930,7 @@ function netMsg(m){
   else if(m.t==='host'){NET.host=m.id;if(st==='menu'&&tab==='net')renderMenu()}
   else if(m.t==='chat'){chatAdd(m.nick,m.text)}
   else if(m.t==='s'){const p=NET.players.get(m.id);if(!p)return;const y=!p.s;p.s={x:m.x,z:m.z,v:m.v,y:m.y,g:m.s,t:performance.now()};if(y&&st==='menu'&&tab==='net'&&document.activeElement?.id!=='netmsg')renderMenu()}
+  else if(m.t==='car'){const p=NET.players.get(m.id);if(p){p.car=m.car;p.color=m.color;ghostDrop(m.id)}}
   else if(m.t==='d')netD(m)
   else if(m.t==='tm'){const g=NET.game,n=performance.now(),q=n-m.c;if(g&&m.seed===g.seed&&q>=0&&q<NET.rtt){NET.rtt=q;g.t0=n-q/2-m.el*1000}}
   else if(m.t==='go'){for(const p of NET.players.values()){p.s=null;p.zt=0}netGame(m,m.el);netStart(true);if(NG())popup('Oda sürüşü başladı!')}
@@ -5070,8 +5071,9 @@ function netD(m){if(!NG()||!P||!Array.isArray(m.a)||!CKN.length||sel.mode==='dri
     if(c.fr&&c.by!==m.id&&(!c.by||performance.now()-c.rt<700)){const me=c.by||NET.id;if(cl<c.cl||(cl===c.cl&&me<m.id))continue}
     c.fr=1;c.by=m.id;c.cl=cl;c.rt=performance.now();c.spinT=0;c.r={g:Math.abs(gt()-m.g)<3?m.g:gt(),z,cv,x,l,tl,sg,ry}}}
 // karşı yön
-function netOnc(dt){const t=gt(),s=NET.game.seed,far=CITYM()?860:560,n=sel.q==='low'?.45:sel.q==='perf'?.7:1,seen=new Set();
-  for(let l=0;l<3;l++){const V=ONV[l],k0=Math.floor((P.z-far-V*t)/150)-1,k1=Math.ceil((P.z+70-V*t)/150)+1;for(let k=k0;k<=k1;k++){const id=k*3+l+1e6,z=V*t+k*150+nh(s,k,l,61)*90;if(z>P.z+70||z<P.z-far||nh(s,k,l,62)>n)continue;seen.add(id);
+// v41: karşı yönün sıklığı kaliteye göre değişmez, yoksa telefonda az araba çıkıyordu. Düşük kalitede yalnız uzaktakiler çizilmez
+function netOnc(dt){const t=gt(),s=NET.game.seed,far=(CITYM()?860:560)*(sel.q==='low'?.65:sel.q==='perf'?.8:1),seen=new Set();
+  for(let l=0;l<3;l++){const V=ONV[l],k0=Math.floor((P.z-far-V*t)/150)-1,k1=Math.ceil((P.z+70-V*t)/150)+1;for(let k=k0;k<=k1;k++){const id=k*3+l+1e6,z=V*t+k*150+nh(s,k,l,61)*90;if(z>P.z+70||z<P.z-far)continue;seen.add(id);
     let o=ONC.find(o=>o.id===id);if(!o){const c=nLook(id*7,l===2,l),g=nMesh(c);g.rotation.y=Math.PI;o={id,g,l,x:ONX[l],z,v:V};ONC.push(o)}o.z=z;
     if(!o.w&&o.z>P.z-3){o.w=1;if(AC&&st==='play')noiseHit(.045,.26,AC.currentTime,sfxG,500)}if(o.z<P.z-20)o.w=0;o.g.position.set(o.x,0,o.z);tLook(o.g,o.z,-o.v,dt,0)}}
   ONC=ONC.filter(o=>{if(!seen.has(o.id)){tFree(o.g);return false}return true})}
@@ -5106,7 +5108,8 @@ function netGame(m,el){const mode=['traffic','trip','drift'].includes(m.mode)?m.
 const netLive=()=>{const n=performance.now();return!!NET.game&&[...NET.players.values()].some(p=>(p.s&&n-p.s.t<10000)||(p.zt&&n-p.zt<10000))};
 function netBank(){if(!P)return 0;const n=Math.floor(P.cash||0);P.cash=0;if(n){prog.money+=n;saveProg()}return n}
 function netStart(fresh){const g=NET.game;if(!g)return;if(locked().length){popup('Önce seçtiklerini satın al ya da vazgeç');return}
-  if(NG()){if(st==='play'||st==='pause'||st==='count'){netBank();if(st==='pause')pause()}}else NET.sv={map:sel.map,mode:sel.mode};
+  if(NG()){if(st==='play'||st==='pause'||st==='count'){netBank();if(st==='pause')pause()}}else NET.sv={map:PST.on?PST.map:sel.map,mode:sel.mode};
+  if(NET.room&&NET.cr!==sel.car+sel.color){NET.cr=sel.car+sel.color;nsend({t:'car',car:sel.car,color:sel.color})} // odadayken araba ya da renk değiştiyse arkadaşlar da görsün
   const n=performance.now(),zs=fresh?[]:[...NET.players.values()].map(p=>p.s&&n-p.s.t<10000?p.s.z:p.zt&&n-p.zt<20000?p.z:null).filter(z=>z!=null);
   NET.z0=zs.length?Math.min(0,Math.max(...zs)+45):0;NET.on=1;sel.mode=g.mode;sel.dir='one';nBake();start()}
 function netOff(){if(!NG())return;const n=st==='over'?0:netBank();NET.on=0;NET.cv=0;$('netcv').classList.remove('on');$('nexit').classList.add('hide');if(NET.sv)Object.assign(sel,NET.sv);NET.sv=null;$('bp').innerHTML='<i>⏸</i><span>Duraklat</span>';save();if(n)popup('Kazandığın para: '+fmt(n))}
